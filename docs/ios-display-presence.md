@@ -1,0 +1,63 @@
+# D043 display and presence acceptance
+
+Default sequence from last touch on NOW: controls hide after 8 seconds, water starts
+at 45 seconds, app goes dark at 120 seconds. Display settings can change both delays;
+water choices are limited to less than the selected dark timeout. When reducing the
+dark timeout below the current water delay, the app selects an earlier water delay.
+Existing palette, brightness and timeout preferences migrate without a reset.
+
+Presence uses the original submerged-stone and moonlit-water reference, with a
+bounded 12 fps Canvas timeline. Paused/stopped/stale state is quiet; fresh playing state
+uses the selected palette. Reduce Motion freezes a representative composition.
+There is no room sensor, microphone capture or new bridge traffic per frame.
+
+The app renders black and sets minimum brightness at the configured deadline even
+when iOS Auto-Lock is Never. Physical LCD power-off is not claimed: iOS controls
+locking. Choose a duration under iPhone Settings > Display & Brightness > Auto-Lock.
+The app releases its idle hold at Dark. Configured brightness returns on wake;
+previous system brightness returns when leaving Still Water.
+
+## Phone acceptance after TestFlight installation
+
+1. Keep the existing pairing. Open NOW and touch once, then leave it untouched.
+   At about 45 seconds water replaces the player; at two minutes it goes dark.
+2. Tap the water once, then repeat from Dark: the interface returns, the same track
+   remains selected and no playback/volume action occurs from the waking touch.
+3. Pause using the normal control and wait for Presence: quiet water appears.
+   Resume and confirm the music continues independently when the display rests.
+4. Open Display via the background long press > Display. Select 15 seconds for
+   Quiet water and 30 seconds for Go dark. Return to NOW and verify both timings.
+   Restore 45 seconds/two minutes and confirm values survive an app restart.
+5. Let an album or Library page go dark. Wake once: the same page, scroll context
+   and retained artwork return; artwork refresh must not blank the page.
+6. Switch away while water is showing and return. Check normal brightness,
+   connection and artwork retention. With Reduce Motion enabled in iOS, water
+   should be static. Disable it again if animated water is preferred.
+7. Brief regression: Pause/Resume, Next/Previous and one bounded volume step;
+   Library navigation/prefetch and automatic trust must remain intact.
+
+Physical power draw, battery life and exact system lock delay require phone
+measurement; simulator rendering and timed model tests cannot establish them.
+
+## Validation
+
+Source `8f77bc3`, tag `ios-preview-live-2026-12-05-presence`, passed
+[workflow 47555435873](https://github.com/LeweeLewee/NDX2-Controller/actions/runs/47555435873):
+88 native unit/snapshot/UI tests, six additional iOS 26 TLS/trust tests, the unsigned
+device archive and signed upload. Apple received **0.1.0 (34.1.0)** at 18:57 UTC on
+5 December. Apple processing completed; the existing Naim NDX2 Controller TestFlight group
+is assigned and Apple shows **Testing**.
+
+179 Python tests, five Node navigation tests and six silent fixture demo stages
+passed locally. New checks cover exact 45/120 boundaries, timer reset only on input,
+wake-contact consumption/fresh snapshot, secondary context and artwork retention,
+preference migration, quiet/stale state, brightness restoration and no polling while
+dark. All 60 captures are covered: 48 pixel-identical to build 33, five changed
+captures inspected, and seven new presence/dark captures inspected. No new layout
+regression was found; the Artist and Find interaction differences are transient
+system chrome/caret capture differences. Existing safe-area geometry remains intact.
+
+Evidence is in ignored `local/ios/review-presence/`: native/baseline archives,
+extracted test summaries, named captures and visual-comparison.json. Native artifact
+15948361264 SHA-256: `5981462d44e6d113756a5fec1291750a82bf5793a46f1fde2d90ac3d6e7db69b`.
+Physical phone acceptance, power draw and battery life are not yet established.

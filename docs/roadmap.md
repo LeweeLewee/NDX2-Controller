@@ -520,11 +520,15 @@ is automatic for connected paired clients; future server certificate issuance an
 operator rollout still require maintenance before expiry.
 
 
-**5 December D043 display/presence sprint:** user authorized implementation and
-next TestFlight release, with configurable delays and default water45s/dark120s.
-Added monotonic rest transitions independent of polling, consumed wake contact,
-secondary-page/context retention, bounded water rendering and explicit iOS locking
-wording. Presence/dark captures and deterministic timing/lifecycle/no-command tests
-are included. Source implementation is in progress; native validation, visual audit,
-release and physical phone acceptance are not yet claimed. Pi/Windows trust and
-pairing remain unchanged. See D043 and revised spec section3.
+**5 December D043 display/presence release:** source `8f77bc3` implements configurable
+water after 45 seconds and dark after 120 seconds by default, monotonic inactivity,
+consumed wake contact, retained secondary context/artwork and bounded water rendering.
+All 179 Python tests, five navigation tests, six silent fixture stages, 88 native
+tests and six iOS 26 trust tests passed. All 60 captures were visually inspected or
+matched to reviewed baseline pixels. Signed workflow 47555435873 uploaded **0.1.0
+(34.1.0)**; Apple processing completed, the existing Naim NDX2 Controller
+TestFlight group is assigned and the build shows **Testing**. Phone acceptance is
+open. [Behaviour, evidence and acceptance checklist](ios-display-presence.md).
+Pi/Windows trust, pairing, bridge and firmware remain unchanged. No live commands
+were issued. iOS Auto-Lock controls physical locking; the app itself renders black
+and reduces brightness at its configured deadline even when Auto-Lock is Never.

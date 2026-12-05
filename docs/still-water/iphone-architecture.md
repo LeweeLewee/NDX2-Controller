@@ -44,12 +44,12 @@ Swift and SwiftUI, one target, iOS 17 or later. The iPhone 11 (A13) runs current
 |---|---|
 | Bridge client | The existing v1 request and reply codec over TLS with the provisioned trust and enrolment, ported from `bridge_protocol.c`. Same actions, same bounded responses, same eight-second pending expiry, no replay |
 | State | A struct mirroring `controller_t`: screen, context history of four, online, fresh-until, outcome, voice state, current track, transport, artwork reference |
-| Screens | Still, Touched, Waking, Up next, Find with the system keyboard, Detail, Library, Ask, Settings group. Compositions per `spec.md` |
+| Screens | D043 adds timed Presence and Dark; Still, Touched, Waking, Up next, Find with the system keyboard, Detail, Library, Ask, Settings group. Compositions per `spec.md` |
 | Colour | Three-colour extraction from the bridge's artwork preview per `spec.md` section 6, cached by artwork reference. The bridge may send a larger preview than 80 × 80 now; the extraction still runs on a downsampled 80 × 80 |
 | Voice | `AVAudioSession` capture on tap, on-device `SFSpeechRecognizer` for the transcript, transcript sent to the bridge as a search or discovery request. Cancel, Restart, Stop & search and the 30 s limit as today. Nothing plays automatically |
 | Wake | On `scenePhase` becoming active: consume the wake contact (first touch never acts), fetch authoritative state, render Waking then Still. No timers or network while inactive |
 | Power report | On every wake and every 15 min while active, send battery level and charging state to the bridge. Also register a background processing task that requires external power, so the phone reports while a charge window is running and the bridge can end the window at 75% instead of the MCU's fallback timer. Nothing else runs in the background |
-| Kiosk | Landscape lock, idle timer disabled only while Touched or Ask, status bar hidden, home indicator hidden, black outside the window |
+| Kiosk | Landscape lock, D043 idle timer held through the configured rest interval and released at Dark, status bar/home indicator hidden, full-bleed background with controls inside the unchanged safe area |
 
 Not in the app: credentials for TIDAL or Naim, catalogue keys, AI keys, any direct NDX access.
 
