@@ -22,7 +22,7 @@ struct PresenceWater: View {
                     Canvas { context, size in
                         context.scaleBy(x:size.width/1048,y:size.height/480)
                         reflections(context,time:time)
-                    }
+                    }.blur(radius:18)
                 }
                 LinearGradient(colors:[palette.dark.color.opacity(0.12),.clear,palette.dark.color.opacity(0.18)],
                                startPoint:.topLeading,endPoint:.bottomTrailing)
