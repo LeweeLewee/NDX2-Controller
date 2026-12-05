@@ -479,5 +479,20 @@ a proven regression. The Display label promises panel-off timing that iOS does n
 provide: the app releases the idle timer, while actual lock follows system settings.
 Current code also gates the hold on Touched (ending after8 seconds), so the chosen
 timeout is not consistently applied. Record a display-policy/wording defect and
-revisit the desired presence-to-sleep sequence separately. Asked for the phone's
-system Auto-Lock value. No speculative presence implementation in the trust release.
+revisit the desired presence-to-sleep sequence separately. User confirmed system Auto-Lock is Never, explaining continued panel-on; advised
+setting the system to2 minutes. The app cannot override Never. No speculative presence implementation in the trust release.
+
+
+**5 December D042 beta33.1.0 available:** Apple build
+5eefb935-ccce-4b9e-9903-8de831d398d3 is assigned to the existing Naim NDX2 Controller
+TestFlight group and verified Testing (90 days remaining). Screenshot evidence is
+ignored local/ios/live-trial/testflight-33.1.0-testing.png. Source5e438ff, release
+run47552084961,81 native tests plus six modern trust tests and archive PASS;179 Python,
+five Node and six demo checks passed, plus11 focused distribution checks after the
+simulator-only signing correction. User asked to install over the paired app and
+leave NOW connected for20 seconds. No file import or re-pairing. Pi is delivering
+generation1 under current valid v3 TLS. Wait for the PHONE device acknowledgement
+(not the operator's generation1 test) before installing staged v4 chain and combined
+trust, restarting bridge and verifying the same enrollment. Windows fallback remains
+untouched, with a separately staged same-key v4 leaf; do not activate both TIDAL
+hosts. Actual phone automatic renewal and v4 certificate cutover are still pending.

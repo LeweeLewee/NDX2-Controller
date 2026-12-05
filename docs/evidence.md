@@ -711,3 +711,44 @@ watchdog remain enabled. Generation1 old+v4 trust manifest is active; new v4 ser
 chain is still staged, awaiting updated phone acknowledgement before cutover.
 Private backup and verification report remain in the local migration directory.
 No playback/volume commands or phone revocation were issued.
+
+
+**5 December native trust validation setup failure:** release run47551103375
+(source a499673) compiled, but the new real-Keychain test failed with
+errSecMissingEntitlement(-34018) in the unsigned simulator host. The other80 native
+tests (including five UI) and five other modern trust tests passed. No signed upload
+ran. Source5e438ff enables local ad-hoc signing for simulator tests only, retaining
+real Keychain checks; distribution credentials/profile and unsigned device-archive
+check remain unchanged. Release run47552084961 (prospective33.1.0) is pending.
+
+
+**5 December D042 native validation PASS:** source5e438ffd46cb585f5aca1a651de31b60d0617ffa,
+tag ios-preview-live-2026-12-05-trust-renewal-r2,
+[release run47552084961](https://github.com/LeweeLewee/NDX2-Controller/actions/runs/47552084961)
+passed81 native tests (76 unit/snapshot and five UI), six additional iOS26 TLS/trust
+tests, and the unsigned device archive check. Real simulator Keychain renewal now
+passes with local ad-hoc signing, preserving the exact enrollment and persisting
+revocation; the earlier unsigned-host failure was not skipped. Artifact IDs
+15946382451(native) and15946582098(TLS). Signed33.1.0 upload is running; availability
+and physical automatic trust update remain pending. Production UI is unchanged.
+
+
+**5 December D042 signed upload succeeded:** job145778383353 uploaded0.1.0(33.1.0)
+at18:26:54 UTC from validated source5e438ff. Apple processing/group assignment
+remain to be verified. Apple warned that uploads from April2027 require iOS27 SDK;
+this build's iOS26.2 SDK was accepted. Track toolchain upgrade as future maintenance.
+
+
+**5 December D042 beta33.1.0 available:** Apple build
+5eefb935-ccce-4b9e-9903-8de831d398d3 is assigned to the existing Naim NDX2 Controller
+TestFlight group and verified Testing (90 days remaining). Screenshot evidence is
+ignored local/ios/live-trial/testflight-33.1.0-testing.png. Source5e438ff, release
+run47552084961,81 native tests plus six modern trust tests and archive PASS;179 Python,
+five Node and six demo checks passed, plus11 focused distribution checks after the
+simulator-only signing correction. User asked to install over the paired app and
+leave NOW connected for20 seconds. No file import or re-pairing. Pi is delivering
+generation1 under current valid v3 TLS. Wait for the PHONE device acknowledgement
+(not the operator's generation1 test) before installing staged v4 chain and combined
+trust, restarting bridge and verifying the same enrollment. Windows fallback remains
+untouched, with a separately staged same-key v4 leaf; do not activate both TIDAL
+hosts. Actual phone automatic renewal and v4 certificate cutover are still pending.
