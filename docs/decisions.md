@@ -331,3 +331,15 @@ brightness when leaving the foreground. Preserve artwork, enrollment, uncertaint
 no-replay, Pi trust and Windows fallback. No bridge/firmware/route changes or
 assistant-issued playback/volume commands. Native validation, visual review and
 physical phone acceptance remain separate gates.
+
+### D043 amendment - organic presence study, 5 December 2026
+
+Phone feedback on 34.1.0 confirms entry to Presence but rejects its darkness,
+geometric ripple rings and overall visual quality. Reimagine Presence as a luminous
+riverbed study: original bundled stone/water artwork with selected-palette tint and
+slow, open, asymmetric reflected light. Keep the riverbed stationary; no expanding
+rings or repeated oval stones. Preserve the bounded 12 fps timeline, Reduce Motion,
+inactivity/wake rules and dark deadline. Presence uses the user's configured app
+brightness, removing the hidden 25% cap; Dark remains the separate minimum-brightness
+state. This changes presentation only, with no bridge, firmware, pairing or fallback
+changes. Simulator evidence and phone aesthetic acceptance remain separate.

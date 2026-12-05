@@ -219,7 +219,7 @@ struct Preview {
         // The app goes dark on its own deadline even with iOS Auto-Lock set to Never.
         // Actual panel locking remains under iOS control; no private lock APIs.
         applyIdlePolicy?(rest != .asleep)
-        applyBrightness?(rest == .asleep ? 0 : rest == .presence ? min(0.25,preferences.brightness) : preferences.brightness)
+        applyBrightness?(rest == .asleep ? 0 : preferences.brightness)
     }
     func tick() {
         guard active, !snapshotMode else { return }

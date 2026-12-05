@@ -450,3 +450,11 @@ open. [Behaviour, evidence and acceptance checklist](ios-display-presence.md).
 Pi/Windows trust, pairing, bridge and firmware remain unchanged. No live commands
 were issued. iOS Auto-Lock controls physical locking; the app itself renders black
 and reduces brightness at its configured deadline even when Auto-Lock is Never.
+
+**5 December Presence design rejection and revision (D043 amendment):** user confirms
+34.1.0 enters quiet water, but finds it too dark and its geometric rings inconsistent
+with the organic app. This is an aesthetic failure; no blanket physical acceptance.
+Revised native presentation uses bundled natural riverbed artwork with soft moving
+reflections and removes the additional Presence brightness cap. Timings, first-touch
+consumption, retained artwork/navigation, pairing, Pi and Windows fallback remain.
+Native validation, capture review and revised phone acceptance are pending.

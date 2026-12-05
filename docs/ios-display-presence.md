@@ -6,8 +6,9 @@ water choices are limited to less than the selected dark timeout. When reducing 
 dark timeout below the current water delay, the app selects an earlier water delay.
 Existing palette, brightness and timeout preferences migrate without a reset.
 
-Presence uses the original submerged-stone and moonlit-water reference, with a
-bounded 12 fps Canvas timeline. Paused/stopped/stale state is quiet; fresh playing state
+The revised Presence uses a luminous riverbed artwork and soft asymmetric reflected
+light, with a bounded 12 fps Canvas timeline. It retains configured app brightness;
+the hidden 25% cap and geometric ripple rings in build 34 are removed. Paused/stopped/stale state is quiet; fresh playing state
 uses the selected palette. Reduce Motion freezes a representative composition.
 There is no room sensor, microphone capture or new bridge traffic per frame.
 
@@ -61,3 +62,16 @@ Evidence is in ignored `local/ios/review-presence/`: native/baseline archives,
 extracted test summaries, named captures and visual-comparison.json. Native artifact
 15948361264 SHA-256: `5981462d44e6d113756a5fec1291750a82bf5793a46f1fde2d90ac3d6e7db69b`.
 Physical phone acceptance, power draw and battery life are not yet established.
+
+## Phone feedback and organic redesign
+
+The user tested 34.1.0 and confirmed Presence appears, but rejected its excessive
+darkness, geometric ripples and aesthetic standard. This establishes the transition,
+not acceptance of all timing, wake, physical locking or power checks above.
+
+The next iteration replaces generated oval geometry with original bundled natural
+riverbed artwork, tinted in the selected palette, plus slowly shifting translucent
+reflections. The stone bed remains still. Reduce Motion freezes the reflections.
+The image is bundled (2.3 MB compressed, about 6.3 MB decoded) and never fetched from
+the bridge. There is no per-frame image decode or network operation. Native rendering,
+release status and revised phone acceptance will be recorded after verification.

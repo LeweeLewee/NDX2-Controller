@@ -129,11 +129,14 @@ from the same last contact; polling and artwork refresh do not reset either time
 |---|---|---|---|
 | Touched | contact on NOW | existing controls and artwork | 8 seconds without contact → Still |
 | Still | controls settle | existing artwork and metadata | presence delay → Presence |
-| Presence | NOW idle for configured delay | submerged stones, slow light and ripples; no text or controls | first touch → Waking; dark deadline → Dark |
+| Presence | NOW idle for configured delay | luminous riverbed, soft moving reflections; no text or controls | first touch → Waking; dark deadline → Dark |
 | Dark | configured dark deadline on any page | black at minimum brightness; iOS idle timer released | first touch → Waking, or system wake after lock |
 | Waking | consumed first contact or foreground resume | existing field reveal; no command from wake contact | reveal controls after0.4s for an in-app NOW wake; restore secondary context |
 
-Presence uses the selected app palette while fresh state reports playing; paused,
+Presence uses an original bundled riverbed artwork with irregular natural stone
+forms and open, soft moving reflections; no geometric ripple rings. It retains the
+configured app brightness (no additional dimming). It uses the selected app palette
+while fresh state reports playing; paused,
 stopped or stale state uses the quiet neutral reference. It runs at at most12fps,
 with no image processing/networking per frame; Reduce Motion uses a static frame.
 Artwork and navigation remain retained. Dark stops new scheduled reads; wake

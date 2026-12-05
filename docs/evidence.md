@@ -774,3 +774,11 @@ against shared rotating TIDAL authorization. No playback/volume command, phone
 revocation, pairing reset or credential replacement was performed. Trust delivery
 is automatic for connected paired clients; future server certificate issuance and
 operator rollout still require maintenance before expiry.
+
+**5 December Presence design rejection and revision (D043 amendment):** user confirms
+34.1.0 enters quiet water, but finds it too dark and its geometric rings inconsistent
+with the organic app. This is an aesthetic failure; no blanket physical acceptance.
+Revised native presentation uses bundled natural riverbed artwork with soft moving
+reflections and removes the additional Presence brightness cap. Timings, first-touch
+consumption, retained artwork/navigation, pairing, Pi and Windows fallback remain.
+Native validation, capture review and revised phone acceptance are pending.
