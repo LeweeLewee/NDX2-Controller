@@ -138,7 +138,7 @@ forms and open, soft moving reflections; no geometric ripple rings. It retains t
 configured app brightness (no additional dimming). It uses the selected app palette
 while fresh state reports playing; paused,
 stopped or stale state uses the quiet neutral reference. It runs at at most12fps,
-with no image processing/networking per frame; Reduce Motion uses a static frame.
+with no image decoding or network work per frame; Reduce Motion uses a static frame.
 Artwork and navigation remain retained. Dark stops new scheduled reads; wake
 requests a fresh snapshot before commands. No playback is changed by this ladder.
 

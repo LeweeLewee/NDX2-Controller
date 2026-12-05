@@ -75,3 +75,45 @@ reflections. The stone bed remains still. Reduce Motion freezes the reflections.
 The image is bundled (2.3 MB compressed, about 6.3 MB decoded) and never fetched from
 the bridge. There is no per-frame image decode or network operation. Native rendering,
 release status and revised phone acceptance will be recorded after verification.
+
+### Native visual correction before distribution
+
+Source `2c0903f`, run 47557825235, passed all 88 native tests, six modern TLS tests
+and the device archive. Native captures exposed visible edges on the light ribbons.
+Build 35.1.0 is therefore not assigned to testers. Source `8f5b886` adds one soft
+blur to the reflected-light layer only, keeping the riverbed crisp; a second native
+validation/release is running as 47559076117. No source image editing is involved.
+
+### Focused phone retest for the organic revision
+
+1. Leave NOW untouched until Presence. At the existing app brightness, judge the
+   riverbed from the normal seated viewing distance: texture should remain visible.
+2. Watch for 15-20 seconds. Reflections should move slowly and softly, with no sharp
+   rings, light-band edges, abrupt pulses or movement of the stone bed itself.
+3. Tap once to wake. The current track and playback must remain unchanged. Let it
+   rest again and confirm the configured dark deadline still produces black.
+4. If desired, compare sage/sand/slate while playing; paused/stopped uses neutral sage.
+   Reduce Motion should hold the reflections still.
+
+A phone aesthetic pass is required; simulator success does not establish the quality
+of motion or readability in the user's room. Battery/power measurements remain open.
+
+### Final corrected candidate
+
+Source `8f5b886`, tag `ios-preview-live-2026-12-05-organic-presence-r2`, passed
+[run 47559076117](https://github.com/LeweeLewee/NDX2-Controller/actions/runs/47559076117):
+88 native tests, six additional iOS 26 trust tests and the unsigned device archive.
+All 60 native captures are covered: 52 pixel-identical to the first organic iteration,
+five revised presence captures inspected in all palettes/full-phone, and three
+interaction captures inspected (transient system chrome only). The visible hard
+light-band edges found in the first iteration are removed; there are no circular
+wave outlines. Dark, display controls and ordinary app layout remain intact.
+
+Artifact 15949632681 SHA-256:
+`07ceb8a691d0a2c4f2b5f4dfe95e4d252bfc2e09562245ea56dd6d31747dff34`.
+Evidence: ignored `local/ios/review-organic-presence-r2/`, compared with
+`local/ios/review-organic-presence/` and the reviewed build 34 baseline.
+Build 36.1.0 uploaded successfully at 19:37 UTC on 5 December 2026; Apple processed
+it and the existing Naim NDX2 Controller TestFlight group was assigned. The build
+row visibly shows Testing. Build 35.1.0 remains unassigned.
+Phone aesthetic acceptance and animation quality in the room are still open.

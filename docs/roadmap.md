@@ -539,4 +539,13 @@ with the organic app. This is an aesthetic failure; no blanket physical acceptan
 Revised native presentation uses bundled natural riverbed artwork with soft moving
 reflections and removes the additional Presence brightness cap. Timings, first-touch
 consumption, retained artwork/navigation, pairing, Pi and Windows fallback remain.
-Native validation, capture review and revised phone acceptance are pending.
+Native validation and capture review are recorded below; revised phone acceptance remains open.
+
+**Organic Presence native validation:** final source `8f5b886` passes all 88 native
+tests, six iOS 26 trust tests and device archive in run 47559076117. The first
+iteration's native visual review caught hard light-band edges; these were softened
+and revalidated. Build 35 is deliberately unassigned. All 60 final captures are
+covered by direct review or exact pixel comparison. The local 179 Python tests,
+five navigation tests and six silent fixture stages passed. Build 36.1.0 uploaded successfully and Apple shows Testing in the existing
+Naim NDX2 Controller TestFlight group. Physical aesthetic acceptance remains open. See
+[ios-display-presence.md](ios-display-presence.md). No live player commands or host changes.
