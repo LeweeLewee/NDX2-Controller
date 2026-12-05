@@ -496,3 +496,23 @@ generation1 under current valid v3 TLS. Wait for the PHONE device acknowledgemen
 trust, restarting bridge and verifying the same enrollment. Windows fallback remains
 untouched, with a separately staged same-key v4 leaf; do not activate both TIDAL
 hosts. Actual phone automatic renewal and v4 certificate cutover are still pending.
+
+
+**5 December D042 physical automatic trust delivery and Pi cutover:** user installed
+TestFlight33.1.0 over the existing app and confirmed NOW connected without a file
+import or new pairing code. The actual phone (distinct from the operator test)
+acknowledged trust generation1 before cutover. Installed the staged v4 Pi chain
+and combined public trust, retaining the previous active files for rollback, then
+restarted only the bridge. The phone acknowledged generation1 again after restart;
+strict TLS against the v4 CA, exact expected leaf, the unchanged operator enrollment
+and unauthenticated401 checks all pass. Device-record and private-key hashes are
+unchanged. Bridge is started with watchdog enabled. Active leaf expires
+5 December2027 at17:49:53 UTC; v4 CA expires5 December2031. Public/host evidence is
+in ignored local/ios/live-trial/trust-transition-20261205/cutover-verification.json.
+Final user confirmation of NOW after the certificate switch is pending. Windows
+fallback launcher, vault, keys and active certificates remain unchanged; its
+separately staged same-key v4 leaf is not installed. Do not operate both hosts
+against shared rotating TIDAL authorization. No playback/volume command, phone
+revocation, pairing reset or credential replacement was performed. Trust delivery
+is automatic for connected paired clients; future server certificate issuance and
+operator rollout still require maintenance before expiry.
