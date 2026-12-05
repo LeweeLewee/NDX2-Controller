@@ -102,3 +102,18 @@ Source JPEG allowlisting, 1-MiB download and 1024-side decode bounds, registrati
 The existing authenticated `play` action also accepts a freshly verified native `inputs/playqueue/<id>` reference. This selects the existing queue item with the native Naim queue operation; it does not rebuild the queue. Catalogue references are still resolved through native browse before every Play. Read-only resolution failures return rejected before journaling; uncertainty after mutation dispatch remains unknown and is never replayed.
 
 `transport` optionally accepts `expected_reference` and `expected_state` together. The bridge checks both against current native readback before journaling and rejects `STATE_CHANGED` without a command if they differ. Existing clients omitting the pair remain compatible. These checks narrow a stale-screen race; they cannot guarantee an external controller will not change the player after the check. No routes, authentication, rate or response bounds change.
+
+## Trust renewal (D042)
+
+`snapshot` accepts optional integer `trust_generation` (0..2147483647). Legacy
+requests omit it and receive the existing shape. If configured with a newer
+operator generation, snapshot data additionally contains `trust_update`:
+`{generation, trust_pem, sha256}`. The PEM is at most8192 UTF-8 bytes and contains
+1..4 distinct CA certificates; SHA256 covers their concatenated DER in PEM order.
+Only this named string field has the increased native bound. Total response limits
+remain unchanged. This is public trust information delivered under existing TLS,
+bearer authentication, request validation and snapshot serialization. A revoked
+credential gets401 and cannot request trust. No new route or player write exists.
+Clients preserve enrollment and old anchors, reject rollback/removal/digest mismatch,
+and save before reporting the new generation. A rejected optional field on a legacy
+host permits retrying the snapshot read without it; never retry a mutation.

@@ -3,6 +3,7 @@
 Ephemeral keys stay in ignored local/. Public fixture metadata is bundled into
 the test target by CI. No actual enrollment or credentials are used.
 """
+import hashlib
 import base64
 import json
 import os
@@ -67,11 +68,21 @@ class Peer(BaseHTTPRequestHandler):
 
     def do_POST(self):
         length = int(self.headers.get('Content-Length', '0'))
-        if self.path != '/v1/pair' or not 0 < length <= 8192:
+        if self.path not in ('/v1/pair','/v1/request') or not 0 < length <= 8192:
             self.send_error(400)
             return
-        self.rfile.read(length)
-        body = b'{"synthetic_tls_probe":true}'
+        request = json.loads(self.rfile.read(length))
+        if self.path == '/v1/request':
+            if self.headers.get('Authorization') != 'Bearer ' + 's' * 32:
+                self.send_error(401); return
+            generation = request.get('args', {}).get('trust_generation', 0)
+            data = {'age_ms': 0, 'valid_for_ms': 5000, 'received_generation': generation}
+            if generation < 1: data['trust_update'] = self.server.trust_update
+            body = json.dumps({'version': 1, 'request_id': request['request_id'],
+                               'boot_id': 'a'*32, 'fixture': False, 'outcome': 'observed',
+                               'data': data, 'error': None}).encode()
+        else:
+            body = b'{"synthetic_tls_probe":true}'
         self.send_response(200)
         self.send_header('Content-Type', 'application/json')
         self.send_header('Content-Length', str(len(body)))
@@ -100,6 +111,9 @@ def serve(directory, metadata):
         context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
         context.minimum_version = ssl.TLSVersion.TLSv1_2
         context.load_cert_chain(directory / (name + '-chain.pem'), directory / (name + '.key'))
+        bundle = (directory/'root.pem').read_text() + (directory/'unrelated.pem').read_text()
+        der = b''.join(ssl.PEM_cert_to_DER_cert((directory/(n+'.pem')).read_text()) for n in ('root','unrelated'))
+        peer.trust_update = {'generation':1,'trust_pem':bundle,'sha256':hashlib.sha256(der).hexdigest()}
         peer.socket = context.wrap_socket(peer.socket, server_side=True)
         threading.Thread(target=peer.serve_forever, daemon=True).start()
         peers.append(peer)

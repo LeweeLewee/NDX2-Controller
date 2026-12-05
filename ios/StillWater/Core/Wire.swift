@@ -38,7 +38,7 @@ enum JSONValue: Codable, Equatable {
         guard depth < 12 else { throw BridgeFailure.invalidResponse }
         switch self {
         case .string(let s):
-            let limit = key == "image" ? 30_720 : key == "pixels" ? 25_600 : key == "cursor" ? 4_096 : key == "biography" ? 8_000 : 256
+            let limit = key == "trust_pem" ? 8192 : key == "image" ? 30_720 : key == "pixels" ? 25_600 : key == "cursor" ? 4_096 : key == "biography" ? 8_000 : 256
             guard s.utf8.count <= limit, key != "biography" || s.unicodeScalars.count <= 2000 else { throw BridgeFailure.oversized }
         case .array(let a):
             guard a.count <= 12 else { throw BridgeFailure.oversized }

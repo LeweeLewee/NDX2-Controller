@@ -660,3 +660,42 @@ No production reliability or24-hour completion claim. See docs/pi-bridge-trial.m
 A separate proposed hourly Codex follow-up was rejected by automatic approval
 review as a persistent schedule without explicit authorization; permission was
 requested. This does not affect the already-running bounded Pi sampler.
+
+## 5 December 2026 — D041 Pi trial reviewed
+
+PASS for the recorded 24-hour host coexistence trial, combined with the user's
+previous phone acceptance (all requested checks passed, including Windows off).
+The sampler completed on 2 November at 17:21:44 UTC. There were 287 samples from
+1 November 17:17:06 to 2 November 17:21:40 UTC; maximum interval 304 seconds.
+All 574 host statistics responses were successful and all 287 bridge status
+records shared one process start, with no observed bridge restart. Bridge RAM
+was 18.27–32.61 MiB (28.68 MiB final), sampled CPU peaked at 6.43%; HA Core RAM
+was 715.20–750.69 MiB, sampled CPU peaked at 4.0%. One rejected bridge request
+is present in aggregate counters; this alone does not establish a failure.
+
+At review, Home Assistant responded and the bridge app was Running, with boot
+start and watchdog enabled; current displayed RAM was 24.74 MB. Its process
+start still matched the trial start. Sampling is not continuous end-to-end
+availability proof, and no new phone acceptance or playback test was performed
+on 5 December. Windows fallback is preserved. The host leaf certificate expires
+31 December 2026 at 17:07:31 UTC and requires planned renewal before then.
+
+## 5 December 2026 — Pi leaf certificate renewal
+
+User authorized renewal while preserving existing phone pairing and Windows fallback.
+Renewed only the Pi server leaf under the existing CA and existing Pi public/private
+key. Retained subject, SAN, EKU, key usage, SKI and AKI. Staged chain passed strict
+OpenSSL server-purpose/IP verification and public-key match before atomic install;
+original chain retained in protected Pi storage for rollback. Restarted only the
+bridge app. Post-restart SHA256 checks confirmed unchanged key and trust files;
+canonical device-map digest confirmed saved enrollments unchanged. Desktop strict
+TLS validated the served renewed certificate, and the existing protected operator
+enrollment returned an observed real snapshot. No phone re-pairing, playback,
+volume command, provider-token migration or Windows fallback modification.
+
+New leaf expiry: 7 January 2027 15:44:31 UTC. Existing phone CA expires 8 January
+2027 15:44:31 UTC, so extending beyond that requires planned trust-anchor renewal
+on clients, separate from this leaf-only maintenance. Physical phone reconnect
+confirmation remains pending. Correction to the preceding trial note: the old
+leaf expired at 31 December 2026 17:12:31 UTC; 17:07:31 was its start-time minute,
+not its expiry minute. Network verification here established the exact old expiry.

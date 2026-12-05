@@ -75,14 +75,29 @@ struct TrustReplacementFailure: Error {
     }
 }
 
-struct Enrollment: Codable {
+struct Enrollment: Codable, Equatable {
     var origin: URL
     var anchors: [Data]
     var state: String
     var device: String?
     var credential: String?
+    var trustGeneration: Int?
     var trustDigest: String {
         SHA256.hash(data: anchors.reduce(into: Data()) { $0.append($1) }).map { String(format: "%02x", $0) }.joined()
+    }
+    func renewing(_ update: JSONValue) throws -> Enrollment {
+        guard state == "paired", credential != nil,
+              let generation = update["generation"].number,
+              generation > (trustGeneration ?? 0), generation <= 2147483647,
+              let pem = update["trust_pem"].text, pem.utf8.count <= 8192,
+              let digest = update["sha256"].text else { throw BridgeFailure.invalidResponse }
+        let next = try Self.certificates(Data(pem.utf8))
+        guard next.count <= 4, Set(next).count == next.count,
+              Set(anchors).isSubset(of:Set(next)) else { throw BridgeFailure.invalidResponse }
+        var candidate = self
+        candidate.anchors = next; candidate.trustGeneration = generation
+        guard candidate.trustDigest == digest else { throw BridgeFailure.invalidResponse }
+        return candidate
     }
     static func origin(_ text: String) throws -> URL {
         guard let c = URLComponents(string: text), c.scheme == "https", c.host != nil,
@@ -135,6 +150,12 @@ enum SecureEnrollment {
             guard added == errSecSuccess else { throw KeychainFailure(status:added) }
         } else if status != errSecSuccess { throw KeychainFailure(status:status) }
     }
+    static func renew(expected: Enrollment, candidate: Enrollment) throws {
+        // No await between comparison and persistence: stale clients cannot undo
+        // revocation, a manual replacement, or forgetting on the main actor.
+        guard try load() == expected else { throw BridgeFailure.notConfigured }
+        try save(candidate)
+    }
     static func forget() throws {
         guard !RuntimeMode.demoOnly else { throw BridgeFailure.notConfigured }
         let status = SecItemDelete(query as CFDictionary)
@@ -143,7 +164,9 @@ enum SecureEnrollment {
 }
 
 final class PinnedTrust: NSObject, URLSessionDelegate, URLSessionTaskDelegate {
-    let record: Enrollment
+    private var record: Enrollment
+    private let recordLock = NSLock()
+    func update(_ value: Enrollment) { recordLock.lock(); record = value; recordLock.unlock() }
     private let diagnosticLock = NSLock()
     private var diagnosticStep = "trust callback not reached"
     private var diagnosticCode: Int?
@@ -167,6 +190,7 @@ final class PinnedTrust: NSObject, URLSessionDelegate, URLSessionTaskDelegate {
     }
     private func evaluate(_ challenge: URLAuthenticationChallenge,
                           completionHandler: @escaping (URLSession.AuthChallengeDisposition, URLCredential?) -> Void) {
+        recordLock.lock(); let record = self.record; recordLock.unlock()
         note("trust callback reached")
         guard challenge.protectionSpace.authenticationMethod == NSURLAuthenticationMethodServerTrust,
               challenge.protectionSpace.host.lowercased() == record.origin.host?.lowercased(),
@@ -207,6 +231,7 @@ final class PinnedTrust: NSObject, URLSessionDelegate, URLSessionTaskDelegate {
     private let trust: PinnedTrust
     private let session: URLSession
     private let persistRevocation: Bool
+    private var legacySnapshots = false
     private var operation: (id: UUID, task: Task<Data,Error>)?
     init(_ record: Enrollment, persistRevocation: Bool = true) {
         self.record = record; self.persistRevocation = persistRevocation; trust = PinnedTrust(record)
@@ -277,8 +302,30 @@ final class PinnedTrust: NSObject, URLSessionDelegate, URLSessionTaskDelegate {
         return raw
     }
     func send(_ request: BridgeRequest) async throws -> BridgeReply {
-        let raw = try await post("v1/request", body: request.encoded(), authenticated: true)
-        return try BridgeReply.decode(raw, for: request)
+        var wire = request
+        if request.action == "snapshot" && !legacySnapshots {
+            wire = BridgeRequest("snapshot", ["trust_generation":.int(record.trustGeneration ?? 0)], id:request.request_id)
+        }
+        var raw = try await post("v1/request", body: wire.encoded(), authenticated: true)
+        var reply = try BridgeReply.decode(raw, for:wire)
+        // Old Windows fallback stays usable. Retry only this rejected read.
+        if request.action == "snapshot" && !legacySnapshots && reply.outcome == "rejected" &&
+            reply.error["code"].text == "INVALID_ACTION" {
+            legacySnapshots = true
+            raw = try await post("v1/request", body:request.encoded(), authenticated:true)
+            reply = try BridgeReply.decode(raw, for:request)
+        }
+        if request.action == "snapshot", reply.outcome == "observed", !reply.fixture,
+           reply.data["trust_update"] != .null, persistRevocation {
+            try Task.checkCancellation()
+            // Update arrived through current pinned TLS and authenticated envelope.
+            // Bad optional metadata must not interrupt otherwise valid playback reads.
+            if let candidate = try? record.renewing(reply.data["trust_update"]) {
+                try SecureEnrollment.renew(expected:record,candidate:candidate)
+                record = candidate; trust.update(candidate)
+            }
+        }
+        return reply
     }
     static func pair(origin: String, certificate: Data, code: String) async throws -> Enrollment {
         guard !RuntimeMode.demoOnly else { throw BridgeFailure.notConfigured }

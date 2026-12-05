@@ -72,3 +72,27 @@ bounded volume step. During ordinary use, inspect reconnect/no-replay behavior,
 prefetch and artwork retention. At the end inspect logs, resource trends, restarts,
 HA availability and user-reported behavior. A completed timer alone is not
 acceptance. Preserve Windows fallback until this review passes.
+
+## Automatic trust rollout and revocation
+
+Provision owner-only `private/trust-update.json` containing `generation` (positive
+monotonically increasing integer) and `trust_pem` (old+new public CA bundle, max8192
+bytes, max4 roots). Restart the bridge to load validated metadata. Keep the old
+server identity active until the target phone's `private/devices.json` shows the
+new generation: this acknowledges a subsequent authenticated request after its
+Keychain save. Then install the matching staged server chain with rollback retained,
+restart only the bridge and verify strict TLS plus the same saved credential.
+Do not bypass expired trust. Offline clients that miss overlap need manual recovery.
+
+To revoke a specific phone, atomically place `{"device":"24-hex-device-id"}` in
+`private/revoke-device.json`. The owner-local loop consumes it and writes
+`private/revocation-result.json`. Check `revoked:true` before declaring completion;
+processing may wait for an already executing request. The protected vault persists
+revocation; other phones are untouched. `devices.json` lists IDs and observed trust
+generations only. No credential values or HTTP administrator endpoint. Do not revoke
+the real phone during tests; use synthetic enrollment in offline tests.
+
+The fixture entry point accepts `--trust-update PATH` for offline generation delivery
+with synthetic certificates. The old Windows fallback remains compatible with the
+new client via a read-only legacy snapshot fallback. Keep its state and identity;
+apply a separately verified renewed Windows leaf only under the migration runbook.

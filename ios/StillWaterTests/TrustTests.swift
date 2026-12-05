@@ -54,5 +54,49 @@ import XCTest
             XCTAssertNotNil(failure.trustCode)
         }
     }
+    func testAutomaticTrustRenewalPreservesPairingAndAcknowledgesGeneration() async throws {
+        let values = try fixture()
+        let root = try XCTUnwrap(Data(base64Encoded:XCTUnwrap(values["root"] as? String)))
+        let old = Enrollment(origin:try Enrollment.origin(XCTUnwrap(values["valid"] as? String)),
+                             anchors:[root],state:"paired",device:String(repeating:"b",count:24),
+                             credential:String(repeating:"s",count:32))
+        try SecureEnrollment.save(old)
+        defer { try? SecureEnrollment.forget() }
+        let connection = BridgeClient(old)
+        _ = try await connection.send(BridgeRequest("snapshot"))
+        let saved = try XCTUnwrap(SecureEnrollment.load())
+        XCTAssertEqual(saved.device,old.device); XCTAssertEqual(saved.credential,old.credential)
+        XCTAssertEqual(saved.origin,old.origin); XCTAssertEqual(saved.state,"paired")
+        XCTAssertEqual(saved.trustGeneration,1); XCTAssertEqual(saved.anchors.count,2)
+        let second = try await connection.send(BridgeRequest("snapshot"))
+        XCTAssertEqual(second.data["received_generation"].number,1)
+        XCTAssertEqual(second.data["trust_update"],.null)
+        // Revocation still rejects requests and persists locally after renewal.
+        var revoked = saved; revoked.credential = String(repeating:"r",count:32)
+        try SecureEnrollment.save(revoked)
+        do { _ = try await BridgeClient(revoked).send(BridgeRequest("snapshot")); XCTFail("Accepted revoked credential") }
+        catch { XCTAssertEqual(error as? BridgeFailure,.unauthenticated) }
+        XCTAssertEqual(try SecureEnrollment.load()?.state,"revoked")
+        XCTAssertThrowsError(try SecureEnrollment.renew(expected:saved,candidate:saved))
+    }
+    func testTrustRenewalRejectsRollbackRemovalAndDigestMismatch() throws {
+        let values = try fixture()
+        let root = try XCTUnwrap(Data(base64Encoded:XCTUnwrap(values["root"] as? String)))
+        let other = try XCTUnwrap(Data(base64Encoded:XCTUnwrap(values["unrelated"] as? String)))
+        let old = Enrollment(origin:URL(string:"https://127.0.0.1")!,anchors:[root],state:"paired",
+                             device:String(repeating:"b",count:24),credential:String(repeating:"s",count:32))
+        func update(_ certs:[Data], _ generation:Int) -> JSONValue {
+            var candidate = old; candidate.anchors = certs
+            let pem = certs.map { "-----BEGIN CERTIFICATE-----\n" + $0.base64EncodedString() + "\n-----END CERTIFICATE-----\n" }.joined()
+            return .object(["generation":.int(generation),"trust_pem":.string(pem),"sha256":.string(candidate.trustDigest)])
+        }
+        let next = try old.renewing(update([root,other],1))
+        XCTAssertThrowsError(try next.renewing(update([root,other],1)))
+        XCTAssertThrowsError(try old.renewing(update([other],1)))
+        XCTAssertThrowsError(try old.renewing(update([root,root],1)))
+        XCTAssertThrowsError(try old.renewing(.object(["generation":.int(1),"trust_pem":.string("bad"),"sha256":.string("bad")])))
+        var revoked = old; revoked.state = "revoked"
+        XCTAssertThrowsError(try revoked.renewing(update([root,other],1)))
+    }
     #endif
 }

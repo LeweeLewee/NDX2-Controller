@@ -320,3 +320,47 @@ No production reliability or24-hour completion claim. See docs/pi-bridge-trial.m
 A separate proposed hourly Codex follow-up was rejected by automatic approval
 review as a persistent schedule without explicit authorization; permission was
 requested. This does not affect the already-running bounded Pi sampler.
+
+**5 December 2026 handover:** reviewed the completed D041 Pi trial after the user's
+return to the home network. Host sampling PASS with prior user phone acceptance;
+287 samples over24h4m34s, maxgap304s, no bridge restart, no failed host-stat replies.
+Bridge/HA are running now. See evidence.md. Preserve Windows fallback. Next priority
+is certificate renewal: Pi leaf expires31 December2026 17:07:31 UTC. No playback,
+volume, pairing, firmware or route changes in this review. The trial follow-up is
+finished; no recurring review is needed. Apple agreement acceptance remains
+unverified and was not performed as part of this review.
+
+**5 December renewal supersedes the certificate deadline above:** Pi leaf now expires
+7 January2027 15:44:31 UTC. Same CA and Pi key, unchanged enrollment records, strict
+TLS and existing operator authenticated snapshot PASS after bridge-only restart.
+Windows fallback unchanged; old chain retained privately on Pi. Ask user to open
+NOW and confirm normal reconnect; no re-pairing needed. Plan trust-anchor renewal
+before CA expiry8 January2027 15:44:31 UTC, preserving enrollment independently.
+Do not claim a long-term certificate solution: the old imported CA still limits it.
+
+**5 December trust-transition preparation (user authorized):** phone NOW reconnect
+passed after correcting its clock; TestFlight also recovered. Prepared a v4 private
+CA certificate using the existing protected CA key, new issuer name, expiry
+5 December2031; staged Pi leaf under v4 expires5 December2027, same Pi server key.
+Prepared old+new PEM trust bundle and ZIP in ignored local/ios/live-trial/
+trust-transition-20261205. Strict OpenSSL chain/IP/server-purpose verification passed
+on Pi for staged v4 leaf, and current live leaf passed against combined anchors;
+new leaf public key matches active Pi key. No active server chain switched yet.
+User must import combined PEM through app Import trust then Replace trust / Verify
+snapshot and replace (NOT Forget locally or Pair once), and confirm success before
+switching Pi. This existing code copies enrollment, changes anchors only, validates
+fresh authenticated snapshot before saving. Digest in local report.json.
+Staged Windows v4 leaf also preserves existing Windows key; active Windows files
+untouched. After phone import, back up active Pi chain/trust, atomically install
+staged chain/bundle, restart only bridge, verify unchanged devices and existing
+operator credential using combined anchors. Preserve rollback and Windows fallback.
+Do not report long-lived deployment complete until cutover and phone reconnection.
+
+**5 December D042 implementation:** authenticated snapshot trust updates and local
+Pi device revocation implemented with paired enrollment preservation. Python179,
+Node5 and six silent demo stages passed. Native tests include automatic Keychain
+renewal, generation acknowledgement, rejection of rollback/root removal, and revoked
+credential denial. Native CI/release and Pi upgrade pending; current Pi certificate
+still uses the old trust and must remain so until the updated phone acknowledges
+generation1. Prepared public transition artifacts remain ignored local-only. No
+manual file transfer should be required for an online paired phone on the new build.

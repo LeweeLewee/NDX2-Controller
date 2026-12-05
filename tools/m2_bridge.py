@@ -17,7 +17,7 @@ MAX_REQUEST = 8192
 from m2_limits import MAX_RESPONSE
 PAGE_SIZE = 12
 MUTATIONS = {'play', 'amplifier', 'transport', 'library_save'}
-FIELDS = {'snapshot': set(), 'search': {'query', 'kind', 'cursor', 'result_id', 'offset'},
+FIELDS = {'snapshot': {'trust_generation'}, 'search': {'query', 'kind', 'cursor', 'result_id', 'offset'},
           'artist_bio': {'reference'}, 'browse': {'reference', 'offset'}, 'queue': {'offset'},
           'library_state': {'reference'}, 'library_save': {'reference', 'saved'},
           'play': {'reference'}, 'amplifier': {'direction'}, 'transport': {'command', 'expected_reference', 'expected_state'},
@@ -140,6 +140,8 @@ class Contract:
         self.revision = 0
         self.artwork = ArtworkDelivery(service, clock)
         self.last_battery_report = None
+        self.trust_update = None
+        self.trust_seen = {}
 
     def detail_links(self, item):
         # Only exact provider relationships; absence never becomes a search guess.
@@ -171,6 +173,8 @@ class Contract:
         for key, value in args.items():
             if key in ('saved', 'charging'):
                 if type(value) is not bool: raise ContractError('INVALID_ARGUMENT')
+            elif key == 'trust_generation':
+                if type(value) is not int or not 0 <= value <= 2147483647: raise ContractError('INVALID_ARGUMENT')
             elif key in ('level', 'side', 'pixel_offset'):
                 upper = {'level': 100, 'side': MAX_SIDE, 'pixel_offset': MAX_SIDE * MAX_SIDE - 1}[key]
                 if type(value) is not int or not 0 <= value <= upper: raise ContractError('INVALID_ARGUMENT')
@@ -274,6 +278,10 @@ class Contract:
                         'age_ms': age_ms, 'valid_for_ms': max(0, 5000 - age_ms), 'account':
                         'fixture' if getattr(self.service, 'fixture', False) else
                         ('connected' if self.service.library and self.service.library.connected else 'disconnected')}
+                if self.trust_update is not None and 'trust_generation' in args:
+                    self.trust_seen[device] = args['trust_generation']
+                    if args['trust_generation'] < self.trust_update['generation']:
+                        data['trust_update'] = self.trust_update
                 self.fresh[device] = sampled_at
             elif action in ('voice_review', 'suggest'):
                 if not getattr(self.service, 'fixture', False): raise ContractError('NOT_CONFIGURED')
@@ -334,8 +342,11 @@ def handler_for(contract, pairing):
                 elif self.path == '/v1/request':
                     auth = self.headers.get('Authorization', '')
                     if not auth.startswith('Bearer ') or len(auth) > 128: raise PermissionError()
-                    device = pairing.authenticate(auth[7:])
-                    result = contract.handle(device, json.loads(self.rfile.read(length)))
+                    request = json.loads(self.rfile.read(length))
+                    # Serialize local revocation with authentication/execution.
+                    with pairing.vault.lock:
+                        device = pairing.authenticate(auth[7:])
+                        result = contract.handle(device, request)
                 else: raise ValueError()
             except PermissionError:
                 status, result = 401, {'error': {'code': 'AUTHENTICATION_REQUIRED'}}
@@ -372,13 +383,18 @@ def server(contract, pairing, cert, key, host='127.0.0.1', port=8991):
 def main():
     parser = argparse.ArgumentParser(description='Authenticated SILENT FIXTURE bridge; no live commands')
     parser.add_argument('--state', default='local/m2/bridge')
+    parser.add_argument('--trust-update', type=__import__('pathlib').Path)
     parser.add_argument('--cert', required=True); parser.add_argument('--key', required=True)
     parser.add_argument('--host', default='127.0.0.1'); parser.add_argument('--port', type=int, default=8991)
     parser.add_argument('--live', action='store_true', help='Use explicitly provisioned protected configuration; can control real playback')
     args = parser.parse_args()
     vault = Vault(args.state); pairing = Pairing(vault)
     service = configured_service(vault) if args.live else FixtureService()
-    httpd = server(Contract(service, vault), pairing, args.cert, args.key, args.host, args.port)
+    contract = Contract(service, vault)
+    if args.trust_update:
+        from m2_trust import load_trust_update
+        contract.trust_update = load_trust_update(args.trust_update)
+    httpd = server(contract, pairing, args.cert, args.key, args.host, args.port)
     def console():
         while True:
             try: command = input('Local admin: pair | cancel | devices | revoke DEVICE | quit\n').split()

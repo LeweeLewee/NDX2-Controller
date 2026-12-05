@@ -450,3 +450,22 @@ No production reliability or24-hour completion claim. See docs/pi-bridge-trial.m
 A separate proposed hourly Codex follow-up was rejected by automatic approval
 review as a persistent schedule without explicit authorization; permission was
 requested. This does not affect the already-running bounded Pi sampler.
+
+**5 December 2026 D041 trial review:** recorded 24-hour Pi coexistence trial PASS:
+287 samples, maximum gap304s, no observed bridge restart, all host statistics
+successful; bridge peak32.61MiB RAM and6.43% sampled CPU. Prior user phone checks
+all passed with Windows switched off. Pi/HA currently responding. Windows fallback
+preserved. See docs/evidence.md for scope/limits. Next maintenance: renew Pi TLS
+leaf before31 December2026 17:07:31 UTC. No new app build or live player mutation.
+
+**5 December certificate renewal complete:** Pi leaf renewed until7 January2027
+15:44:31 UTC under the unchanged CA/key; saved device records unchanged, existing
+operator enrollment and strict TLS read verified after bridge-only restart. Windows
+fallback untouched. Phone reconnect confirmation pending. Next maintenance must
+renew client trust before the existing CA expires8 January2027 15:44:31 UTC; another
+leaf-only renewal cannot solve that boundary. See evidence.md.
+
+**5 December D042:** automatic trust renewal and backend local phone revocation
+implemented; offline Python179/Node5/six demo stages pass. Native validation,
+TestFlight publication and staged Pi rollout pending. Preserve current phone
+pairing/old TLS overlap and Windows fallback throughout deployment.

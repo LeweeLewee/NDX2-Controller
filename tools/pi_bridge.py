@@ -16,6 +16,7 @@ import time
 from controller_service import Bridge
 from m2_bridge import Contract, ContractError, server
 from m2_security import Pairing, Vault
+from m2_trust import load_trust_update
 from naim_client import NaimClient
 from tidal_catalog import TidalCatalog
 from tidal_live_reads import DeferredRelated, ObservedReadOnlyLibrary
@@ -100,6 +101,23 @@ def atomic_json(path, value):
     os.replace(temporary, path)
 
 
+def process_revocation(state, pairing):
+    request = state / 'revoke-device.json'
+    if not request.exists(): return
+    try:
+        if request.stat().st_size > 256: raise ValueError()
+        value = json.loads(request.read_text())
+        if (not isinstance(value, dict) or set(value) != {'device'} or
+                not isinstance(value['device'], str) or
+                not re.fullmatch(r'[0-9a-f]{24}', value['device'])): raise ValueError()
+        pairing.revoke(value['device'])
+        atomic_json(state / 'revocation-result.json', {'device': value['device'], 'revoked': True})
+    except Exception:
+        atomic_json(state / 'revocation-result.json', {'revoked': False})
+    finally:
+        request.unlink(missing_ok=True)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--state', type=Path, default=Path('/config/private'))
@@ -111,6 +129,7 @@ def main():
     service = ConnectedBridge(NaimClient(config['ndx_address']), vault)
     contract = TrialContract(service, vault, config.get('controls_enabled') is True)
     pairing = TrialPairing(vault)
+    contract.trust_update = load_trust_update(state / 'trust-update.json')
     httpd = server(contract, pairing, str(state / 'server-chain.pem'),
                    str(state / 'server-key.pem'), '0.0.0.0', 8991)
     stopped = threading.Event()
@@ -123,6 +142,9 @@ def main():
     try:
         while not stopped.wait(5):
             # Local operator request only, consumed once. Codes never appear in logs.
+            process_revocation(state, pairing)
+            atomic_json(state / 'devices.json', [{'device': device,
+                        'trust_generation': contract.trust_seen.get(device)} for device in pairing.devices()])
             request = state / 'issue-pairing'
             if request.exists():
                 request.unlink()

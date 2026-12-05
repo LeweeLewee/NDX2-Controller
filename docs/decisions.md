@@ -283,3 +283,23 @@ runs for24 hours independently of the PC; phone cutover and user acceptance rema
 separate gates. Do not run both hosts as active owners of the same rotating TIDAL
 session. Rollback requires the latest account authorization to be securely restored
 before restarting Windows when tokens have rotated. See [runbook](pi-bridge-trial.md).
+
+## D042 — Automatic trust renewal and local phone revocation
+
+User authorized 5 December 2026: distribute bridge trust automatically to already
+paired phones, preserve their enrollment and Windows fallback, and release a new
+TestFlight build. MAC addresses are not identities. Existing protected device
+credentials remain the authorization basis. No unauthenticated renewal or admin
+route is added; revocation remains owner-local backend administration.
+
+An opt-in snapshot trust_generation advertises the phone's durably saved generation.
+The bridge sends a bounded, operator-provisioned public CA bundle only when newer.
+The app accepts updates only from observed authenticated replies over currently
+valid pinned TLS, retaining all current anchors, checking bundle digest and a
+strictly increasing generation. It compares saved enrollment before atomic Keychain
+replacement so stale work cannot overwrite changed pairing. No automatic recovery
+through expired/untrusted TLS. Old/new overlap allows rollout before server cutover;
+missing the overlap requires explicit recovery. Existing rate, envelope, freshness,
+no-replay and native playback constraints remain. Local revocation is serialized
+with request authentication/execution; acknowledged revocation blocks all subsequent
+requests and survives restart. A retained public trust file cannot restore access.
