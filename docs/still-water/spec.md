@@ -11,7 +11,7 @@ Revision note, 23 September 2026: sections 0, 0b, 2.2 implementation, 2.4, 7, 9 
 | Panel | 6.1" IPS LCD (Liquid Retina), 1792 × 828 px at 2×, 326 ppi, about 139.9 × 64.6 mm landscape | Square pixels, 24-bit colour, no banding. Black is backlit dark grey, not off, so Asleep must be the panel off via auto-lock, never a black frame |
 | Window | 118 × 54 mm exposed by the inlay; notch band and corners hidden | The app paints black outside the window; the opaque inlay hides that area, so the backlit black there is never seen. Inside the window, the darkest field tones will show a faint backlight glow in a dark room; this suits the wet-stone reading and no compensation is added |
 | Renderer | Core Animation and Metal | All motion in section 9 is cheap; no fallbacks needed for cost, only for the reduced-motion preference |
-| Brightness | Full software range | Still and Touched run at a fixed level set by the app (start at 35%; LCD black level rises with brightness, so keep it low and let P3 raise it). Asleep is the panel off via auto-lock. No dimmed ambient state is added |
+| Brightness | Full software range | Still and Touched run at a fixed level set by the app (start at 35%; LCD black level rises with brightness, so keep it low and let P3 raise it). D043 adds bounded Presence, then app darkness at the selected deadline; physical panel lock remains controlled by iOS Auto-Lock |
 | Touch | Capacitive, tap-to-wake native | First touch after wake is consumed and never acts, as before |
 | Microphone | Three built in | Voice capture on device; transcript via on-device speech recognition |
 | Seated distance | 600 to 800 mm, unmeasured | Only the title is sofa-readable; everything else is lean-in. P3 decides secondary sizes |
@@ -117,18 +117,33 @@ Keep the 24-unit outline icon language from `ui_visual.h`, redrawn as SwiftUI `P
 - Remove all icons from the foot of NOW except the microphone. Navigation words replace navigation icons.
 - Keep disc, question, heart, plus, check for lists and detail.
 
-## 3. Rest states (last touch and transport)
+## 3. Rest states (D043, 5 December2026)
 
-The ladder is driven by two inputs the controller already has: time since last contact, and whether transport is playing. No sensor is involved.
+The ladder uses monotonic time since the last user contact and authenticated
+transport state. No presence sensor is involved. Display settings expose **Quiet
+water after** (15/30/45/60/90/180 seconds, limited to less than the dark delay) and
+**Go dark after** (30/60/120/300 seconds). Defaults are45 and120 seconds, measured
+from the same last contact; polling and artwork refresh do not reset either timer.
 
 | State | Enter when | Shows | Leaves when |
 |---|---|---|---|
-| Asleep | existing `timeout` preference expires with no contact | backlight off | contact (existing wake path: contact consumed, wait for release, fetch state) |
-| Waking | contact while asleep | field rises from the waterline over 400 ms; no controls | automatically to Still after the rise, or to Touched if contact continues after release |
-| Still | 8 s after last contact on NOW; or after Waking | artwork, artist caps, title, album, waterline | contact → Touched; `timeout` → Asleep |
-| Touched | any contact on NOW that is not the wake contact | Still plus transport, amplifier, Up next, Ask, Find, Library, times | 8 s without contact → Still |
+| Touched | contact on NOW | existing controls and artwork | 8 seconds without contact → Still |
+| Still | controls settle | existing artwork and metadata | presence delay → Presence |
+| Presence | NOW idle for configured delay | submerged stones, slow light and ripples; no text or controls | first touch → Waking; dark deadline → Dark |
+| Dark | configured dark deadline on any page | black at minimum brightness; iOS idle timer released | first touch → Waking, or system wake after lock |
+| Waking | consumed first contact or foreground resume | existing field reveal; no command from wake contact | reveal controls after0.4s for an in-app NOW wake; restore secondary context |
 
-Secondary screens (Find, Up next, Library, Detail, Ask, Settings) keep the existing timeout to Asleep. They do not auto-return to Still in this phase; note as a possible follow-up because it interacts with context preservation.
+Presence uses the selected app palette while fresh state reports playing; paused,
+stopped or stale state uses the quiet neutral reference. It runs at at most12fps,
+with no image processing/networking per frame; Reduce Motion uses a static frame.
+Artwork and navigation remain retained. Dark stops new scheduled reads; wake
+requests a fresh snapshot before commands. No playback is changed by this ladder.
+
+The app guarantees its dark appearance at the selected deadline, **not physical
+panel-off**. iOS Auto-Lock owns locking; choose a duration in iPhone Settings rather
+than Never for actual lock. Brightness is restored on waking/leaving the app.
+Secondary pages do not enter Presence or auto-return to NOW; they retain their
+context beneath Dark. Touch/scroll/typing refresh the inactivity timer.
 
 Transport not playing:
 

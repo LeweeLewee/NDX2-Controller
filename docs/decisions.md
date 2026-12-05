@@ -303,3 +303,31 @@ missing the overlap requires explicit recovery. Existing rate, envelope, freshne
 no-replay and native playback constraints remain. Local revocation is serialized
 with request authentication/execution; acknowledged revocation blocks all subsequent
 requests and survives restart. A retained public trust file cannot restore access.
+
+
+## D043 — Configurable presence and display rest
+
+Accepted user direction, 5 December2026: implement the quiet/presence screen and
+correct display timing, then release the next internal TestFlight build. This
+supersedes the presence exclusions in D034/D035/D036 for this software feature.
+Default: hide NOW controls after8 seconds, enter Presence after45 seconds without
+contact, and go dark at120 seconds from the last contact. User explicitly requests
+both delays configurable in Display settings; presence always precedes darkness.
+Shortening the dark timeout below the chosen presence delay selects an earlier
+valid presence delay. Preserve existing preferences through decoding migration.
+
+Presence is an inactivity state, not room sensing. Render the existing water/stone
+reference with a bounded12fps timeline, static under Reduce Motion, neutral when
+paused/stopped/stale and selected-palette tint while playing. No network work per
+animation frame and no microphone/camera/sensor access. Secondary pages retain their
+context until the dark deadline rather than auto-navigating to NOW. First touch
+wakes and is consumed; fresh authenticated state remains required for commands.
+
+At the chosen deadline the app renders black, sets minimum brightness, releases
+the iOS idle timer and stops initiating foreground polling/prefetch. This is not
+hardware panel-off: iOS Auto-Lock controls physical locking and Never still means
+no system lock. Restore configured app brightness on wake and prior system
+brightness when leaving the foreground. Preserve artwork, enrollment, uncertainty,
+no-replay, Pi trust and Windows fallback. No bridge/firmware/route changes or
+assistant-issued playback/volume commands. Native validation, visual review and
+physical phone acceptance remain separate gates.

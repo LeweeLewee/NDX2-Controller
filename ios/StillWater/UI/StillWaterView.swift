@@ -42,6 +42,12 @@ struct StillWaterView: View {
     var drawsBackground = true
     var body: some View {
         ZStack(alignment: .topLeading) {
+            if model.rest == .asleep {
+                Color.black.frame(width:1048,height:480).audit("rest-dark")
+            } else if model.rest == .presence {
+                if drawsBackground { PresenceWater(palette:model.presencePlaying ? .fallback(model.preferences.palette) : .fallback("sage"),animated:!snapshot && model.active) }
+                Color.clear.frame(width:1048,height:480).audit("rest-water")
+            } else {
             if drawsBackground { MusicField(palette: isUtility ? .fallback(model.preferences.palette) : palette, intensity: intensity) }
             switch model.context.screen {
             case .now: now
@@ -55,6 +61,7 @@ struct StillWaterView: View {
             if model.fixture {
                 label("Silent demo", id: "fixture", x: 48, y: 24,
                       w: 220, h: 22, size: 15, alpha: 0.35, caps: true)
+            }
             }
             if !snapshot && (model.consumeContact || (model.context.screen == .now && model.rest != .touched)) {
                 Color.clear.contentShape(Rectangle()).frame(width:1048,height:480)
@@ -93,6 +100,8 @@ struct StillWaterView: View {
             model.settleLibrary(firstIndex:first*columns)
         }
         .onChange(of: queryFocused) { _, v in model.keyboardVisible = v }
+        .onChange(of: model.context.query) { _, _ in if queryFocused { model.noteContact() } }
+        .onChange(of: model.rest) { _, value in if value.isResting { queryFocused = false } }
     }
     private var isUtility: Bool { [.settings,.display,.connection,.device,.wifi,.pairing].contains(model.context.screen) }
     private var intensity: Double { model.context.screen == .ask ? 0.28 : model.context.screen == .queue ? 0.6 : model.context.screen == .detail ? 0.5 : [.find,.library].contains(model.context.screen) ? 0.35 : [.settings,.display,.connection,.device,.wifi,.pairing].contains(model.context.screen) ? 0.6 : 1 }
@@ -581,14 +590,23 @@ struct StillWaterView: View {
                 }
                 label("Brightness",id:"brightness-label",x:48,y:210,w:300,h:28,size:22)
                 HairlineSlider(value:$model.preferences.brightness)
-                    .onChange(of:model.preferences.brightness) { _,v in UIScreen.main.brightness = v; model.preferences.save() }
+                    .onChange(of:model.preferences.brightness) { _,_ in model.updateDisplayState(); model.preferences.save() }
                     .frame(width:952,height:64).audit("brightness",tap:true).position(x:524,y:266)
-                label("Turn screen off after",id:"timeout-label",x:48,y:312,w:500,h:30,size:22)
+                label("Quiet water after",id:"presence-label",x:48,y:312,w:440,h:30,size:22)
                 Menu {
-                    ForEach([30,60,120,300],id:\.self) { seconds in Button("\(seconds) seconds") { model.preferences.timeout = seconds; model.preferences.save() } }
-                } label: { Text("\(model.preferences.timeout/60 > 0 ? String(model.preferences.timeout/60) + (model.preferences.timeout == 60 ? " minute" : " minutes") : "30 seconds")⌄").font(Design.font(22)).frame(width:240,height:56).overlay(Capsule().stroke(Design.ink.opacity(0.18))).contentShape(Rectangle()) }
-                    .audit("timeout",font:22,tap:true,pill:true).position(x:168,y:372)
-                label("Saved on this iPhone",id:"preference-feedback",x:48,y:432,w:952,h:28,size:18,alpha:0.55)
+                    ForEach(DisplayPreferences.presenceChoices.filter { $0 < model.preferences.timeout },id:\.self) { seconds in
+                        Button(durationLabel(seconds)) { model.preferences.presenceDelay = seconds; model.preferences.save(); model.noteContact() }
+                    }
+                } label: { Text(durationLabel(model.preferences.presenceDelay)+"⌄").font(Design.font(22)).frame(width:240,height:56).overlay(Capsule().stroke(Design.ink.opacity(0.18))).contentShape(Rectangle()) }
+                    .accessibilityIdentifier("presence-delay").audit("presence-delay",font:22,tap:true,pill:true).position(x:168,y:372)
+                label("Go dark after",id:"timeout-label",x:552,y:312,w:448,h:30,size:22)
+                Menu {
+                    ForEach([30,60,120,300],id:\.self) { seconds in
+                        Button(durationLabel(seconds)) { model.preferences.setTimeout(seconds); model.preferences.save(); model.noteContact() }
+                    }
+                } label: { Text(durationLabel(model.preferences.timeout)+"⌄").font(Design.font(22)).frame(width:240,height:56).overlay(Capsule().stroke(Design.ink.opacity(0.18))).contentShape(Rectangle()) }
+                    .accessibilityIdentifier("timeout").audit("timeout",font:22,tap:true,pill:true).position(x:672,y:372)
+                label("iOS Auto-Lock controls physical locking. Choose a duration in iPhone Settings, rather than Never.",id:"preference-feedback",x:48,y:420,w:952,h:52,size:18,alpha:0.7,lines:2)
             case .connection:
                 settingRow("Bridge",value:model.online ? "Connected with provisioned trust" : model.status,index:0) { Task { await model.refresh() } }
                 settingRow("Pairing",value:"Private enrollment and trust",index:1) { model.navigate(.pairing) }
@@ -607,6 +625,9 @@ struct StillWaterView: View {
             default: EmptyView()
             }
         }
+    }
+    private func durationLabel(_ seconds: Int) -> String {
+        seconds % 60 == 0 ? "\(seconds/60) " + (seconds == 60 ? "minute" : "minutes") : "\(seconds) seconds"
     }
     private func settingRow(_ title: String,value: String,index: Int,action: @escaping () -> Void) -> some View {
         Button(action:action) {

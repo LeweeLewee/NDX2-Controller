@@ -2,7 +2,10 @@ import Foundation
 import Combine
 
 enum Screen: String, CaseIterable { case now, find, detail, library, queue, ask, settings, display, connection, device, wifi, pairing }
-enum Rest: String { case waking, still, touched }
+enum Rest: String {
+    case waking, still, touched, presence, asleep
+    var isResting: Bool { self == .presence || self == .asleep }
+}
 struct BrowseContext {
     var screen: Screen = .now, query = "", kind = "albums", items: [MusicItem] = []
     var cursor: String?, pageCursor: String?, nextOffset: Int?, resultID: String?, scrollID: String?
@@ -12,12 +15,27 @@ struct BrowseContext {
     var selected = MusicItem(), playable = false, membership = "unknown", queueSelection = 1
 }
 struct DisplayPreferences: Codable {
-    var palette = "sage", brightness = 0.35, timeout = 120
+    var palette = "sage", brightness = 0.35, timeout = 120, presenceDelay = 45
+    init() {}
+    enum CodingKeys: String, CodingKey { case palette, brightness, timeout, presenceDelay }
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy:CodingKeys.self)
+        palette = try c.decode(String.self,forKey:.palette)
+        brightness = try c.decode(Double.self,forKey:.brightness)
+        timeout = try c.decode(Int.self,forKey:.timeout)
+        presenceDelay = try c.decodeIfPresent(Int.self,forKey:.presenceDelay) ?? min(45,timeout/2)
+    }
+    static let presenceChoices = [15,30,45,60,90,180]
+    mutating func setTimeout(_ seconds: Int) {
+        timeout = seconds
+        if presenceDelay >= seconds { presenceDelay = min(45,seconds/2) }
+    }
     static func load() -> Self {
         guard let raw = UserDefaults.standard.data(forKey: "display-v1"),
               let p = try? JSONDecoder().decode(Self.self, from: raw),
               ["sage", "sand", "slate"].contains(p.palette), (0.1...1).contains(p.brightness),
-              [30, 60, 120, 300].contains(p.timeout) else { return Self() }
+              [30, 60, 120, 300].contains(p.timeout),
+              Self.presenceChoices.contains(p.presenceDelay), p.presenceDelay < p.timeout else { return Self() }
         return p
     }
     func save() { if let d = try? JSONEncoder().encode(self) { UserDefaults.standard.set(d, forKey: "display-v1") } }
@@ -83,6 +101,8 @@ struct Preview {
     private var lastSpeechAt: Double?
     var reportBattery: (() async -> Void)?
     var applyIdlePolicy: ((Bool) -> Void)?
+    var applyBrightness: ((Double?) -> Void)?
+    private var revealAfterWake = false
     var snapshotMode = false
     private(set) var history: [BrowseContext] = [], freshUntil = 0.0, boot: String?
     private(set) var generation = 0
@@ -105,7 +125,7 @@ struct Preview {
         self.transport = transport; self.clock = clock; fixture = transport is FixtureTransport
         if restore { unknownAction = UserDefaults.standard.string(forKey: "uncertain-command") }
     }
-    var controlsAvailable: Bool { active && online && clock() < freshUntil && !consumeContact && pendingAction == nil && !flightMutation && !preparingCommand }
+    var controlsAvailable: Bool { active && !rest.isResting && online && clock() < freshUntil && !consumeContact && pendingAction == nil && !flightMutation && !preparingCommand }
     func keepsControlVisibleWhileBusy(_ id: String) -> Bool {
         guard pendingAction != nil || preparingCommand, active, online, clock() < freshUntil, unknownAction == nil else { return false }
         if id == "play-pause" { return ["playing","paused"].contains(player.state) }
@@ -131,7 +151,8 @@ struct Preview {
     }
     func activate() {
         guard !active, !snapshotMode else { return }
-        active = true; consumeContact = true; rest = .waking; lastTouch = clock()
+        active = true; consumeContact = true; rest = .waking; lastTouch = clock(); revealAfterWake = false
+        updateDisplayState()
         nextPoll = 0; nextBattery = clock(); retry = 1
         timer = Task { [weak self] in
             while !Task.isCancelled {
@@ -143,7 +164,7 @@ struct Preview {
     func deactivate() {
         active = false; timer?.cancel(); timer = nil
         refreshVisiblePageOnResume = context.screen == .library
-        invalidate(clearArtwork:false); online = false; freshUntil = 0; applyIdlePolicy?(false)
+        invalidate(clearArtwork:false); online = false; freshUntil = 0; applyIdlePolicy?(false); applyBrightness?(nil)
     }
     func invalidate(clearArtwork: Bool = true) {
         generation += 1; consumeContact = true
@@ -164,11 +185,42 @@ struct Preview {
         unknownAction = nil; status = ""; UserDefaults.standard.removeObject(forKey: "uncertain-command")
     }
     func contactEnded() {
+        guard rest != .waking || !revealAfterWake else { return }
+        let wasResting = rest.isResting
         lastTouch = clock()
-        if consumeContact { consumeContact = false }
-        if context.screen == .now { rest = .touched }
+        if wasResting {
+            // Consume this contact. Obtain fresh state before any subsequent command.
+            rest = .waking; consumeContact = true; revealAfterWake = true
+            freshUntil = 0; online = false; nextPoll = 0
+        } else {
+            consumeContact = false
+            if context.screen == .now { rest = .touched }
+        }
+        updateDisplayState()
     }
-    func noteContact() { lastTouch = clock() }
+    func noteContact() {
+        // The wake surface owns resting contacts; parent gestures must not reset its animation.
+        guard !rest.isResting, rest != .waking else { return }
+        lastTouch = clock(); updateDisplayState()
+    }
+    var presencePlaying: Bool { online && clock() < freshUntil && player.state == "playing" }
+    func updateDisplayState() {
+        guard active else { applyIdlePolicy?(false); applyBrightness?(nil); return }
+        let elapsed = max(0,clock() - lastTouch)
+        if rest == .waking && elapsed >= 0.4 {
+            rest = revealAfterWake && context.screen == .now ? .touched : .still
+            if revealAfterWake { consumeContact = false; revealAfterWake = false }
+        }
+        if elapsed >= Double(preferences.timeout) {
+            if rest != .asleep { rest = .asleep; consumeContact = true; cancelVoice() }
+        } else if context.screen == .now && elapsed >= Double(preferences.presenceDelay) {
+            rest = .presence; consumeContact = true
+        } else if context.screen == .now && rest == .touched && elapsed >= 8 { rest = .still }
+        // The app goes dark on its own deadline even with iOS Auto-Lock set to Never.
+        // Actual panel locking remains under iOS control; no private lock APIs.
+        applyIdlePolicy?(rest != .asleep)
+        applyBrightness?(rest == .asleep ? 0 : rest == .presence ? min(0.25,preferences.brightness) : preferences.brightness)
+    }
     func tick() {
         guard active, !snapshotMode else { return }
         let now = clock()
@@ -176,16 +228,14 @@ struct Preview {
         if now >= freshUntil { online = false; if voiceState == "recording" { cancelVoice() } }
         // Expired images remain display-only while authenticated renewal runs.
         // Their deadlines are never extended and cannot enable player controls.
-        if rest == .waking && now - lastTouch >= 0.4 { rest = .still }
-        if context.screen == .now && rest == .touched && now - lastTouch >= 8 { rest = .still }
+        updateDisplayState()
         if voiceState == "recording" {
             if fixture { updateFixtureTranscript(now:now) }
             voiceSeconds = min(30, max(0, Int(30 - (voiceDeadline - now))))
             if now >= voiceDeadline || (stopOnSilence && !transcript.isEmpty && lastSpeechAt.map { now - $0 >= 2 } == true) { stopVoice() }
         }
-        // iOS owns actual lock. Releasing the idle timer cannot force a hardware sleep deadline.
-        let idleHold = now - lastTouch < Double(preferences.timeout) && (rest == .touched || (context.screen == .ask && voiceState == "recording"))
-        applyIdlePolicy?(idleHold)
+        // Retain display caches and navigation while dark; stop starting network work.
+        guard rest != .asleep else { return }
         guard inFlight == nil, pendingAction == nil, !preparingCommand else { return }
         if now >= nextPoll {
             nextPoll = now + 2

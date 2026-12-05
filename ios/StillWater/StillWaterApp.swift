@@ -30,6 +30,9 @@ enum RuntimeMode {
         else if let record = try? SecureEnrollment.load(), record.state == "paired" { transport = BridgeClient(record) }
         else { transport = UnconfiguredTransport() }
         let controller = ControllerModel(transport:transport)
+        if RuntimeMode.fixture && ProcessInfo.processInfo.arguments.contains("--rest-test") {
+            controller.preferences = DisplayPreferences(); controller.preferences.setTimeout(30)
+        }
         if transport is UnconfiguredTransport { controller.context.screen = .pairing }
         _model = StateObject(wrappedValue:controller)
     }
@@ -38,10 +41,10 @@ enum RuntimeMode {
             KioskHost(model:model).persistentSystemOverlays(.hidden).statusBarHidden()
                 .onAppear {
                     UIDevice.current.isBatteryMonitoringEnabled = true
-                    UIScreen.main.brightness = model.preferences.brightness
+                    model.applyBrightness = { DisplayBrightness.apply($0) }
                     speech.model = model
                     model.voiceStart = { speech.start() }; model.voiceCancel = { speech.cancel() }
-                    model.applyIdlePolicy = { UIApplication.shared.isIdleTimerDisabled = $0 }
+                    model.applyIdlePolicy = { if UIApplication.shared.isIdleTimerDisabled != $0 { UIApplication.shared.isIdleTimerDisabled = $0 } }
                     model.reportBattery = {
                         let id = model.fixture ? "silent-display" : (try? SecureEnrollment.load())?.device ?? "silent-display"
                         if let request = BatteryReports.request(clientID:id) { _ = await model.perform(request) }
@@ -85,12 +88,31 @@ struct ControllerField: View {
     private var intensity: Double { model.context.screen == .ask ? 0.28 : model.context.screen == .queue ? 0.6 : model.context.screen == .detail ? 0.5 : [.find,.library].contains(model.context.screen) ? 0.35 : [.settings,.display,.connection,.device,.wifi,.pairing].contains(model.context.screen) ? 0.6 : 1 }
     private var paletteKey: String { (model.fieldPreview?.reference ?? "fallback") + ":" + model.preferences.palette }
     var body: some View {
-        MusicField(palette:utility ? .fallback(model.preferences.palette) : palette,intensity:intensity)
+        Group {
+            if model.rest == .asleep { Color.black }
+            else if model.rest == .presence {
+                PresenceWater(palette:model.presencePlaying ? .fallback(model.preferences.palette) : .fallback("sage"),animated:model.active && !model.snapshotMode)
+            } else { MusicField(palette:utility ? .fallback(model.preferences.palette) : palette,intensity:intensity) }
+        }
             .onAppear { updatePalette() }
             .onChange(of:paletteKey) { _,_ in updatePalette() }
     }
     private func updatePalette() {
         let next = model.fieldPreview.map { FieldPalette.extract($0,fallback:model.preferences.palette) } ?? .fallback(model.preferences.palette)
         withAnimation(reduceMotion ? nil : .easeInOut(duration:0.6)) { palette = next }
+    }
+}
+
+// Restore the user's system brightness whenever Still Water leaves the foreground.
+@MainActor enum DisplayBrightness {
+    private static var previous: CGFloat?
+    static func apply(_ value: Double?) {
+        if let value {
+            if previous == nil { previous = UIScreen.main.brightness }
+            let next = CGFloat(value)
+            if abs(UIScreen.main.brightness-next) > 0.001 { UIScreen.main.brightness = next }
+        } else if let saved = previous {
+            UIScreen.main.brightness = saved; previous = nil
+        }
     }
 }

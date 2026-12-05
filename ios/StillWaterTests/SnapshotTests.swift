@@ -83,9 +83,14 @@ import UIKit
                     XCTAssertGreaterThanOrEqual(e.frame.height,e.pill ? 56 : 64,"\(state) \(e.id)")
                 }
             }
-            let fixture = try XCTUnwrap(visible.first { $0.id == "fixture" })
-            XCTAssertEqual(fixture.frame.minX,48,accuracy:0.5)
-            XCTAssertEqual(fixture.frame.minY,24,accuracy:0.5)
+            if model.rest.isResting {
+                XCTAssertEqual(visible.count,1,"Rest contains no labels or controls")
+                XCTAssertEqual(visible.first?.id,model.rest == .asleep ? "rest-dark" : "rest-water")
+            } else {
+                let fixture = try XCTUnwrap(visible.first { $0.id == "fixture" })
+                XCTAssertEqual(fixture.frame.minX,48,accuracy:0.5)
+                XCTAssertEqual(fixture.frame.minY,24,accuracy:0.5)
+            }
             let taps = visible.filter { $0.tap }
             for i in taps.indices { for j in taps.indices where j > i {
                 XCTAssertFalse(taps[i].frame.insetBy(dx:0.25,dy:0.25).intersects(taps[j].frame.insetBy(dx:0.25,dy:0.25)),"Overlapping \(state): \(taps[i].id) / \(taps[j].id)")

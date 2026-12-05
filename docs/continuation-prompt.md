@@ -436,3 +436,13 @@ against shared rotating TIDAL authorization. No playback/volume command, phone
 revocation, pairing reset or credential replacement was performed. Trust delivery
 is automatic for connected paired clients; future server certificate issuance and
 operator rollout still require maintenance before expiry.
+
+
+**5 December D043 display/presence sprint:** user authorized implementation and
+next TestFlight release, with configurable delays and default water45s/dark120s.
+Added monotonic rest transitions independent of polling, consumed wake contact,
+secondary-page/context retention, bounded water rendering and explicit iOS locking
+wording. Presence/dark captures and deterministic timing/lifecycle/no-command tests
+are included. Source implementation is in progress; native validation, visual audit,
+release and physical phone acceptance are not yet claimed. Pi/Windows trust and
+pairing remain unchanged. See D043 and revised spec section3.

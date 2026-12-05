@@ -126,6 +126,26 @@ final class InteractionTests: XCTestCase {
         expectLabel(app.buttons["voice-record"],"Start recording")
         XCTAssertFalse(app.buttons["ask"].exists)
     }
+    func testPresenceAndDarkWakeOnPhoneWithoutTriggeringPlayback() {
+        let app = XCUIApplication(); app.launchArguments = ["--fixture","--rest-test"]
+        XCUIDevice.shared.orientation = .landscapeLeft; app.launch()
+        let wake = app.buttons["wake-contact"]
+        XCTAssertTrue(wake.waitForExistence(timeout:5)); wake.tap()
+        XCTAssertTrue(app.buttons["play-pause"].waitForExistence(timeout:5))
+        let quiet = XCTNSPredicateExpectation(predicate:NSPredicate(format:"exists == false"),object:app.staticTexts["A Still Morning"])
+        XCTAssertEqual(XCTWaiter.wait(for:[quiet],timeout:20),.completed)
+        let water = XCTAttachment(screenshot:XCUIScreen.main.screenshot()); water.name = "Presence-full-phone"; water.lifetime = .keepAlways; add(water)
+        wake.tap(); XCTAssertTrue(app.buttons["play-pause"].waitForExistence(timeout:5))
+        expectLabel(app.buttons["play-pause"],"Pause")
+        app.buttons["now-album"].tap(); XCTAssertTrue(app.buttons["back"].waitForExistence(timeout:5))
+        let dark = XCTNSPredicateExpectation(predicate:NSPredicate(format:"exists == false"),object:app.buttons["back"])
+        XCTAssertEqual(XCTWaiter.wait(for:[dark],timeout:35),.completed)
+        let sleep = XCTAttachment(screenshot:XCUIScreen.main.screenshot()); sleep.name = "Dark-full-phone"; sleep.lifetime = .keepAlways; add(sleep)
+        wake.tap(); XCTAssertTrue(app.buttons["back"].waitForExistence(timeout:5))
+        app.buttons["back"].tap()
+        if wake.exists { wake.tap() }
+        XCTAssertTrue(app.buttons["play-pause"].waitForExistence(timeout:5)); expectLabel(app.buttons["play-pause"],"Pause")
+    }
     private func assertKeyboardDismissed(_ app: XCUIApplication) {
         let hidden = XCTNSPredicateExpectation(predicate:NSPredicate(format:"exists == false"),object:app.keyboards.firstMatch)
         XCTAssertEqual(XCTWaiter.wait(for:[hidden],timeout:5),.completed)
