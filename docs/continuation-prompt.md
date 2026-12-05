@@ -427,8 +427,10 @@ and unauthenticated401 checks all pass. Device-record and private-key hashes are
 unchanged. Bridge is started with watchdog enabled. Active leaf expires
 5 December2027 at17:49:53 UTC; v4 CA expires5 December2031. Public/host evidence is
 in ignored local/ios/live-trial/trust-transition-20261205/cutover-verification.json.
-Final user confirmation of NOW after the certificate switch is pending. Windows
-fallback launcher, vault, keys and active certificates remain unchanged; its
+User confirmed NOW still shows the real player and is connected after the
+certificate switch: physical automatic trust renewal and preserved pairing PASS.
+This completes D042 phone acceptance for TestFlight33.1.0. Windows fallback
+launcher, vault, keys and active certificates remain unchanged; its
 separately staged same-key v4 leaf is not installed. Do not operate both hosts
 against shared rotating TIDAL authorization. No playback/volume command, phone
 revocation, pairing reset or credential replacement was performed. Trust delivery
