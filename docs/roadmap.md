@@ -469,3 +469,15 @@ leaf-only renewal cannot solve that boundary. See evidence.md.
 implemented; offline Python179/Node5/six demo stages pass. Native validation,
 TestFlight publication and staged Pi rollout pending. Preserve current phone
 pairing/old TLS overlap and Windows fallback throughout deployment.
+
+
+**5 December additional phone observations:** user reports NOW stays lit despite
+a two-minute app setting, and the quiet/presence animation never appears. Source
+inspection finds only Waking/Still/Touched states; Presence was explicitly excluded
+by D034/D035 and the original live trial, so this is a requested future feature, not
+a proven regression. The Display label promises panel-off timing that iOS does not
+provide: the app releases the idle timer, while actual lock follows system settings.
+Current code also gates the hold on Touched (ending after8 seconds), so the chosen
+timeout is not consistently applied. Record a display-policy/wording defect and
+revisit the desired presence-to-sleep sequence separately. Asked for the phone's
+system Auto-Lock value. No speculative presence implementation in the trust release.

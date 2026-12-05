@@ -28,7 +28,7 @@ def prepare():
     kind = 'com.apple.CoreSimulator.SimDeviceType.iPhone-11'
     device = command('xcrun', 'simctl', 'create', 'Still Water iPhone 11', kind, runtime['identifier']).strip()
     metadata = {'xcode': command('xcodebuild', '-version').strip(), 'runtime': runtime['identifier'],
-                'device_type': kind, 'device': device, 'fixture_only': True, 'signing': False}
+                'device_type': kind, 'device': device, 'fixture_only': True, 'signing': 'local-ad-hoc-simulator-only'}
     (OUTPUT / 'environment.json').write_text(json.dumps(metadata, indent=2) + '\n', encoding='utf-8')
     print(json.dumps(metadata, indent=2))
     command('xcrun', 'simctl', 'boot', device)

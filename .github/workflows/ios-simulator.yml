@@ -63,7 +63,7 @@ jobs:
               print(Path('local/ios-ci/tls-probe.log').read_text())
               raise SystemExit('Synthetic TLS peer did not start within 180 seconds')
           PY
-      - name: Build and test unsigned simulator app
+      - name: Build and test simulator app with local signing
         run: |
           set -euo pipefail
           xcodebuild test \
@@ -72,7 +72,7 @@ jobs:
             -parallel-testing-enabled NO \
             -derivedDataPath local/ios-ci/DerivedData \
             -resultBundlePath local/ios-ci/StillWater.xcresult \
-            CODE_SIGNING_ALLOWED=NO STILL_WATER_MODE=$(python3 -c 'import os,sys; sys.path.insert(0,"tools"); from ios_testflight import build_mode; print(build_mode(os.environ["BUILD_MODE"]))') \
+            CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM=WHMZB84G6E STILL_WATER_MODE=$(python3 -c 'import os,sys; sys.path.insert(0,"tools"); from ios_testflight import build_mode; print(build_mode(os.environ["BUILD_MODE"]))') \
             | tee local/ios-ci/xcodebuild.log
       - name: Check unsigned iOS device archive
         run: python3 tools/ios_testflight.py archive-check --mode "$BUILD_MODE"
@@ -150,7 +150,7 @@ jobs:
             -parallel-testing-enabled NO \
             -derivedDataPath local/ios-ci/DerivedData \
             -resultBundlePath local/ios-ci/StillWater.xcresult \
-            CODE_SIGNING_ALLOWED=NO STILL_WATER_MODE=$(python3 -c 'import os,sys; sys.path.insert(0,"tools"); from ios_testflight import build_mode; print(build_mode(os.environ["BUILD_MODE"]))') \
+            CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM=WHMZB84G6E STILL_WATER_MODE=$(python3 -c 'import os,sys; sys.path.insert(0,"tools"); from ios_testflight import build_mode; print(build_mode(os.environ["BUILD_MODE"]))') \
             | tee local/ios-ci/xcodebuild.log
       - name: Export results and screenshots for Windows
         if: always()

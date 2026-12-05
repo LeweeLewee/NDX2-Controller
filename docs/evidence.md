@@ -699,3 +699,15 @@ on clients, separate from this leaf-only maintenance. Physical phone reconnect
 confirmation remains pending. Correction to the preceding trial note: the old
 leaf expired at 31 December 2026 17:12:31 UTC; 17:07:31 was its start-time minute,
 not its expiry minute. Network verification here established the exact old expiry.
+
+
+**5 December D042 Pi delivery deployed:** source a499673 rebuilt successfully in
+the existing Home Assistant bridge app. Active TLS chain, server key, trust file
+and device records compare unchanged to the pre-update hashes. Existing operator
+credential passed strict TLS legacy snapshot, opt-in generation0 trust delivery,
+generation1 acknowledgement (no repeated bundle), and unauthenticated request401.
+The operator acknowledgement is NOT the phone acknowledgement. Bridge started and
+watchdog remain enabled. Generation1 old+v4 trust manifest is active; new v4 server
+chain is still staged, awaiting updated phone acknowledgement before cutover.
+Private backup and verification report remain in the local migration directory.
+No playback/volume commands or phone revocation were issued.

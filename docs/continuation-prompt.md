@@ -346,7 +346,7 @@ Prepared old+new PEM trust bundle and ZIP in ignored local/ios/live-trial/
 trust-transition-20261205. Strict OpenSSL chain/IP/server-purpose verification passed
 on Pi for staged v4 leaf, and current live leaf passed against combined anchors;
 new leaf public key matches active Pi key. No active server chain switched yet.
-User must import combined PEM through app Import trust then Replace trust / Verify
+Historical manual path, superseded by D042 below: import combined PEM through app Import trust then Replace trust / Verify
 snapshot and replace (NOT Forget locally or Pair once), and confirm success before
 switching Pi. This existing code copies enrollment, changes anchors only, validates
 fresh authenticated snapshot before saving. Digest in local report.json.
@@ -364,3 +364,27 @@ credential denial. Native CI/release and Pi upgrade pending; current Pi certific
 still uses the old trust and must remain so until the updated phone acknowledges
 generation1. Prepared public transition artifacts remain ignored local-only. No
 manual file transfer should be required for an online paired phone on the new build.
+
+
+**5 December D042 Pi delivery deployed:** source a499673 rebuilt successfully in
+the existing Home Assistant bridge app. Active TLS chain, server key, trust file
+and device records compare unchanged to the pre-update hashes. Existing operator
+credential passed strict TLS legacy snapshot, opt-in generation0 trust delivery,
+generation1 acknowledgement (no repeated bundle), and unauthenticated request401.
+The operator acknowledgement is NOT the phone acknowledgement. Bridge started and
+watchdog remain enabled. Generation1 old+v4 trust manifest is active; new v4 server
+chain is still staged, awaiting updated phone acknowledgement before cutover.
+Private backup and verification report remain in the local migration directory.
+No playback/volume commands or phone revocation were issued.
+
+
+**5 December additional phone observations:** user reports NOW stays lit despite
+a two-minute app setting, and the quiet/presence animation never appears. Source
+inspection finds only Waking/Still/Touched states; Presence was explicitly excluded
+by D034/D035 and the original live trial, so this is a requested future feature, not
+a proven regression. The Display label promises panel-off timing that iOS does not
+provide: the app releases the idle timer, while actual lock follows system settings.
+Current code also gates the hold on Touched (ending after8 seconds), so the chosen
+timeout is not consistently applied. Record a display-policy/wording defect and
+revisit the desired presence-to-sleep sequence separately. Asked for the phone's
+system Auto-Lock value. No speculative presence implementation in the trust release.
