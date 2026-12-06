@@ -151,10 +151,7 @@ struct Preview {
     @Published var loading = false
     @Published var keyboardVisible = false
     var voiceStart: (() -> Void)?, voiceCancel: (() -> Void)?
-    @Published var stopOnSilence = UserDefaults.standard.object(forKey: "stop-on-silence") as? Bool ?? true {
-        didSet { UserDefaults.standard.set(stopOnSilence, forKey:"stop-on-silence") }
-    }
-    private var lastSpeechAt: Double?
+    private var lastSpeechAt: Double?, lastTranscriptAt: Double?
     var reportBattery: (() async -> Void)?
     var applyIdlePolicy: ((Bool) -> Void)?
     var applyBrightness: ((Double?) -> Void)?
@@ -290,7 +287,11 @@ struct Preview {
         if voiceState == "recording" {
             if fixture { updateFixtureTranscript(now:now) }
             voiceSeconds = min(30, max(0, Int(30 - (voiceDeadline - now))))
-            if now >= voiceDeadline || (stopOnSilence && !transcript.isEmpty && lastSpeechAt.map { now - $0 >= 2 } == true) { finishVoiceSearch() }
+            let silence = lastSpeechAt.map { now - $0 >= 2 } == true
+            // Background music can keep audio energy high after the user stops.
+            // Give recognition four seconds to revise unchanged words in that case.
+            let settledWords = lastTranscriptAt.map { now - $0 >= 4 } == true
+            if now >= voiceDeadline || (!transcript.isEmpty && (silence || settledWords)) { finishVoiceSearch() }
         }
         // Retain display caches and navigation while dark; stop starting network work.
         guard rest != .asleep else { return }
@@ -807,12 +808,12 @@ struct Preview {
     }
     func startVoice() {
         guard active, context.screen == .ask, !context.typing, voiceState != "authorizing" else { return }
-        context.query = ""; cancelVoice(); lastSpeechAt = nil; voiceSession += 1; voiceState = "recording"; voiceDeadline = clock() + 30; voiceSeconds = 0; noteContact()
+        context.query = ""; cancelVoice(); lastSpeechAt = nil; lastTranscriptAt = nil; voiceSession += 1; voiceState = "recording"; voiceDeadline = clock() + 30; voiceSeconds = 0; noteContact()
         if !fixture { voiceStart?() }
     }
     func voiceCaptureBegan() {
         guard active, voiceState == "recording" else { return }
-        voiceDeadline = clock() + 30; voiceSeconds = 0; lastSpeechAt = nil; noteContact()
+        voiceDeadline = clock() + 30; voiceSeconds = 0; lastSpeechAt = nil; lastTranscriptAt = nil; noteContact()
     }
     private func updateFixtureTranscript(now: Double) {
         let words = ["Find", "quiet", "instrumental", "albums"]
@@ -820,7 +821,14 @@ struct Preview {
         let count = min(words.count,Int(elapsed / 0.65))
         let text = words.prefix(count).joined(separator:" ")
         if text != transcript { transcript = text }
-        if count > 0 { lastSpeechAt = voiceDeadline - 30 + Double(count)*0.65 }
+        if count > 0 {
+            lastSpeechAt = voiceDeadline - 30 + Double(count)*0.65
+            lastTranscriptAt = lastSpeechAt
+        }
+    }
+    func noteRecognizedSpeech() {
+        guard voiceState == "recording" else { return }
+        lastTranscriptAt = clock(); noteSpeechActivity()
     }
     func noteSpeechActivity() {
         guard voiceState == "recording" else { return }
@@ -838,7 +846,7 @@ struct Preview {
         }
         submitVoice()
     }
-    func cancelVoice() { voiceCancel?(); voiceState = "idle"; transcript = ""; voiceMessage = ""; voiceSeconds = 0; lastSpeechAt = nil }
+    func cancelVoice() { voiceCancel?(); voiceState = "idle"; transcript = ""; voiceMessage = ""; voiceSeconds = 0; lastSpeechAt = nil; lastTranscriptAt = nil }
     func setTyping(_ typing: Bool) {
         if typing && !transcript.isEmpty { context.query = transcript }
         cancelVoice(); context.typing = typing; noteContact()

@@ -967,11 +967,26 @@ import XCTest
         _ = try await t.send(BridgeRequest("battery_report",["level":.int(75),"charging":.bool(true),"client_id":.string("test")]))
         reply = try await t.send(BridgeRequest("charge?")); XCTAssertEqual(reply.data["reason"].text,"window"); XCTAssertEqual(reply.data["charge"].text,"no")
     }
+    func testBackgroundAudioCannotHoldCompletedSpeechUntilThirtySecondLimit() async {
+        var time = 100.0
+        let t = FaultTransport(), m = ControllerModel(transport:FaultTransport(),clock:{time},restore:false)
+        m.replaceTransport(t); await settle(); await m.refresh(); m.contactEnded(); m.fixture = false
+        m.openVoiceSearch(); m.transcript = "quiet"; m.noteRecognizedSpeech()
+        time += 3; await m.refresh(); m.fixture = false; m.noteSpeechActivity(); m.tick()
+        XCTAssertEqual(m.voiceState,"recording")
+        m.transcript = "quiet piano"; m.noteRecognizedSpeech()
+        time += 3; await m.refresh(); m.fixture = false; m.noteSpeechActivity(); m.tick()
+        XCTAssertEqual(m.voiceState,"recording","New words reset the settling window")
+        time += 1; await m.refresh(); m.fixture = false; m.noteSpeechActivity(); m.tick(); await settle()
+        XCTAssertEqual(t.discoveryRequests.count,1)
+        XCTAssertEqual(t.discoveryRequests.first?.args["prompt"]?.text,"quiet piano")
+        XCTAssertTrue(t.fixture.mutations.isEmpty); m.deactivate()
+    }
     func testSilenceSearchesOnceAfterActivityAndHonoursCancellation() async {
         var time = 100.0
         let t = FaultTransport(), m = ControllerModel(transport:FaultTransport(),clock:{time},restore:false)
         m.replaceTransport(t); await settle(); await m.refresh(); m.contactEnded()
-        m.fixture = false; m.stopOnSilence = true; m.navigate(.ask); m.startVoice()
+        m.fixture = false; m.navigate(.ask); m.startVoice()
         time += 3; await m.refresh(); m.fixture = false; m.tick()
         XCTAssertEqual(m.voiceState,"recording")
         m.transcript = "quiet piano"; m.noteSpeechActivity()
@@ -982,9 +997,10 @@ import XCTest
         m.tick(); await settle(); XCTAssertEqual(t.discoveryRequests.count,1)
         XCTAssertFalse(t.requests.contains("search")); XCTAssertTrue(t.fixture.mutations.isEmpty)
         m.navigate(.ask); m.startVoice(); XCTAssertEqual(m.transcript,"")
-        m.stopOnSilence = false; m.noteSpeechActivity(); time += 3
-        await m.refresh(); m.fixture = false; m.tick(); XCTAssertEqual(m.voiceState,"recording")
-        m.stopOnSilence = true; m.deactivate()
+        m.transcript = "cancel this"; m.noteRecognizedSpeech(); m.setTyping(true); time += 3
+        await m.refresh(); m.fixture = false; m.tick()
+        XCTAssertEqual(m.voiceState,"idle"); XCTAssertEqual(t.discoveryRequests.count,1)
+        m.deactivate()
     }
 
 }
