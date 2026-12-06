@@ -600,3 +600,18 @@ Preserve bounded nonblocking reads, original observation expiry/account boundari
 unknown-write handling and no false “unsaved” claims from partial collections.
 Check Albums, Tracks, Artists and Playlists from Library, search and NOW links,
 including expiry and disconnect. No app/bridge code or running host changes yet.
+
+
+**6 December coherent-water preview revision:** user cannot perceive movement in
+v1. Parent decoded the old MP4: 0-to-6s mean RGB change about 1/255, so the file
+contains motion but it is too subtle for acceptance. Sub-agent prepared a stronger
+preview only in `local/ios/presence-refraction/local/presence-refraction-review-v2/`.
+Broader existing light crests are extracted/reconstructed, with an 18-second coherent
+cycle; source stone grain and engraved note remain stationary. Revised GIF is
+720x394, 108 frames, infinite loop, 18s, with timer/bar outside the artwork. MP4
+is 1024x534, 216 frames/18s; original/revised comparison also provided. Decoded
+artwork 6s mean change is about 3.43/255; source note-centre delta is zero (lossy
+MP4 up to 1/255). Parent inspected phase sheet and decoded GIF frame. User
+visibility/aesthetic acceptance pending; native code is NOT updated to this
+revision, no merge or TestFlight release. Do not infer native/device validation
+from the prototype. The preview generator is in the isolated refraction worktree.
