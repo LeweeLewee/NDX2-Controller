@@ -86,3 +86,25 @@ There were 24 completed jobs and one transport-unknown attempt; completed discov
 Context resolution now precedes mode selection, ordinary mood/instrument requests explicitly qualify as discovery, and a named reference in the current request is sufficient without an earlier brief. Clarification retains explicit preferences. The provider default is pinned to `gpt-5.4-mini-2026-03-17`, with reasoning effort `none`, unchanged strict Responses schema, `store:false`, 1,500 output-token limit, timeouts and no automatic retries. The model supports Responses and structured output; see the [official GPT-5.4 mini documentation](https://developers.openai.com/api/docs/models/gpt-5.4-mini).
 
 Eight focused MusicDiscovery tests and ten discovery contract/job tests pass. These verify request configuration, context transport and application bounds, not live recommendation correctness. The next candidate must pass live mood, exact-type and contextual probes before release; no acceptance is claimed yet. Catalogue verification remains an architectural follow-up if model knowledge continues producing nonexistent works.
+
+## GPT-5.4 mini rerun: improved, one core failure remains
+
+Module `0800ddb445ec9d4303bc7a644f41794852915d30d2ff7280f0cd238947c10656` completed the original matrix plus explicit types and contextual Blue/Joni Mitchell. One case-7 start again produced a short transport `URLError` during a tool-host disruption. Its outcome remains unknown; a successful snapshot preceded continuation, and one separately authorized fresh case-7 request subsequently passed. No automatic start replay occurred. Future transport records now capture exception type and numeric errno/winerror without sensitive text. The source of these intermittent interruptions is not established.
+
+| Cases | Current-mini observation | Verdict |
+|---|---|---|
+| 1, 3–6, 10, 13, 14 | One correct artist/work query with target at rank 1 and no invented preferences. | Pass |
+| 2, 7, 9 | Assumes album Grace, track Back in Black, track Woman respectively; each is a real rank-1 match, but ambiguous work type remains. Case 7 uses separate fresh evidence. | Partial |
+| 8 | Radioh asks for the exact name; does not suggest the likely Radiohead completion. | Partial |
+| 11, 12, 20 | Correct clarification for Blue, Hello and unrecognizable input. | Pass |
+| 15 | Quiet piano yields Köln Concert, Satie Gymnopédies and Felt; real works resolve, explicit preferences and uncertainty retained. Classical composer/performer distinction is visible in results. Recording-level quietness not verified. | Partial musical fit; functional discovery pass |
+| 16 | Bonobo-like request yields Tycho, Four Tet, Caribou with faithful preferences and an honest subjective-fit warning. Whole-artist energy fit remains unverified. | Partial |
+| 17 | Acoustic female vocals from the 1990s incorrectly says a named artist/work is required and returns “Tidal” as an artist; catalogue returns Tidal, the Wave. | Fail |
+| 18 | Real jazz albums resolve; Time Out target is rank 2 behind Time Further Out. Quietness is disclosed as subjective; acoustic properties not verified. | Partial |
+| 19 | No-context clarification retains explicit preferences. With actual Bonobo brief, context is preserved and real Bonobo/Tycho/Four Tet artist choices resolve, but vocal/energy fit is unverified. | Partial |
+| Extra explicit types | Grace album and Back in Black track pass at rank 1. | Pass |
+| Extra Blue → Joni Mitchell | Correctly retains Blue, queries the album and resolves rank 1. | Pass |
+
+Core 20-case assessment: **11 pass, 8 partial, 1 fail**. The clear remaining failure blocks acceptance of this candidate. Completed jobs: 24, plus one unknown transport attempt; median discovery 1,206.95 ms, maximum 2,286.5 ms. Snapshot median 56.1 ms, maximum 88.1 ms; 27 searches, all nonempty. The irrelevant Tidal result again demonstrates why nonempty search alone is not a quality pass. Evidence: ignored `live-discovery-current-model.json`.
+
+The next candidate simplifies the policy and uses pinned `gpt-5.4-2026-03-05` with reasoning `none`. Recommending known music for descriptions is explicitly the purpose; lack of direct audio verification should produce a candid warning, not refusal or a music-service placeholder. Context, exact-target, query and provenance requirements remain. The same Responses schema, 1,500 output-token cap and 25-second request timeout apply. [Official GPT-5.4 model documentation](https://developers.openai.com/api/docs/models/gpt-5.4) confirms the supported API features and pinned model. All 18 focused tests pass; live quality acceptance remains pending.

@@ -29,7 +29,7 @@ class DiscoveryTests(unittest.TestCase):
         opener = Opener(response)
         MusicDiscovery('fixture', opener=opener).discover('Joni Mitchell', 'Which artist did you mean for Blue?')
         payload = json.loads(opener.requests[0].data)
-        self.assertEqual(payload['model'], 'gpt-5.4-mini-2026-03-17')
+        self.assertEqual(payload['model'], 'gpt-5.4-2026-03-05')
         self.assertEqual(payload['reasoning'], {'effort': 'none'})
         self.assertEqual(payload['max_output_tokens'], 1500)
         self.assertTrue(payload['text']['format']['strict'])
