@@ -54,3 +54,35 @@ The backend prompt now chooses clarification, exact lookup or discovery/refineme
 This changes neither the response schema nor playback routes. Seven MusicDiscovery and ten discovery contract/job tests pass locally. The two added tests verify outbound policy and application handling with mocked responses; they do **not** establish live model compliance. A Pi redeployment and targeted live rerun are still required before semantic acceptance.
 
 Prioritized follow-up: (1) verify exact-target and clarification correction live; (2) verify concrete mood/era/instrumental choices resolve correctly; (3) retain honest uncertainty where metadata cannot establish musical fit; (4) assess catalogue-resolved recommendation validation separately if prompting alone remains unreliable. Keep explicit catalogue search available when discovery cannot provide a useful answer.
+
+## First corrected prompt: live rerun, still not accepted
+
+The first correction was deployed with module SHA-256 `e66ab15a87cce3a577648af8a035fe39d495b206c77bb5ccfa37424196f3eb9a`, still using `gpt-4.1-mini`. All original cases were attempted, plus explicit album/track cases and two additional follow-ups. One case-3 start failed with a transport `URLError` and unknown server outcome during a tool-host disruption. It was not automatically retried. A separate snapshot succeeded, untouched cases continued, and a later explicitly authorized new Hallelujah request succeeded after the retention interval. Both attempts remain in evidence.
+
+| Cases | Corrected observation | Assessment |
+|---|---|---|
+| 1, 4, 5, 6 | Jeff Buckley, lowercase variant, Björk and Sigur Rós each produce one correct artist, rank 1, no invented constraints. | Pass |
+| 2, 7 | Grace/Jeff Buckley assumes album; Back in Black/AC/DC assumes track. Both named works rank 1 and types are shown, but ambiguity is not clarified. | Partial |
+| 3 | Initial transport outcome unknown; separate authorized fresh Hallelujah probe returns one correct track at rank 1. | Fresh probe pass; original unknown |
+| 8 | Radioh asks whether Radiohead was intended. | Pass clarification |
+| 9, 10 | Woman/Rhye and Open/Rhye ask work-type questions. Open is over-clarified and possible album wording is unverified. | Partial |
+| 11, 12 | Blue and Hello ask music-title clarification rather than selecting unrelated music. Hello still mentions a possible greeting. | Pass clarification |
+| 13, 14 | Kind of Blue and Teardrop each produce one correct work, rank 1, no invented preferences. | Pass |
+| 15 | Quiet piano asks the user to name an artist/work, returns no suggestions and loses explicit preferences. | Fail: valid discovery blocked |
+| 16 | Bonobo request returns no choices, incorrectly claiming no named reference despite repeating Bonobo in its own summary. | Fail |
+| 17 | Tracy Chapman artist, Jagged Little Pill and Torn resolve. Acoustic/1990s recording fit is unverified and no warning is supplied. | Partial |
+| 18 | Two real jazz choices resolve; third query is “Maiagara George Benson”, which instead returns different Benson albums. | Fail: invented/unresolved work |
+| 19 | No-context request correctly asks a question but drops explicit preferences. Actual case-16 context still contains Bonobo; refinement incorrectly claims no starting artist. | Fail contextual probe |
+| 20 | Unrecognizable input asks clarification with no invented result. | Pass |
+| Extra explicit types | Album Grace by Jeff Buckley and track Back in Black by AC/DC each produce one correct-kind query and rank-1 match. | Pass |
+| Extra clarification answer | Blue's actual clarification brief followed by Joni Mitchell returns only the artist, dropping Blue. | Fail context resolution |
+
+Sanity checks confirmed no harness truncation: case 16 sent the exact original request with empty context. Case 19b used the full actual case-16 summary and constraints, including the erroneous assistant statement that no reference existed. This demonstrates a compounding contextual failure, not a synthetic clean brief.
+
+There were 24 completed jobs and one transport-unknown attempt; completed discovery median 2,175.65 ms, maximum 2,376.3 ms. All 24 pending-time snapshot checks succeeded (median 53.7 ms, maximum 149.7 ms). All 18 catalogue searches returned something, but the incorrect Benson fallback shows that nonempty search is not sufficient evidence of a relevant or real proposed work. Evidence: ignored `live-discovery-corrected.json`.
+
+## Next candidate, pending live verification
+
+Context resolution now precedes mode selection, ordinary mood/instrument requests explicitly qualify as discovery, and a named reference in the current request is sufficient without an earlier brief. Clarification retains explicit preferences. The provider default is pinned to `gpt-5.4-mini-2026-03-17`, with reasoning effort `none`, unchanged strict Responses schema, `store:false`, 1,500 output-token limit, timeouts and no automatic retries. The model supports Responses and structured output; see the [official GPT-5.4 mini documentation](https://developers.openai.com/api/docs/models/gpt-5.4-mini).
+
+Eight focused MusicDiscovery tests and ten discovery contract/job tests pass. These verify request configuration, context transport and application bounds, not live recommendation correctness. The next candidate must pass live mood, exact-type and contextual probes before release; no acceptance is claimed yet. Catalogue verification remains an architectural follow-up if model knowledge continues producing nonexistent works.

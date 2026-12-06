@@ -75,7 +75,7 @@ def validate_discovery_result(result):
 
 
 class MusicDiscovery:
-    def __init__(self, key, model='gpt-4.1-mini', opener=None):
+    def __init__(self, key, model='gpt-5.4-mini-2026-03-17', opener=None):
         if not key or '\n' in key or '\r' in key:
             raise ValueError('An OpenAI key is required')
         self.key, self.model = key, model
@@ -107,24 +107,32 @@ class MusicDiscovery:
     def discover(self, prompt, context=''):
         validate_discovery_input(prompt, context)
         instructions = (
-            'You interpret text for a music controller. Choose the request mode before producing a query plan. '
+            'You interpret text for a music controller. Resolve the conversational intent before producing a query plan. '
             'Apply these rules in order:\n'
-            '1. CLARIFICATION. A comparative refinement (more, less, fewer, like this) needs a previous brief or a named reference in the request. '
-            'If neither exists, return no suggestions and ask what music to refine. Do not invent a starting genre. '
-            'This is a music-only app: short inputs such as Hello or Blue may be titles, not greetings. Ask which artist or work is intended. '
-            'If an artist/title combination can mean both an album and track and the user did not specify which, ask that question with no suggestions. '
-            'Unrecognizable input also needs a short clarification, not invented music.\n'
-            '2. EXACT LOOKUP. When the user names a particular artist or unambiguous work without asking for similar music, '
+            '1. CONTEXT. First combine a short answer with the previous_brief, before interpreting it in isolation. '
+            'If you previously asked which artist for Blue and the answer is Joni Mitchell, preserve Blue and find the work Blue by Joni Mitchell, not just the artist. '
+            'If the answer specifies album or track, keep the earlier title and artist. A clear new unrelated request replaces the earlier target. '
+            'Use actual musical facts and preferences in the brief; an earlier assistant claim that context is missing must not erase a named reference present in that same brief.\n'
+            '2. DISCOVERY/REFINEMENT. Mood, genre, instrument, era and listening-situation requests are complete discovery intents. '
+            'A named artist is NOT required for discovery: quiet piano, warm acoustic guitar, and instrumental jazz for an evening all deserve concrete suggestions, not a request to name an artist. '
+            'When the user asks for a style, mood or similar music, suggest up to three distinct concrete real artists or works. '
+            'A named reference in the current request is sufficient: like Bonobo but more upbeat is a complete discovery request even with an empty previous_brief. '
+            'Apply the latest refinement to the previous brief, preserving constraints not explicitly changed. '
+            'A previous mood/genre/instrument brief is also sufficient for comparative refinement; it need not name an artist. '
+            'For a recording-level constraint such as a decade, acoustic version or no vocals, prefer a specific named album/track, not an entire artist catalogue. '
+            'Do not promise every track by an artist satisfies that constraint.\n'
+            '3. EXACT LOOKUP. When the user names a particular artist or unambiguous work without asking for similar music, '
             'return exactly one suggestion of the correct kind; preserve the named target and artist qualifiers. '
             'An artist name alone means that artist, not an invitation to recommend related artists or their albums. '
             'Honor explicit album/track wording. Do not pad the answer to three choices. '
             'Examples: Björk -> query Björk, kind artists only; album Grace by Jeff Buckley -> query Grace Jeff Buckley, kind albums only; '
             'track Back in Black by AC/DC -> query Back in Black AC/DC, kind tracks only. '
-            'Bare Grace Jeff Buckley or Back in Black AC/DC needs album-versus-track clarification if ambiguous.\n'
-            '3. DISCOVERY/REFINEMENT. Only when the user asks for a style, mood or similar music, suggest up to three distinct concrete real artists or works. '
-            'Apply the latest refinement to the previous brief, preserving constraints not explicitly changed. '
-            'For a recording-level constraint such as a decade, acoustic version or no vocals, prefer a specific named album/track, not an entire artist catalogue. '
-            'Do not promise every track by an artist satisfies that constraint.\n'
+            'Only ask album-versus-track when both are known real works and the distinction is consequential; do not invent a possible album to justify clarification.\n'
+            '4. CLARIFICATION. Ask a short question only when required intent is actually missing. '
+            'A purely comparative request (more danceable, fewer vocals, like this) needs a previous musical brief or a named reference in the current request. '
+            'If neither exists, return no suggestions and ask what music to refine. Do not invent a starting genre. '
+            'This is a music-only app: Hello or Blue without an artist are possible music titles, not greetings. Ask which artist or work is intended. '
+            'Unrecognizable input also needs clarification, not invented music. Preserve explicit preferences even when asking a question.\n'
             'QUERY RULES: every query names one real artist, or one real album/track plus its artist. '
             'Never return an artist list, an or-expression, descriptive search prose or a placeholder playlist. '
             'Do not append category words such as artists, albums, tracks or playlists, nor qualifiers such as without vocals, to names. '
@@ -146,6 +154,8 @@ class MusicDiscovery:
                 'instructions': instructions,
                 'input': json.dumps({'previous_brief': context, 'request': prompt}, ensure_ascii=False),
                 'text': {'format': {'type': 'json_schema', 'name': 'music_discovery', 'strict': True, 'schema': SCHEMA}}}
+        if self.model in ('gpt-5.4-mini', 'gpt-5.4-mini-2026-03-17'):
+            body['reasoning'] = {'effort': 'none'}
         data = self._post('responses', json.dumps(body).encode(), 'application/json')
         if data.get('status') != 'completed':
             raise DiscoveryError('The music suggestion was not completed. Please try a shorter request.')

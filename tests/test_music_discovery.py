@@ -22,6 +22,27 @@ class Opener:
 
 
 class DiscoveryTests(unittest.TestCase):
+    def test_pinned_model_and_context_policy_keep_bounded_request(self):
+        answer = {'summary': 'Explore quiet piano.', 'suggestions': [], 'constraints': ['quiet', 'piano'], 'warnings': []}
+        response = {'status': 'completed', 'output': [{'type': 'message', 'content': [
+            {'type': 'output_text', 'text': json.dumps(answer)}]}]}
+        opener = Opener(response)
+        MusicDiscovery('fixture', opener=opener).discover('Joni Mitchell', 'Which artist did you mean for Blue?')
+        payload = json.loads(opener.requests[0].data)
+        self.assertEqual(payload['model'], 'gpt-5.4-mini-2026-03-17')
+        self.assertEqual(payload['reasoning'], {'effort': 'none'})
+        self.assertEqual(payload['max_output_tokens'], 1500)
+        self.assertTrue(payload['text']['format']['strict'])
+        self.assertFalse(payload['store'])
+        self.assertEqual(json.loads(payload['input']), {'request': 'Joni Mitchell', 'previous_brief': 'Which artist did you mean for Blue?'})
+        for policy in ('First combine a short answer', 'A named artist is NOT required',
+                       'current request is sufficient', 'Preserve explicit preferences even when asking a question'):
+            self.assertIn(policy, payload['instructions'])
+        # Explicit older model overrides must not receive an unsupported parameter.
+        legacy = Opener(response)
+        MusicDiscovery('fixture', model='gpt-4.1-mini', opener=legacy).discover('quiet piano')
+        self.assertNotIn('reasoning', json.loads(legacy.requests[0].data))
+
     def test_lookup_policy_is_sent_and_single_exact_choices_are_not_expanded(self):
         # Guards the outbound policy and application mapping, not live model quality.
         # The provider must still pass the recorded live acceptance matrix.
