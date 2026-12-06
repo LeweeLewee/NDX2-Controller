@@ -1,0 +1,28 @@
+{
+  "date": "2026-12-06",
+  "status": "Concept geometry checks only",
+  "baseline_aperture_area_mm2": 8811.656831284894,
+  "all_contours_simple_and_inside_passed_opening": true,
+  "sampled_points_per_contour": 1200,
+  "nominal_screen_mm": [
+    139.62208588957054,
+    64.51288343558281
+  ],
+  "cad_sha256": {
+    "docs/hardware/river-stone/iphone-mount/shell-study-v2/cover.stl": "6fb60a2ac380bf99228478bf7c10539ad4df8b8a462f38f351f10c661c9a5477",
+    "docs/hardware/river-stone/iphone-mount/shell-study-v2/keeper--35-print.stl": "275690267bd37e906bb1fe9a5ab4df8a9af0e58ec9bbc0ca38a211250bb9243f",
+    "docs/hardware/river-stone/iphone-mount/shell-study-v2/keeper--35.stl": "6b18464e8c1d9388a933b98b6a24563fe46de9d1222ee641a7ec6115ae1b34c8",
+    "docs/hardware/river-stone/iphone-mount/shell-study-v2/keeper-0-print.stl": "1441ff085ea97cab120cce08dd896528c7e6c06ada5be7f7f0cc97d49e003c82",
+    "docs/hardware/river-stone/iphone-mount/shell-study-v2/keeper-0.stl": "4b48000e3b042f4c1b3d0e66b55bdb9b1ae279703b233ac3678c9b0faf7dbcb2",
+    "docs/hardware/river-stone/iphone-mount/shell-study-v2/shell.stl": "e18c4e510b4f38d89eb71507e6aeb0f6de5c6f3c10fcfb56aa1967a73b1df62e",
+    "docs/hardware/river-stone/iphone-mount/sample-v3r1/snug-frame-0p20-r6p5.stl": "6ec578f5ba631e2227d7e61527c9ff77fe91847ae8806879498b4cd696249199"
+  },
+  "render_basis": "Unchanged shell-study-v2/shell.stl; planar paper mask overlay, no final CAD",
+  "not_validated": [
+    "Exact notch silhouette",
+    "Optical field of view",
+    "Acoustics",
+    "Finger access",
+    "User preference"
+  ]
+}

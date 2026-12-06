@@ -170,3 +170,6 @@ This resumes physical mounting/interface design under the revised brief, not aut
 
 
 **D030 engineering implementation — 6 December 2026.** Carry the user-confirmed zero-spacer seating into the rear-keeper and shell v2 proposal. Keeper stops move forward 0.4 mm with the phone; proposed soft rear pads retain 1.58 mm nominal gap. Add hidden end lip reliefs independent of a spacer gap. Increase exterior width 10 mm for the measured plug/cable space. These implementation dimensions remain subject to the small retainer trial, not user acceptance of final clamp force or shell appearance.
+
+
+**D030 shoreline concept scope - 6 December 2026:** User requests organic aperture concepts combining left-notch concealment with visual centring, verified microphone/acoustic access and preservation of required sensor/audio functions. Concepts first: no final CAD changes. Three paper-mask candidates and a provisional app-boundary contract are prepared; none is accepted. B is a recommendation for comparison only. Zero-spacer fit and existing shell exports remain unchanged; any opaque sensor cover remains conditional on optical and acoustic evidence.
