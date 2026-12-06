@@ -42,7 +42,7 @@ class ExactCatalogueLookup:
         self.verifier.budget.deadline = min(deadline, self.verifier.clock() + 3)
         catalog = self.verifier.catalog
         kinds = ('artists', 'albums', 'tracks') if kind == 'bare' else (kind,)
-        matches, date_missing = {}, False
+        matches, date_missing, artist_ranks = {}, False, []
         wanted = normalized(title)
         try:
             data = catalog.search(query, kinds[0]).get('data') or []
@@ -51,11 +51,12 @@ class ExactCatalogueLookup:
             for category in kinds:
                 if self.verifier.clock() >= self.verifier.budget.deadline: return None
                 page = catalog.page(data[0]['id'], category, include_albums=category == 'tracks')
-                for item in candidates(page, category):
+                for rank, item in enumerate(candidates(page, category)):
                     observed = normalized(item['title'])
                     base = normalized(base_title(item['title']))
                     if category == 'artists':
                         if observed != wanted or years: continue
+                        artist_ranks.append(rank)
                         credit = ''
                     elif kind == 'bare':
                         credit = next((a for a in item['artists'] if normalized(base_title(item['title']) + a) == wanted or normalized(a + base_title(item['title'])) == wanted), None)
@@ -84,6 +85,10 @@ class ExactCatalogueLookup:
             return {'summary': clipped_text(intent_summary(prompt, context), 900) + '\nCatalogue lookup is unavailable. Please try again later.',
                     'suggestions': [], 'constraints': self.constraints(context, years, prompt),
                     'warnings': ['Catalogue lookup could not complete. No music was selected.']}
+        if kind == 'bare' and artist_ranks and min(artist_ranks) > 0:
+            # A lower-ranked exact artist can also be a plausible mistyping of
+            # the leading artist. Let the intent step resolve that ambiguity.
+            return None
         if not matches:
             if date_missing:
                 return {'summary': clipped_text(intent_summary(prompt, context), 850) + '\nI could not verify this target in the requested release period.',

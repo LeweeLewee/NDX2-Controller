@@ -82,6 +82,12 @@ class FastPathTests(unittest.TestCase):
         result = p.discover('Radioh')
         self.assertEqual(result['summary'], clarification['summary'])
         self.assertEqual(p.last_route, 'ai'); self.assertEqual(len(o.requests), 1)
+        p, c, o = self.provider({('Radioh', 'artists'): page('artists', ('Radiohead', [], None), ('RadioH', [], None))}, clarification)
+        self.assertEqual(p.discover('Radioh')['summary'], clarification['summary'])
+        self.assertEqual(len(o.requests), 1)
+        p, c, o = self.provider({('RadioH', 'artists'): page('artists', ('Radiohead', [], None), ('RadioH', [], None))})
+        self.assertEqual(p.discover('artist RadioH')['suggestions'][0]['query'], 'RadioH')
+        self.assertEqual(o.requests, [])
 
     def test_inherited_era_is_enforced_even_for_explicit_named_work(self):
         p, c, o = self.provider({('Come Away with Me Norah Jones', 'albums'): page('albums', ('Come Away with Me', ['Norah Jones'], '2002-02-26'))})
