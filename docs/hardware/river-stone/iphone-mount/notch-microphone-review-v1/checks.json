@@ -1,0 +1,11 @@
+{
+  "notch_fully_concealed": false,
+  "exposed_notch_area_mm2": 3.8168795258361303,
+  "maximum_exposed_width_mm": 0.35541088518832,
+  "maximum_at_landscape_y_mm": 4.183946000000002,
+  "centre_exposed_width_mm": 0.26500000000000057,
+  "receiver_front_mic_exposed_to_front": false,
+  "minimum_planar_slot_to_aperture_distance_mm": 3.1091386436206188,
+  "status": "Nominal Apple geometry; not physical measurement; no acoustic pass",
+  "shoreline_sha256": "97f126fb0de24624bb25a56ea3930a060878c6381ae7c0de58766df6d18f9bc0"
+}

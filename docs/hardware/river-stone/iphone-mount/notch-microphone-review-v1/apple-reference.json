@@ -1,0 +1,191 @@
+{
+  "status": "Apple dimensioned reference; current shoreline unchanged; nominal geometric review, not physical validation",
+  "source": {
+    "author": "Apple Inc.",
+    "document": "Accessory Design Guidelines for Apple Devices, Release R10",
+    "date": "2019-09-10",
+    "page": 132,
+    "section": "29.3 iPhone 11",
+    "url": "https://raw.githubusercontent.com/hadess/apple-mfi-fastcharge/master/docs/Accessory-Design-Guidelines.pdf",
+    "pdf_sha256": "1a116f9fba3009a14ac014aa87637745c11a6c24670187622265a143752cf275"
+  },
+  "body_mm": [
+    150.91,
+    75.72
+  ],
+  "active_area_mm": [
+    139.78,
+    64.58
+  ],
+  "active_area_inset_from_body_mm": 5.57,
+  "notch_cutout_dimension_mm": [
+    35.96,
+    5.15
+  ],
+  "notch_callout_radii_mm": [
+    0.9,
+    3.9
+  ],
+  "notch_profile_landscape_mm": [
+    [
+      -69.885,
+      -19.28613678065057
+    ],
+    [
+      -69.85500582411184,
+      -18.749286071726438
+    ],
+    [
+      -69.75752475247523,
+      -18.459866555462913
+    ],
+    [
+      -69.56556202679089,
+      -18.21993327773148
+    ],
+    [
+      -69.32860803727431,
+      -18.078972477064237
+    ],
+    [
+      -68.94618229470004,
+      -18.002493744787365
+    ],
+    [
+      -68.69273150844495,
+      -17.985998331943268
+    ],
+    [
+      -68.57125509609781,
+      -17.979999999999983
+    ],
+    [
+      -67.9608736167734,
+      -17.897522935779893
+    ],
+    [
+      -67.36548922539308,
+      -17.73706755629691
+    ],
+    [
+      -66.76260629004072,
+      -17.46114428690584
+    ],
+    [
+      -66.21371287128713,
+      -17.087748123436203
+    ],
+    [
+      -65.73680547466506,
+      -16.62737614678901
+    ],
+    [
+      -65.34388177053,
+      -16.09502418682241
+    ],
+    [
+      -65.04693942923701,
+      -15.501189324437082
+    ],
+    [
+      -64.85347699475827,
+      -14.866865721434584
+    ],
+    [
+      -64.74099883517763,
+      -13.862145120934095
+    ],
+    [
+      -64.735,
+      -12.848427022518807
+    ],
+    [
+      -64.735,
+      12.848427022518807
+    ],
+    [
+      -64.74099883517763,
+      13.866643869891558
+    ],
+    [
+      -64.85497670355268,
+      14.87436363636369
+    ],
+    [
+      -65.04993884682582,
+      15.5071876563803
+    ],
+    [
+      -65.34688118811881,
+      16.099522935779873
+    ],
+    [
+      -65.74130460104836,
+      16.631874895746474
+    ],
+    [
+      -66.21971170646475,
+      17.092246872393666
+    ],
+    [
+      -66.76860512521836,
+      17.464143452877416
+    ],
+    [
+      -67.37148806057071,
+      17.740066722268615
+    ],
+    [
+      -67.97287128712867,
+      17.900522101751466
+    ],
+    [
+      -68.59225101921953,
+      17.979999999999983
+    ],
+    [
+      -68.59225101921953,
+      17.979999999999983
+    ],
+    [
+      -68.82320617355848,
+      17.994995829858194
+    ],
+    [
+      -69.0541613278975,
+      18.012990825688046
+    ],
+    [
+      -69.382597553873,
+      18.102965804837375
+    ],
+    [
+      -69.61055329062314,
+      18.258922435362827
+    ],
+    [
+      -69.7710221316249,
+      18.48385988323605
+    ],
+    [
+      -69.86250436808388,
+      18.794273561301072
+    ],
+    [
+      -69.885,
+      19.28613678065057
+    ]
+  ],
+  "profile_method": "Front-view vector outline sampled from Apple PDF, calibrated to dimensioned 35.96 mm throat span and 5.15 mm depth; includes upper blends outside the width datum. Nominal body-centred registration. Drawing polyline rounding is not a manufacturing tolerance.",
+  "receiver_front_mic_mm": {
+    "length": 7.84,
+    "width": 1.38,
+    "portrait_top_edge_from_body_top": 5.88,
+    "portrait_centre_across_body": 37.86
+  },
+  "limits": [
+    "Physical phone-to-case registration not measured",
+    "Extracted profile is drawing geometry, not actual-part metrology",
+    "No verified enclosed acoustic path or voice-search pass"
+  ]
+}

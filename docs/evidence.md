@@ -322,3 +322,6 @@ User-proposed 6.5 mm overlap on each outer phone edge gives a 137.9 × 62.7 mm n
 
 
 **6 December 2026 - screen-overlay clarification:** Added exact v5-to-passed/nominal-screen cross-sections and an explicitly illustrative physical-black/notch schematic. The earlier screenshot renders omit the physical notch, so cannot prove concealment. A 5.5 mm-deep illustrative notch leaves a sliver; this is a sensitivity illustration, not an actual phone measurement. No inactive top/bottom strip is exposed by the nominal centred model. Contour and CAD unchanged.
+
+
+**6 December 2026 - actual Apple iPhone 11 reference:** Retrieved Apple R10 dated 2019-09-10 p132 via public archive. Cutout 35.96 x 5.15 mm, receiver/front-mic port 7.84 x 1.38 mm. Dimensioned contour comparison disproves complete concealment by v5: nominal maximum exposure 0.3554 mm, centre 0.265 mm, area 3.8169 mm2. Port is behind cover, about 3.109 mm from aperture in plan. No verified connected exterior acoustic path; shell internal relief alone does not prove one. Review artifacts in notch-microphone-review-v1. No geometry modified.

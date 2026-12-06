@@ -1,3 +1,5 @@
+> **Actual-notch check, 6 December 2026:** [Apple dimensioned review](../notch-microphone-review-v1/README.md) supersedes the illustrative notch below. Current v5 leaves about 0.36 mm maximum black-notch exposure; the front-mic port is covered with no verified exterior acoustic route. Do not treat this boundary as complete.
+
 # B Drift pool: flowing top and bottom
 
 6 December 2026. The user rejects unnecessary top/bottom masking and clarifies that these edges should flow naturally rather than become dead straight. This v5 proposal supersedes v4; concept only, no final CAD or app implementation.

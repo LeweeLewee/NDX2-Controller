@@ -216,3 +216,6 @@ Preserved `docs/still-water/` byte-for-byte as supplied. Its iPhone-selection as
 
 
 **6 December - flowing B height:** Active proposal is shoreline-concepts-v5, superseding v4. Next input is the paper-mask appearance, notch concealment and edge touch on the actual phone; microphone/channel validation remains required before final enclosure implementation.
+
+
+**6 December - notch/mic correction required:** Actual Apple drawing check shows v5 does not fully conceal the notch and covers the front acoustic inlet. Resolve local left cover with tolerance and an explicit inlet/recess before final CAD/app adoption. Preserve zero spacers, right edge and flowing top/bottom. Acoustic testing still outstanding.
