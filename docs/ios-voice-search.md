@@ -90,3 +90,26 @@ and actionable recognition failure without retries or playback. Two review state
 cover Dictation and service-error messages. These diagnostics are not proof of a
 fix for the physical-device failure.
 Reference: [Apple speech task errors](https://developer.apple.com/documentation/speech/sfspeechrecognitiontask/error).
+
+
+**Physical follow-up, 6 December:** after the phone Dictation check was requested,
+the user reports “Fixed microphone working” on the existing build 41.1.0. Exact
+setting changed and Speech error code were not captured; do not claim a confirmed
+root cause. Progressive transcription, explicit search/results, cancellation and
+room/case acoustic checks remain separate acceptance items. Clearer diagnostics
+are staged in `45af8af` for the next build; no replacement beta is needed solely
+for this reported recovery. Eleven local checks passed; native CI pending.
+
+
+**Diagnostic validation complete, 6 December:** source `45af8af` passed
+[run 47649201865](https://github.com/LeweeLewee/NDX2-Controller/actions/runs/47649201865):
+104 native tests (98 unit/snapshot + six UI), six additional iOS 26 trust tests,
+and the unsigned device archive. Eleven local project/distribution checks passed.
+All 77 captures covered: 71 pixel-identical to build 41, four changed and two new
+visually inspected. Recovery messages fit the existing Find layout; remaining
+live-capture differences were reviewed, with no layout change observed.
+Native artifact `15987806957`, SHA-256
+`03bede41ea4eaf9a3822e181ecf206c812113dcd698bc9f685f6ac8c977108d0`.
+Diagnostics are ready for the next beta; no new TestFlight build was uploaded.
+User already confirms microphone working in existing 41.1.0; full voice-search
+acceptance remains separate. Pairing, Pi bridge and Windows fallback unchanged.

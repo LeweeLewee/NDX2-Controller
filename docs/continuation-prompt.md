@@ -542,3 +542,43 @@ Phone Dictation availability is being checked. Staged audio-start diagnostics an
 allowlisted Speech error-code guidance are prepared, with no raw system errors or
 transcripts logged. No automatic retries, cloud recognition or bridge changes.
 Eleven local project/distribution checks pass; native validation remains pending.
+
+
+**Physical follow-up, 6 December:** after the phone Dictation check was requested,
+the user reports “Fixed microphone working” on the existing build 41.1.0. Exact
+setting changed and Speech error code were not captured; do not claim a confirmed
+root cause. Progressive transcription, explicit search/results, cancellation and
+room/case acoustic checks remain separate acceptance items. Clearer diagnostics
+are staged in `45af8af` for the next build; no replacement beta is needed solely
+for this reported recovery. Eleven local checks passed; native CI pending.
+
+
+**Parallel quiet-water work:** isolated sub-agent commit `0217048` on
+`codex/presence-coherent-refraction`, worktree `local/ios/presence-refraction`.
+Existing caustic-mask displacement prototype shown as MP4; no new light ribbons.
+Eleven offline checks pass, approved source asset unchanged. Not merged/released;
+native shader/render/performance validation and user aesthetic review pending.
+
+**Physical-chat handover correction (reported, no app implementation):** source
+chat `01a0bf0f-28ce-74d1-8e8f-c7e4e5597645` reports main commit `5225cb0`, package
+`docs/hardware/river-stone/iphone-mount/shoreline-concepts-v2/` in the separate shell
+checkout. v1 symmetric left/right inset and phone-centred rules are withdrawn.
+v2 retains the passed right edge, shapes only the left shore, and uses independent
+per-edge/curve-band constraints. No candidate is selected; inspect v2 README and
+boundary contract before any future implementation. Front optics may be covered;
+voice and a physically verified acoustic path remain required. No app boundary
+changes are authorised by the concept handover alone.
+
+
+**Diagnostic validation complete, 6 December:** source `45af8af` passed
+[run 47649201865](https://github.com/LeweeLewee/NDX2-Controller/actions/runs/47649201865):
+104 native tests (98 unit/snapshot + six UI), six additional iOS 26 trust tests,
+and the unsigned device archive. Eleven local project/distribution checks passed.
+All 77 captures covered: 71 pixel-identical to build 41, four changed and two new
+visually inspected. Recovery messages fit the existing Find layout; remaining
+live-capture differences were reviewed, with no layout change observed.
+Native artifact `15987806957`, SHA-256
+`03bede41ea4eaf9a3822e181ecf206c812113dcd698bc9f685f6ac8c977108d0`.
+Diagnostics are ready for the next beta; no new TestFlight build was uploaded.
+User already confirms microphone working in existing 41.1.0; full voice-search
+acceptance remains separate. Pairing, Pi bridge and Windows fallback unchanged.
