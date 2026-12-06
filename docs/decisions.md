@@ -394,3 +394,16 @@ private text file, loaded at each new request. Invalid edits preserve last valid
 in-memory instructions, with built-in startup fallback. Keep schema, credentials,
 authentication and playback authority outside the editable policy. Use atomic
 replacement, dated rollback copies and the 20-query acceptance matrix.
+
+
+### D045 refinement — measured fast search
+
+User-authorized side-chat instruction, 6 December: measure model generation,
+catalogue verification, bridge overhead and app polling separately; introduce
+a fast route for named artists/albums/tracks and speed up descriptive AI searches
+without relaxing identity/date checks. Exact observed catalogue matches may bypass
+the model; ambiguous identities must clarify. Mood/contextual requests retain AI.
+A bounded short-lived in-memory cache may reuse already verified results, keyed by
+full request/context, model and editable policy revision. Model changes require
+before/after quality evidence, not latency alone. No playback, queue, collection,
+trust or pairing mutation is authorized by these read-only performance tests.
