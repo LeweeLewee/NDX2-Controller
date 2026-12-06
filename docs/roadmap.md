@@ -726,3 +726,22 @@ Assignment and final hybrid backend evaluation pending. Apple upload also report
 a future SDK requirement: from April2027, uploads require iOS27SDK/Xcode27 or later;
 current upload succeeded using iOS26.2SDK. Schedule toolchain upgrade before that
 deadline; this is not a blocker for this accepted upload.
+
+
+### AI search released to TestFlight — 6 December 2026
+
+App Store Connect now shows **0.1.0 (43.1.0) Testing**, assigned to the existing
+Naim NDX2 Controller TestFlight internal group (one tester). What to Test is saved.
+Native source3f77e71/run47690838818 passed113 simulator and6TLS tests; final backend
+source4b2d6a5 passed228 Python tests and is deployed on the Pi. The live core20 and
+focused refinement/cache checks support release for phone acceptance, not a blanket
+musical-fit or latency guarantee. English-prose policy5c96979c is active; Blue ->
+Joni Mitchell -> album retains the correct verified album. Explicit album/track
+checks took537/764ms, artist736ms, cache415ms; full-context refinement reached11.828s.
+One earlier local network-interrupted start remains unknown, not counted as a pass
+or silently replayed. A fresh authorized context sequence subsequently passed.
+See music-discovery-live-restoration-2026-12-06.md for complete provenance/limitations.
+
+Existing phone pairing, TLS identity and Windows fallback are preserved. No playback,
+volume, queue or collection mutations were issued. Phone installation and spoken
+Find usability remain the next acceptance step. Build42 remains unassigned.

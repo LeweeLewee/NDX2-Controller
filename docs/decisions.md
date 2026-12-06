@@ -402,7 +402,8 @@ User-authorized side-chat instruction, 6 December: measure model generation,
 catalogue verification, bridge overhead and app polling separately; introduce
 a fast route for named artists/albums/tracks and speed up descriptive AI searches
 without relaxing identity/date checks. Exact observed catalogue matches may bypass
-the model; ambiguous identities must clarify. Mood/contextual requests retain AI.
+the model; ambiguous identities retain AI intent interpretation and clarify when
+needed rather than accepting the first catalogue hit. Mood/contextual requests retain AI.
 A bounded short-lived in-memory cache may reuse already verified results, keyed by
 full request/context, model and editable policy revision. Model changes require
 before/after quality evidence, not latency alone. No playback, queue, collection,

@@ -47,7 +47,10 @@ The Pi reads optional `music-search-prompt.txt` from its private state directory
 `/app_configs/local_still_water_bridge/private/music-search-prompt.txt`; inside the
 bridge it is `/config/private/music-search-prompt.txt`. It contains plain UTF-8
 instructions, never credentials. The deployed initial file matches the reviewed
-built-in policy. The live prompt-only constraint candidate was rolled back after
+built-in policy. The accepted 6 December English-prose refinement is versioned in
+`docs/music-search-policies/2026-12-06-english-prose.txt`; it preserves music names
+in their original language. Its live SHA256 is
+`5c96979cfb79f329ef1d04ef5b739c2780b3df94aa6d39fb377fd36082b9681b`. The live prompt-only constraint candidate was rolled back after
 quality evaluation; changing a file safely does not guarantee good recommendations. Editing it requires neither a TestFlight release nor a bridge
 rebuild/restart. A search already running finishes with its original policy.
 

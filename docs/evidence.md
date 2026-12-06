@@ -1053,3 +1053,49 @@ Signed run47690838818 uploaded **0.1.0 (43.1.0)** successfully at19:37UTC,
 source3f77e71. Apple processing/group assignment remains unverified because the
 existing browser session expired and user sign-in/control return is pending.
 Native42.1.0 remains unassigned and is superseded by43 for this release.
+
+
+### Final hybrid deployment — 6 December20:24UTC
+
+User returned authenticated browser control and authorized final checks/release.
+Source4b2d6a5 package16005322983 from run47692912315 was downloaded on thePi;
+ZIP SHA256505e9514151b788f294f398bbc3426eb37b508c17a742a3f5ed84523e776039a
+and all8file checksums passed. Six reviewed Python modules copied; existing private
+policy not overwritten. Rebuild completed, app started with protection/watchdog.
+TLS key/chain and enrolled-device fingerprints unchanged; policy726b... unchanged.
+Windows fallback untouched. Final read-only20-case evaluation plus refinements
+and cache probes is in progress. App Store Connect shows43.1.0 Ready to Test;
+What to Test saved, Groups0. Assignment remains gated on final live results.
+
+
+### Editable English-prose policy — 6 December 2026
+
+The final matrix exposed mixed-language explanatory wording for an unknown request.
+A prompt-only correction now asks for English explanatory prose while preserving
+original artist/album/track spellings. Baseline policy matched the verified package
+before change; a dated private backup was preserved and replacement installed
+atomically with mode 0600. No bridge restart, app build, credential, pairing or
+Windows fallback change was needed. Live and versioned LF policy hashes match:
+`5c96979cfb79f329ef1d04ef5b739c2780b3df94aa6d39fb377fd36082b9681b` (3,216 bytes).
+Source copy: `docs/music-search-policies/2026-12-06-english-prose.txt`.
+Targeted copy, contextual refinement and cache checks follow this policy change;
+the preceding core 20-case results retain their original baseline-policy provenance.
+
+
+### AI search released to TestFlight — 6 December 2026
+
+App Store Connect now shows **0.1.0 (43.1.0) Testing**, assigned to the existing
+Naim NDX2 Controller TestFlight internal group (one tester). What to Test is saved.
+Native source3f77e71/run47690838818 passed113 simulator and6TLS tests; final backend
+source4b2d6a5 passed228 Python tests and is deployed on the Pi. The live core20 and
+focused refinement/cache checks support release for phone acceptance, not a blanket
+musical-fit or latency guarantee. English-prose policy5c96979c is active; Blue ->
+Joni Mitchell -> album retains the correct verified album. Explicit album/track
+checks took537/764ms, artist736ms, cache415ms; full-context refinement reached11.828s.
+One earlier local network-interrupted start remains unknown, not counted as a pass
+or silently replayed. A fresh authorized context sequence subsequently passed.
+See music-discovery-live-restoration-2026-12-06.md for complete provenance/limitations.
+
+Existing phone pairing, TLS identity and Windows fallback are preserved. No playback,
+volume, queue or collection mutations were issued. Phone installation and spoken
+Find usability remain the next acceptance step. Build42 remains unassigned.
