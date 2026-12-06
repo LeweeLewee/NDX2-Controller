@@ -1,0 +1,43 @@
+{
+  "status": "Ready for user-authorized full prototype print; no preliminary trial required",
+  "geometry_changed": false,
+  "spacers_mm": 0,
+  "physical_print_completed": false,
+  "phone_and_sampled_service_checks_pass": true,
+  "source_shell_sha256": "3d4b4839559718d202ce369ef5d17c4badc20fc03ffe13f38f1495cb48a2c7c2",
+  "microphone_air_core_path_check_pass": true,
+  "selected_slices": {
+    "front-down": {
+      "plate_sha256": "7eae3f1b45fed5be6cad4a6f2cc76e67912c45c9973be434c42b231ea900c203",
+      "size_mm": [
+        221.14195251464844,
+        148.77774047851562,
+        120.45274353027344
+      ],
+      "summary": [
+        "; model printing time: 9h 17m 24s; total estimated time: 9h 23m 49s",
+        "; total layer number: 1177",
+        "; max_z_height: 120.52",
+        "; filament used [mm] = 95669.86",
+        "; filament used [cm3] = 230.11",
+        "; filament used [g] = 285.34"
+      ]
+    },
+    "parts": {
+      "plate_sha256": "ada39bf0c26588060e83148061a1a574712ed946d51c27590c7288d8491ae0dc",
+      "size_mm": [
+        230.0,
+        119.4000015258789,
+        7.5
+      ],
+      "summary": [
+        "; model printing time: 1h 41m 32s; total estimated time: 1h 47m 57s",
+        "; total layer number: 47",
+        "; max_z_height: 7.56",
+        "; filament used [mm] = 21129.64",
+        "; filament used [cm3] = 50.82",
+        "; filament used [g] = 63.02"
+      ]
+    }
+  }
+}

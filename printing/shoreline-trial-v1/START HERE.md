@@ -1,3 +1,5 @@
+> **Superseded, 6 December 2026:** The user has skipped this separate trial. Use the full River Stone prototype pack in `3D Printing/02 - Full River Stone prototype`. The following sample instructions are preserved as history and are not a prerequisite.
+
 # River Stone / current print trial
 
 Prepared 6 December 2026. Approved Drift pool shoreline, blended 1.5 mm rise and microphone opening. **This is the frame/retainer test, not the full stone enclosure.** Zero front spacers.

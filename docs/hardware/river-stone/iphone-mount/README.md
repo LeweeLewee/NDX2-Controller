@@ -21,7 +21,7 @@ The earlier R3 paper pass is superseded by the later printed corner observation.
 
 **6 December approved shoreline:** The user approved the original River Stone appearance concept and instructed proceeding. [Shell v3](shell-study-v3/README.md) now implements the v6 Drift pool boundary and blended raised left bank. Right/top/bottom curves and zero-spacer seating are preserved. The 10 x 1.5 mm passage and 1.2 mm roof pass geometric checks; exported meshes and phone/service positions pass. The prior [shell v2](shell-study-v2/README.md) and old fit samples remain intact as history.
 
-**Next physical step: [combined shoreline/retainer trial](shoreline-trial-v1/README.md).** One frame and two reusable keeper bars; approximately 1 h 47 min / 30.28 g with exterior support. Check notch concealment at seated angles, the rise/inlet appearance, NOW/Library/quiet-water touch and readability, voice comparison and keeper pressure. No new measurements or spacer comparison is needed. The full shell is not yet released for printing.
+**Next physical step: [full River Stone prototype](full-prototype-v1/README.md).** The user has skipped separate retention/microphone-alignment samples. Print the screen-face-down shell and the second cover/keeper plate, approximately **11 h 12 min / 348 g PLA** total. The print pack is in the project's top-level `3D Printing/02 - Full River Stone prototype` folder. No new alignment measurements, paper masks or spacer comparison are needed; remaining observations come from the full assembly.
 
 ## Files and provenance
 

@@ -1,3 +1,5 @@
+> **Superseded, 6 December 2026:** The user has skipped this separate trial. Use the full River Stone prototype pack in `3D Printing/02 - Full River Stone prototype`. The following sample instructions are preserved as history and are not a prerequisite.
+
 # Approved shoreline / combined physical trial
 
 6 December 2026. The user approved the original 01 River Stone appearance concept and instructed proceeding on that basis. The v6 Drift pool boundary is now the design baseline. This trial implements its left bank and acoustic recess, preserving the v5 right/top/bottom curves and zero-spacer seating. Appearance approval is not a physical acoustic or retention pass.

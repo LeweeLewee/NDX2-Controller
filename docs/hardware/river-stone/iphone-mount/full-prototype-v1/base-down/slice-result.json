@@ -1,0 +1,98 @@
+{
+  "status": "offline full-prototype preparation; no physical print",
+  "orientation": "base-down",
+  "source_sha256": {
+    "shell.stl": "3d4b4839559718d202ce369ef5d17c4badc20fc03ffe13f38f1495cb48a2c7c2"
+  },
+  "plate_sha256": "c97e5c766909a6fbd6d53f3f568f9cfa6538badd56ae831a5e077e0f8c19e652",
+  "gcode_sha256": "a19eb1e384435e8d1372087415ee1f8fa110081fb4c149c491b5e0845de483a6",
+  "bounds_mm": [
+    [
+      -110.57097625732422,
+      -72.6296615600586,
+      0.0
+    ],
+    [
+      110.57097625732422,
+      72.6296615600586,
+      105.0
+    ]
+  ],
+  "size_mm": [
+    221.14195251464844,
+    145.2593231201172,
+    105.0
+  ],
+  "single_solid_components": 1,
+  "assembly_to_print_transform": [
+    [
+      1.0,
+      0.0,
+      0.0,
+      0.46294403076171875
+    ],
+    [
+      0.0,
+      1.0,
+      0.0,
+      -0.24639129638671875
+    ],
+    [
+      0.0,
+      0.0,
+      1.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "process": {
+    "layer_height_mm": 0.16,
+    "first_layer_mm": 0.2,
+    "walls": 3,
+    "infill_percent": 15,
+    "support": "normal automatic, including internal"
+  },
+  "profile_sha256": {
+    "docs/hardware/river-stone/iphone-mount/full-prototype-v1/base-down/process.json": "e32683839677a0d466d3988a970e9d4d6a399863f066bb3cbd321ed75cfe460d",
+    "docs/hardware/river-stone/slice-v1/machine.json": "8abcc786f19decaaabee6604a92c8b4f966952be8a352bb7df3e4a6b493c2ea0",
+    "docs/hardware/river-stone/slice-v1/filament.json": "941ec2ee3b64ed906004338c921690ebf373f2feba1f8194a93a1f449684e09f"
+  },
+  "summary": [
+    "; model printing time: 11h 27m 55s; total estimated time: 11h 34m 20s",
+    "; total layer number: 1093",
+    "; max_z_height: 105.00",
+    "; filament used [mm] = 127831.58",
+    "; filament used [cm3] = 307.47",
+    "; filament used [g] = 381.26"
+  ],
+  "embedded_warnings": [
+    {
+      "msg": "bed_temperature_too_high_than_filament",
+      "level": "3",
+      "error_code": "1000C001"
+    }
+  ],
+  "plate_metadata": {
+    "index": "1",
+    "extruder_type": "0",
+    "nozzle_volume_type": "0",
+    "printer_model_id": "",
+    "nozzle_diameters": "0.4",
+    "timelapse_type": "0",
+    "prediction": "41660",
+    "weight": "381.26",
+    "first_layer_time": "0.000000",
+    "outside": "false",
+    "support_used": "true",
+    "label_object_enabled": "true",
+    "enable_filament_dynamic_map": "false",
+    "has_filament_switcher": "false",
+    "filament_maps": "1",
+    "limit_filament_maps": "0"
+  }
+}

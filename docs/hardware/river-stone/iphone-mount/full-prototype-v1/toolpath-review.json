@@ -1,0 +1,46 @@
+{
+  "status": "Offline printed-air-core and support-layout review; not a physical pass",
+  "gcode_sha256": "1ab4da314da79d6e4133b5c8ae33fd42e5fd4a92ab21ff0779b803fa92755387",
+  "plate_sha256": "7eae3f1b45fed5be6cad4a6f2cc76e67912c45c9973be434c42b231ea900c203",
+  "gcode_xy_origin_mm": [
+    128.0292293858503,
+    125.98683685591978
+  ],
+  "saved_z_rotation_degrees": -179.77782367926673,
+  "all_printing_path_xy_bounds_mm": [
+    17.679,
+    51.802,
+    238.321,
+    200.197
+  ],
+  "printing_paths_within_bed_and_clear_of_excluded_corner": true,
+  "first_layer_registration_max_error_mm": 0.00013041549038916855,
+  "local_phone_to_print_translation_mm": [
+    -0.46294403076173296,
+    -0.6058335262643411,
+    1.5000022935168573
+  ],
+  "extrusion_filament_mm_by_feature": {
+    "Brim": 10.95817,
+    "Support": 17784.898710001355,
+    "Support interface": 2879.247810000174,
+    "Outer wall": 15610.492650000411,
+    "Inner wall": 33109.72423999964,
+    "Bottom surface": 7.071610000000002,
+    "Overhang wall": 104.1305399999998,
+    "Internal solid infill": 14715.590889998688,
+    "Bridge": 772.2925400000058,
+    "Sparse infill": 8991.418579999796,
+    "Top surface": 706.9057099999995,
+    "Internal Bridge": 109.28637000000006,
+    "Gap infill": 836.4357899999999
+  },
+  "air_core_obstructing_paths": [],
+  "air_core_pass": true,
+  "support_removal": "Open underside and screen aperture provide access; actual breakaway effort and surface marks remain prototype observations",
+  "limits": [
+    "First layer uses the slicer mid-plane and nominal bead/elephant-foot offsets",
+    "Air-core screening leaves boundary allowance and does not prove acoustic performance",
+    "Support layer images are sampled; manual removal remains required before inserting hardware"
+  ]
+}

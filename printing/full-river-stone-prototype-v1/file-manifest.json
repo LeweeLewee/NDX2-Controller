@@ -1,0 +1,31 @@
+{
+  "purpose": "Full River Stone prototype; separate alignment/retainer trial skipped by user",
+  "source_directory": "docs/hardware/river-stone/iphone-mount/full-prototype-v1",
+  "source_shell_sha256": "3d4b4839559718d202ce369ef5d17c4badc20fc03ffe13f38f1495cb48a2c7c2",
+  "files": {
+    "01 - Full River Stone shell.stl": {
+      "source": "front-down/plate.stl",
+      "sha256": "7eae3f1b45fed5be6cad4a6f2cc76e67912c45c9973be434c42b231ea900c203"
+    },
+    "02 - Underside cover and two keepers.stl": {
+      "source": "parts/plate.stl",
+      "sha256": "ada39bf0c26588060e83148061a1a574712ed946d51c27590c7288d8491ae0dc"
+    },
+    "REFERENCE 01 - Shell - select filament and reslice.3mf": {
+      "source": "front-down/reference.3mf",
+      "sha256": "d968b93d8a29effe561161523d501de00be6f94a44a2227423ce32948770a77d"
+    },
+    "REFERENCE 02 - Cover and keepers - select filament and reslice.3mf": {
+      "source": "parts/reference.3mf",
+      "sha256": "78478054c0e0ef484a6d8660aa3c4e47fa0c8bac1f5971cd17fc9a0ffc80e669"
+    },
+    "Assembly and print orientation.png": {
+      "source": "prototype-build-guide.png",
+      "sha256": "2776a813fa0276675ee8c66c2eb240a857baace8fc95ab3ff148aaed2dd775d6"
+    },
+    "Support layer review.png": {
+      "source": "support-and-layer-review.png",
+      "sha256": "bfe3ac86a74952b318cb46029047e573cfad885b1aac648af8de9bee8120d1b6"
+    }
+  }
+}

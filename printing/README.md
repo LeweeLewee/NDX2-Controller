@@ -1,5 +1,7 @@
 # 3D printing files
 
-Current trial: [River Stone shoreline and rear retainers](shoreline-trial-v1/START%20HERE.md).
+**Current: [Full River Stone prototype](full-river-stone-prototype-v1/START%20HERE.md).** Print its two plates: full shell, then underside cover and two rear keeper bars. A matching copy is in the shared project `3D Printing/02 - Full River Stone prototype` folder.
 
-This folder contains user-facing print packs. Engineering CAD, provenance and validation remain in `docs/hardware/river-stone/`. The current trial is also copied to the shared project's top-level `3D Printing/01 - Shoreline and retainer trial` folder. The full shell is not yet released for printing.
+The earlier [shoreline/retainer sample](shoreline-trial-v1/START%20HERE.md) was skipped by user direction and is retained only as history.
+
+Engineering CAD and validation remain under `docs/hardware/river-stone/iphone-mount/`.

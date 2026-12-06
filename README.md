@@ -60,4 +60,4 @@ Replace `NDX_IP` with the streamer's private IPv4 address. The probe is read-onl
 Live reports and device-specific configuration belong in ignored `local/`. No credentials or raw network captures belong in Git. `tools/naim_client.py` is an experimental native control client; `tools/check_transition.py` is an explicit live playback test. Neither is production firmware. See the development notes for authorized live use.
 
 
-Current physical print pack: [River Stone shoreline and retainer trial](printing/shoreline-trial-v1/START%20HERE.md). A matching copy is in the shared project top-level `3D Printing` folder.
+Current physical print pack: [Full River Stone prototype](printing/full-river-stone-prototype-v1/START%20HERE.md). A matching copy is in the shared project `3D Printing/02 - Full River Stone prototype` folder. Separate sample prints have been skipped by user direction.

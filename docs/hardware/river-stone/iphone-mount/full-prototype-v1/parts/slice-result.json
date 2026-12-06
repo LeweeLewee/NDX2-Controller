@@ -1,0 +1,75 @@
+{
+  "status": "offline full-prototype preparation; no physical print",
+  "orientation": "parts",
+  "source_sha256": {
+    "cover.stl": "6fb60a2ac380bf99228478bf7c10539ad4df8b8a462f38f351f10c661c9a5477",
+    "keeper--35-print.stl": "275690267bd37e906bb1fe9a5ab4df8a9af0e58ec9bbc0ca38a211250bb9243f",
+    "keeper-0-print.stl": "1441ff085ea97cab120cce08dd896528c7e6c06ada5be7f7f0cc97d49e003c82"
+  },
+  "plate_sha256": "ada39bf0c26588060e83148061a1a574712ed946d51c27590c7288d8491ae0dc",
+  "gcode_sha256": "52b2c6321dd9fee9b331d68d07832a524ef69892e240881fad2363b289d887a0",
+  "bounds_mm": [
+    [
+      -115.0,
+      -59.70000076293945,
+      0.0
+    ],
+    [
+      115.0,
+      59.70000076293945,
+      7.5
+    ]
+  ],
+  "size_mm": [
+    230.0,
+    119.4000015258789,
+    7.5
+  ],
+  "single_solid_components": 3,
+  "assembly_to_print_transform": null,
+  "process": {
+    "layer_height_mm": 0.16,
+    "first_layer_mm": 0.2,
+    "walls": 3,
+    "infill_percent": 15,
+    "support": "none"
+  },
+  "profile_sha256": {
+    "docs/hardware/river-stone/iphone-mount/full-prototype-v1/parts/process.json": "178b11afb92e7344613dddce4ccafd016ab68fe9b4f963a9b965aa8c7e36ca28",
+    "docs/hardware/river-stone/slice-v1/machine.json": "8abcc786f19decaaabee6604a92c8b4f966952be8a352bb7df3e4a6b493c2ea0",
+    "docs/hardware/river-stone/slice-v1/filament.json": "941ec2ee3b64ed906004338c921690ebf373f2feba1f8194a93a1f449684e09f"
+  },
+  "summary": [
+    "; model printing time: 1h 41m 32s; total estimated time: 1h 47m 57s",
+    "; total layer number: 47",
+    "; max_z_height: 7.56",
+    "; filament used [mm] = 21129.64",
+    "; filament used [cm3] = 50.82",
+    "; filament used [g] = 63.02"
+  ],
+  "embedded_warnings": [
+    {
+      "msg": "bed_temperature_too_high_than_filament",
+      "level": "3",
+      "error_code": "1000C001"
+    }
+  ],
+  "plate_metadata": {
+    "index": "1",
+    "extruder_type": "0",
+    "nozzle_volume_type": "0",
+    "printer_model_id": "",
+    "nozzle_diameters": "0.4",
+    "timelapse_type": "0",
+    "prediction": "6477",
+    "weight": "63.02",
+    "first_layer_time": "370711741530743406173695885380157440.000000",
+    "outside": "false",
+    "support_used": "false",
+    "label_object_enabled": "true",
+    "enable_filament_dynamic_map": "false",
+    "has_filament_switcher": "false",
+    "filament_maps": "1",
+    "limit_filament_maps": "0"
+  }
+}
