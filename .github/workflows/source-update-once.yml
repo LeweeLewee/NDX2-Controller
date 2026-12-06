@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 13e20dee2aca7f2b5df6a959a414c1c059f2fad7
+          ref: 27d3005de414d308b7d4bde79bd65d006e47e194
           persist-credentials: false
       - run: |
           mkdir reviewed-source
