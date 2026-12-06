@@ -1,6 +1,7 @@
 """Bounded, volatile read-only discovery jobs; workers never access the player/vault."""
 import hashlib
 import json
+import math
 import threading
 import time
 import uuid
@@ -47,8 +48,12 @@ class DiscoveryJobs:
         if job['status'] == 'pending' and self.clock() - job['created'] >= self.DEADLINE:
             job.update(status='failed', error_code='DISCOVERY_TIMEOUT')
         result = {'job_id': job_id, 'status': job['status']}
-        if job['status'] == 'pending': result['retry_after_ms'] = 1000
-        elif job['status'] == 'completed': result['result'] = job['result']
+        if job['status'] == 'pending': result['retry_after_ms'] = 250 if self.clock() - job['created'] < 2 else 750
+        elif job['status'] == 'completed':
+            result['result'] = job['result']
+            if 'timings_ms' in job:
+                result['timings_ms'] = dict(job['timings_ms'], ready_wait_ms=min(120000, max(0, round((self.clock() - job['finished']) * 1000))))
+                result['route'] = job['route']
         else: result['error_code'] = job['error_code']
         return result
 
@@ -89,6 +94,17 @@ class DiscoveryJobs:
         try:
             result = validate_discovery_result(self.provider.discover(prompt, context))
             update = {'status': 'completed', 'result': result}
+            measured = getattr(self.provider, 'last_timings_ms', None)
+            if isinstance(measured, dict):
+                timings = {}
+                for key in ('model_ms', 'catalogue_ms', 'fast_path_ms', 'provider_total_ms'):
+                    value = measured.get(key)
+                    if type(value) in (int, float) and math.isfinite(value) and 0 <= value <= 60000:
+                        timings[key] = round(value)  # Native wire accepts integer numbers only.
+                if timings:
+                    update['timings_ms'] = timings
+                    route = getattr(self.provider, 'last_route', '')
+                    update['route'] = route if route in ('ai', 'catalogue', 'cache') else 'ai'
         except DiscoveryError as exc:
             code = exc.code if exc.code in ('DISCOVERY_TIMEOUT', 'DISCOVERY_INVALID_RESPONSE') else 'DISCOVERY_UNAVAILABLE'
             update = {'status': 'failed', 'error_code': code}
@@ -100,5 +116,10 @@ class DiscoveryJobs:
                 if self.clock() - job['created'] >= self.DEADLINE:
                     job.update(status='failed', error_code='DISCOVERY_TIMEOUT')
                 else:
+                    if 'timings_ms' in update:
+                        elapsed = max(0, round((self.clock() - job['created']) * 1000))
+                        update['finished'] = self.clock()
+                        update['timings_ms']['job_total_ms'] = elapsed
+                        update['timings_ms']['bridge_overhead_ms'] = max(0, elapsed - update['timings_ms'].get('provider_total_ms', elapsed))
                     job.update(update)
             if self.active == job_id: self.active = None

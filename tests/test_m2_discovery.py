@@ -68,6 +68,25 @@ class DiscoveryJobTests(unittest.TestCase):
         self.assertEqual(done['result'], RESULT)
         self.assertEqual(jobs.start('phone', 'request', 'Music', 'Earlier brief'), done)
 
+    def test_stage_metrics_are_integer_bounded_and_pickup_wait_is_separate(self):
+        now = [0.0]
+        provider = BlockingProvider()
+        provider.last_timings_ms = {'model_ms': 100.4, 'catalogue_ms': 200.6,
+            'fast_path_ms': float('nan'), 'provider_total_ms': 350.1, 'private_prompt': 'never expose'}
+        provider.last_route = 'secret-route'
+        jobs = DiscoveryJobs(provider, lambda: now[0])
+        first = jobs.start('phone', 'one', 'Music')
+        self.assertEqual(first['retry_after_ms'], 250)
+        self.assertTrue(provider.started.wait(1))
+        now[0] = 0.4; provider.release.set()
+        done = finish(jobs, 'phone', first['job_id'])
+        self.assertEqual(done['timings_ms'], {'model_ms': 100, 'catalogue_ms': 201,
+            'provider_total_ms': 350, 'job_total_ms': 400, 'bridge_overhead_ms': 50, 'ready_wait_ms': 0})
+        self.assertEqual(done['route'], 'ai')
+        now[0] = 0.65
+        self.assertEqual(jobs.status('phone', first['job_id'])['timings_ms']['ready_wait_ms'], 250)
+        self.assertNotIn('private_prompt', str(done)); self.assertNotIn('secret-route', str(done))
+
     def test_timeout_late_result_expiry_and_bounded_retention(self):
         now = [0]
         provider = BlockingProvider()
