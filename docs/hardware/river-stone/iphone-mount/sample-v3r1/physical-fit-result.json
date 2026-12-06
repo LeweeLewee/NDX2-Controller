@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-06",
+  "source": "User report with photograph, following corrected v3r1 fit instructions",
+  "user_report": "The fit is perfect no spacers required",
+  "sample_context": "snug-frame-0p20-r6p5",
+  "body_fit": "passed by user",
+  "spacer_mm": 0.0,
+  "nominal_lip_mm": 1.2,
+  "nominal_glass_recess_mm": 1.2,
+  "screen_protector": "not reported",
+  "photo_sha256": "d89d22bcd00d6407181cd49ffe69d4608e1804b711f2b8d4bce3a65d0fb2f75a",
+  "photo_storage": "ignored local/fit-evidence-2026-12-06/phone-fit.jpg",
+  "limits": [
+    "Photograph supports assembled fit; does not quantify pressure, all viewing angles or dimensional tolerance",
+    "No microphone, edge-touch, cable, retention or thermal test separately reported",
+    "Nominal recess is derived from CAD lip, not a physical measurement",
+    "Existing shell geometry and checks still use the superseded 0.4 mm spacer assumption; reconcile before regeneration"
+  ]
+}

@@ -1,6 +1,6 @@
 # iPhone 11 / original 01 River Stone
 
-Updated 10 October 2026 from the user’s 28 September handover and confirmed print result. Active hardware: **iPhone 11 + UGREEN 25683 power bank**. Waveshare remains [parked fallback](../fallback-waveshare.md). Physical design only; no app or firmware changes in this work.
+Updated 6 December 2026 with the user’s fresh fit result: perfect fit, no spacers. Active hardware: **iPhone 11 + UGREEN 25683 power bank**. Waveshare remains [parked fallback](../fallback-waveshare.md). Physical design only; no app or firmware changes in this work.
 
 ![Original 01 — sole exterior reference](../original-01.png)
 
@@ -10,21 +10,21 @@ Updated 10 October 2026 from the user’s 28 September handover and confirmed pr
 |---|---|
 | Body fit | **snug-frame-0p20 physically passed**, 0.20 mm per side |
 | Aperture bounds | **138.9 × 63.7 mm**, 6 mm overlap, straight edges passed |
-| Aperture corners | **R6.5 derived correction**; printed R3 exposed inactive corners |
+| Aperture corners | **R6.5 current trial**, user reports perfect fit; preserve tested opening |
 | Bank | **UGREEN 25683**, 147 × 72 × 28 mm; model confirmed by supplied handover |
-| Recess | Unselected; 1.2 mm lip with 0.4 / 0.8 mm spacers gives 1.6 / 2.0 mm |
+| Recess | **Zero spacers selected**, nominal 1.2 mm lip recess; actual depth not measured |
 | Microphones | Must remain unobstructed; mounted acoustic performance untested |
 
 The earlier R3 paper pass is superseded by the later printed corner observation. R6.5 follows a circular approximation to the display corner, not an Apple mechanical drawing. The source assumes centred display registration. Manufacturing/fit play and display offset can consume the calculated margin; do not treat the handover’s 0.2 mm offset analysis as a complete tolerance stack. No repeated body-fit print is required, but corner concealment must still be observed on the eventual enclosure.
 
 ## Current working shell
 
-[Curved shell checkpoint](shell-study-v1/README.md): rear keeper bars, bank cover and small M3 hardware coupon prepared. Full shell export has a nonmanifold edge; phone collision/removal, wall thickness and print release checks remain incomplete. Plug dimensions are recorded. Use the user-authorized 4 mm cable allowance and front USB port assumption; retain recess/pad adjustment without requiring identification of earlier spacers.
+[Curved shell checkpoint](shell-study-v1/README.md): rear keeper bars, bank cover and small M3 hardware coupon prepared. Full shell export has a nonmanifold edge; phone collision/removal, wall thickness and print release checks remain incomplete. Plug dimensions are recorded. Use the user-authorized 4 mm cable allowance and front USB port assumption; zero spacers are now selected. Existing shell geometry still assumes 0.4 mm: update the phone datum, keeper/pad gap and acoustic routes before regeneration.
 
 ## Files and provenance
 
 - [Printed v3 source models](sample-v3/README.md): original R3 STL/STEP and imported validation, preserved as history.
-- [Corrected v3r1](sample-v3r1/README.md): R6.5 opening, same passed 0p20 body wall; unprinted revision.
+- [Corrected v3r1](sample-v3r1/README.md): R6.5 opening, same 0p20 body wall; user reports perfect fit without spacers on 6 December.
 - [Compact packaging study](compact-layout-v1/README.md): candidate bounds, STEP volumes and clearance report.
 - [Paper aperture](mask-trial.svg), [interface section](interface-section.svg) and [earlier planning layout](mounting-layout.svg).
 - [Supplied handover](handover-2026-09-28.md): historical source; its request to confirm the printed variant is resolved by the supplied README and user clarification.

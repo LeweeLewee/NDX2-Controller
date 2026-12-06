@@ -1,5 +1,7 @@
 # River Stone curved shell — working checkpoint
 
+> **6 December update:** User reports perfect sample fit with zero spacers. Existing shell source/exports still assume 0.4 mm; they are superseded for phone seating. Recalculate phone/camera/plug positions, keeper pad gap and microphone routes before regeneration. In particular, do not rely on the old lip-to-glass air gap for acoustics. No new shell verification is claimed.
+
 10 October 2026. **Not released for full-shell printing.** Based on original 01, iPhone 11 and UGREEN 25683. The passed v3 0p20 body fit is retained, with derived, unprinted R6.5 aperture corners.
 
 The candidate integrates the mounting frame into a curved shell, with two removable rear keeper bars and an underside bank cover. Four padded bank supports and two strap paths allow bank removal before phone service. Proposed keeper screws close against hard stops; foam thickness and preload are provisional with recess/pad adjustment to be resolved in the retention design. Feet, cable routing and bank-port access are unfinished.

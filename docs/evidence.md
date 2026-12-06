@@ -295,3 +295,6 @@ User-proposed 6.5 mm overlap on each outer phone edge gives a 137.9 × 62.7 mm n
 
 
 **24 October — routing assumptions:** User authorizes 4 mm cable allowance and front USB assumption. These are design inputs, not measured cable/port geometry. Previous fit-sample spacer use remains unknown; it does not invalidate the reported body-fit pass. No new CAD regeneration or print validation in this update.
+
+
+**6 December — physical sample fit passed without spacers:** User states “The fit is perfect no spacers required” following the v3r1 print instructions. Photo shows the phone fitted in the frame. Record user-reported fit and zero spacers; do not infer separate edge-touch, microphone, charging, clamping or thermal tests. Photo retained in ignored local/fit-evidence-2026-12-06; SHA-256 and limits in hardware/river-stone/iphone-mount/sample-v3r1/physical-fit-result.json. Existing generated reports are historical; shell not regenerated.

@@ -164,3 +164,6 @@ This resumes physical mounting/interface design under the revised brief, not aut
 
 
 **D030 routing simplification — 24 October 2026.** User instructs that cable diameter need not be measured: a 4 mm allowance is sufficient; assume the bank front USB port. Use loose routing and a broad port-face reservation rather than a measured, close-fitting channel. User asks what spacers mean; no spacer selection or historical use is inferred. Preserve recess/pad adjustment in further retention work.
+
+
+**D030 zero-spacer acceptance — 6 December 2026.** User reports current phone fit is perfect with no spacers and supplies a photograph. Adopt zero-spacer seating and preserve the tested v3r1-context fit/aperture. Nominal glass setback is the 1.2 mm CAD lip, not a measured depth. Supersedes unselected recess and 0.4 mm shell assumptions. Rear retention must accommodate this seating without forcing the phone forward; microphone routes must not depend on spacer separation.

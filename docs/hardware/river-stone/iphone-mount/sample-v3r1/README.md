@@ -1,14 +1,20 @@
 # V3r1 — R6.5 aperture correction
 
-The supplied printed 0p20 v3 body fit passed. This separate revision changes only the four aperture corners from R3 to R6.5, keeping 138.9 × 63.7 mm bounds and the exact passed body walls. It is **unprinted**; the original R3 files remain in sample-v3.
+The supplied printed 0p20 v3 body fit passed. This separate revision changes only the four aperture corners from R3 to R6.5, keeping 138.9 × 63.7 mm bounds and the exact passed body walls. **User reports the fit is perfect with no spacers on 6 December 2026**, following this revision’s print instructions. Original R3 files remain in sample-v3.
 
 The generator imports the supplied 0p20 STEP and adds only the four 1.2 mm thick corner regions. It verifies no original solid volume is removed, no wall volume above the lip changes, and the R6.5 aperture is clear. See validation.json and mesh-validation.json for executed checks.
 
 [Corrected STEP](snug-frame-0p20-r6p5.step) · [Corrected STL](snug-frame-0p20-r6p5.stl)
 
-The earlier body-fit pass remains recorded. On 24 October the user requested the sample procedure to carry out now; use the corrected R6.5 sample below for this fresh check. Microphone, retention, thermal and final recess checks are outstanding.
+The earlier body-fit pass remains recorded. On 24 October the user requested the sample procedure to carry out now; use the corrected R6.5 sample below for this fresh check. The 6 December result selects zero spacers; no further spacer comparison is required. Microphone, retention and thermal checks remain outstanding.
 
-## Print and fit procedure — 24 October 2026
+## Current physical result — 6 December 2026
+
+See [physical fit result](physical-fit-result.json). Preserve the tested frame and zero-spacer seating. Nominal recess is the 1.2 mm lip thickness; actual glass depth and any screen protector were not measured. The photo shows the fitted frame, but separate touch, microphone, cable and clamping performance are not inferred. Earlier generated validation JSON and preview describe the pre-print state and remain historical.
+
+## Historical print and fit procedure — 24 October 2026
+
+Completed by the user with **no spacers**. The optional spacer comparison below is superseded; retain these instructions as trial history.
 
 1. Print **one snug-frame-0p20-r6p5.stl** linked above. This has the side-locating walls and corrected corners. Do not use the full shell or the historical R3 frame for this trial. Also print four copies each of [0.4 mm spacers](../sample-v2/spacer-0.4mm.stl) and [0.8 mm spacers](../sample-v2/spacer-0.8mm.stl). Keep the two sets separate; each strip is 12 × 3 mm.
 2. P1S / 0.4 mm nozzle: use familiar plain PLA and the matching filament/plate profile, 0.20 mm layers including the first layer, three walls, 15% infill, supports off, 100% scale. Flat front face on the bed, locating walls upwards, as exported. Frame size should be approximately **156 × 81 × 8 mm**. Keep spacers flat: 0.4 mm gives two layers, 0.8 mm four. Inspect the slicer preview for all eight strips. These are starting settings, not a validated sliced plate or time estimate.

@@ -192,3 +192,6 @@ Preserved `docs/still-water/` byte-for-byte as supplied. Its iPhone-selection as
 
 
 **24 October — user requests fresh fit trial:** Detailed print/fitting instructions added to sample-v3r1/README.md for the corrected R6.5 frame and optional 0.4/0.8 mm spacer comparison. Await this result; no new physical pass is inferred. Earlier reported body-fit evidence is preserved.
+
+
+**6 December — fit/recess resolved:** Current sample fit passes by user report, zero spacers selected. No further spacer trial needed. Next: reconcile shell phone position and keeper pad gap to zero-spacer seating, preserve microphone clearance independently of the former spacer gap, fix export topology and rerun assembly/service-path checks before full-shell release.
