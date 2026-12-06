@@ -500,3 +500,14 @@ group and visibly shows **Testing**. Intermediate build 37 remains unassigned.
 Pairing, Pi bridge, Windows fallback, wake rules and dark timeout are unchanged.
 No live commands or bridge/firmware/route changes. Phone check: watch the note and
 surrounding water for 10-15 seconds, then verify wake and the configured dark deadline.
+
+
+**6 December D044 voice-search sprint:** user authorizes live voice search next.
+Real on-device capture is enabled only outside preview/fixture mode. First-use
+permission setup requires a fresh microphone tap after grant; partial transcript,
+explicit search/no playback, typing fallback, silence/30-second stopping and
+cancellation/late-callback protection are implemented. No bridge, firmware, routes,
+trust or host changes. Eleven local project/distribution checks pass; native
+validation, new permission/recovery captures, release and physical voice acceptance
+are pending. See [voice search](ios-voice-search.md). Build 38 Presence phone
+acceptance remains open; this sprint does not assert it passed.

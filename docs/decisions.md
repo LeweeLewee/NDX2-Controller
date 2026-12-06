@@ -361,3 +361,23 @@ small readable eighth note integrated into the foreground stone; do not use the
 rejected faint or deeply weathered variants. Reflections pass over the stationary
 note and riverbed. The clue is decorative, with no separate hit target or playback
 action: existing consumed-first-touch wake remains. Pairing and both hosts remain.
+## D044 — Live on-device voice search
+
+User authorized 6 December 2026: proceed with voice search in the native app.
+Enable real capture only in live builds outside fixture mode. Keep the accepted
+Find composition, partial transcript feedback, Stop/Ready/Search flow and optional
+two-second silence stop, with a 30-second recording limit. Opening Find never
+records. Search is explicit and returns catalogue results; it never starts music.
+The system language selects Apple's recognizer. Require supported on-device
+recognition; no remote speech fallback, saved audio, background capture or logging
+of speech. Only the explicitly submitted text uses the existing authenticated
+catalogue search path. Typing remains available.
+
+First-use permission setup survives temporary system-sheet inactivity but cannot
+start recording; after granting access, tap the microphone again. Backgrounding,
+navigation, typing, lost freshness and audio interruptions cancel recording;
+stale callbacks cannot revive it. Explain denied permissions/unavailable recognition
+in the existing screen. Preserve pairing, trust renewal, Pi/Windows fallback,
+artwork, Presence and all native playback constraints. No bridge/firmware/routes
+or live player mutations. Simulator lifecycle evidence and actual phone speech
+accuracy, permissions and microphone-in-case acceptance are separate gates.

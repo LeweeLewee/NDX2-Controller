@@ -1,7 +1,7 @@
 import Foundation
 
 @MainActor enum ReviewStates {
-    static let all = ["presence-quiet", "presence-music", "presence-sand", "presence-slate", "asleep", "still-fallback", "still-artwork", "still-artwork-sand", "still-artwork-slate", "touched", "now-liked", "paused", "stopped", "longtitle", "noart", "offline", "pending", "unknown", "wake", "queue", "find", "keyboard", "detail", "library", "library-albums", "library-tracks", "library-artists", "library-playlists", "artist-following", "artist-tracks", "artist-about", "artist-missing", "artist-no-bio", "artist-no-portrait", "artist-no-albums", "artist-long-name", "track-liked", "album-saved", "ask-idle", "ask-typing", "ask-unavailable", "ask-recording", "ask-stopped", "ask-empty", "volume-pending", "settings", "display", "connection", "device", "wifi", "pairing"]
+    static let all = ["presence-quiet", "presence-music", "presence-sand", "presence-slate", "asleep", "still-fallback", "still-artwork", "still-artwork-sand", "still-artwork-slate", "touched", "now-liked", "paused", "stopped", "longtitle", "noart", "offline", "pending", "unknown", "wake", "queue", "find", "keyboard", "detail", "library", "library-albums", "library-tracks", "library-artists", "library-playlists", "artist-following", "artist-tracks", "artist-about", "artist-missing", "artist-no-bio", "artist-no-portrait", "artist-no-albums", "artist-long-name", "track-liked", "album-saved", "ask-idle", "ask-typing", "ask-permission", "ask-ready", "ask-unavailable", "ask-recording", "ask-stopped", "ask-empty", "volume-pending", "settings", "display", "connection", "device", "wifi", "pairing"]
     static func make(_ state: String) async -> ControllerModel {
         let transport = FixtureTransport()
         if ["paused","stopped","longtitle","noart"].contains(state) { transport.state = state }
@@ -87,6 +87,12 @@ import Foundation
         case "ask-idle","ask-typing","ask-unavailable":
             model.context.screen = .ask; model.context.typing = state == "ask-typing"
             model.voiceState = state == "ask-unavailable" ? "unavailable" : "idle"
+            if state == "ask-unavailable" { model.voiceMessage = SpeechCaptureFailure.microphonePermission.message }
+        case "ask-permission":
+            model.context.screen = .ask; model.voiceState = "authorizing"
+            model.voiceMessage = "Allow microphone and speech access when prompted."
+        case "ask-ready":
+            model.context.screen = .ask; model.voiceMessage = "Microphone ready. Tap it to speak."
         case "ask-recording","ask-stopped":
             model.context.screen = .ask; model.voiceState = state == "ask-recording" ? "recording" : "stopped"
             model.transcript = "Something like this, but more acoustic"; model.voiceSeconds = 4

@@ -91,6 +91,7 @@ struct Preview {
     func settleLibrary(firstIndex: Int) { libraryFirstIndex = min(max(0,firstIndex),max(0,context.items.count-1)) }
     @Published var voiceState = "idle"
     @Published var transcript = ""
+    @Published var voiceMessage = ""
     @Published var voiceSeconds = 0
     @Published var loading = false
     @Published var keyboardVisible = false
@@ -161,12 +162,12 @@ struct Preview {
             }
         }
     }
-    func deactivate() {
+    func deactivate(preserveVoiceAuthorization: Bool = false) {
         active = false; timer?.cancel(); timer = nil
         refreshVisiblePageOnResume = context.screen == .library
-        invalidate(clearArtwork:false); online = false; freshUntil = 0; applyIdlePolicy?(false); applyBrightness?(nil)
+        invalidate(clearArtwork:false, preserveVoiceAuthorization:preserveVoiceAuthorization); online = false; freshUntil = 0; applyIdlePolicy?(false); applyBrightness?(nil)
     }
-    func invalidate(clearArtwork: Bool = true) {
+    func invalidate(clearArtwork: Bool = true, preserveVoiceAuthorization: Bool = false) {
         generation += 1; consumeContact = true
         if loading { loading = false; pageError = "Library unavailable. Select the Library tab to retry."; nextLibraryRecovery = clock() + 3 }
         if flightMutation { markUnknown() }
@@ -174,7 +175,7 @@ struct Preview {
         transport.cancel(); readTask?.cancel(); artTask?.cancel(); artTask = nil
         if clearArtwork { artworkItems = [:]; libraryPages = [:]; libraryArtworkOrigins = [:]; artworkDeadlines = [:]; recentArtwork = []; artwork = nil; colorPreview = nil; queueArtwork = [:] }; context.membership = "unknown"; context.items = context.items.map { var i = $0; i.saved = "unknown"; return i }
         for i in history.indices { history[i].membership = "unknown"; history[i].items = history[i].items.map { var v = $0; v.saved = "unknown"; return v } }
-        cancelVoice()
+        if !(preserveVoiceAuthorization && voiceState == "authorizing") { cancelVoice() }
     }
     private func markUnknown() {
         unknownAction = pendingAction ?? unknownAction
@@ -743,9 +744,13 @@ struct Preview {
         artworkItems = artworkItems.filter { queueArtwork[$0.key] != nil }
     }
     func startVoice() {
-        guard context.screen == .ask, !context.typing else { return }
+        guard active, context.screen == .ask, !context.typing, voiceState != "authorizing" else { return }
         context.query = ""; cancelVoice(); lastSpeechAt = nil; voiceSession += 1; voiceState = "recording"; voiceDeadline = clock() + 30; voiceSeconds = 0; noteContact()
         if !fixture { voiceStart?() }
+    }
+    func voiceCaptureBegan() {
+        guard active, voiceState == "recording" else { return }
+        voiceDeadline = clock() + 30; voiceSeconds = 0; lastSpeechAt = nil; noteContact()
     }
     private func updateFixtureTranscript(now: Double) {
         let words = ["Find", "quiet", "instrumental", "albums"]
@@ -760,7 +765,7 @@ struct Preview {
         lastSpeechAt = clock()
     }
     func stopVoice() { guard voiceState == "recording" else { return }; voiceCancel?(); voiceState = "stopped" }
-    func cancelVoice() { voiceCancel?(); voiceState = "idle"; transcript = ""; voiceSeconds = 0; lastSpeechAt = nil }
+    func cancelVoice() { voiceCancel?(); voiceState = "idle"; transcript = ""; voiceMessage = ""; voiceSeconds = 0; lastSpeechAt = nil }
     func setTyping(_ typing: Bool) {
         cancelVoice(); context.typing = typing; noteContact()
     }
@@ -769,7 +774,7 @@ struct Preview {
         navigate(.ask); context.query = query; context.kind = kind
     }
     func submitTypedSearch() {
-        guard context.screen == .ask, voiceState != "recording" else { return }
+        guard context.screen == .ask, voiceState != "recording", voiceState != "authorizing" else { return }
         submitSearch(context.query)
     }
     func submitVoice() {

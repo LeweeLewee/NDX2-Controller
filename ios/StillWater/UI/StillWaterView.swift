@@ -99,7 +99,10 @@ struct StillWaterView: View {
             let first = row + (offset.truncatingRemainder(dividingBy:stride) >= coverBottom ? 1 : 0)
             model.settleLibrary(firstIndex:first*columns)
         }
-        .onChange(of: queryFocused) { _, v in model.keyboardVisible = v }
+        .onChange(of: queryFocused) { _, v in
+            model.keyboardVisible = v
+            if v && model.context.screen == .ask { model.setTyping(true) }
+        }
         .onChange(of: model.context.query) { _, _ in if queryFocused { model.noteContact() } }
         .onChange(of: model.rest) { _, value in if value.isResting { queryFocused = false } }
     }
@@ -546,7 +549,7 @@ struct StillWaterView: View {
         }
     }
     private var ask: some View {
-        let recording = model.voiceState == "recording", ready = model.voiceState == "stopped"
+        let recording = model.voiceState == "recording", ready = model.voiceState == "stopped", authorizing = model.voiceState == "authorizing"
         let seconds = String(format:"%d:%02d",model.voiceSeconds/60,model.voiceSeconds%60)
         return ZStack(alignment:.topLeading) {
             header(recording || ready ? "" : "Find")
@@ -557,10 +560,13 @@ struct StillWaterView: View {
             if !queryFocused && ((!recording && !ready) || !model.transcript.isEmpty) {
                 label(model.transcript.isEmpty ? "Say an artist, an album or\nthe kind of music you want" : "“\(model.transcript)”",id:"transcript",x:184,y:124,w:680,h:116,size:model.transcript.isEmpty ? 32 : 44,alpha:model.transcript.isEmpty ? 0.7 : 1,serif:true,italic:true,lines:2,align:.center)
             }
-            if !queryFocused { icon(recording ? .stop : ready ? .submit : .mic,id:ready ? "voice-search" : "voice-record",label:recording ? "Stop recording" : ready ? "Search transcript" : "Start recording",x:488,y:recording || ready ? 300 : 232,w:72,h:72,ring:true,accent:true,enabled:!ready || !model.transcript.isEmpty,glyph:28) {
+            if !queryFocused { icon(recording ? .stop : ready ? .submit : .mic,id:ready ? "voice-search" : "voice-record",label:recording ? "Stop recording" : ready ? "Search transcript" : "Start recording",x:488,y:recording || ready ? 300 : 232,w:72,h:72,ring:true,accent:true,enabled:!authorizing && (!ready || !model.transcript.isEmpty),glyph:28) {
                 queryFocused = false; model.context.typing = false
                 if recording { model.stopVoice() } else if ready { model.submitVoice() } else { model.startVoice() }
             }
+            }
+            if !queryFocused && !model.voiceMessage.isEmpty {
+                label(model.voiceMessage,id:"voice-message",x:124,y:324,w:800,h:52,size:18,alpha:0.7,lines:2,align:.center)
             }
             if ready { icon(.reset,id:"voice-reset",label:"Discard and record again",x:376,y:304,w:72,h:64,ring:true,glyph:26,ringSize:56) { model.startVoice() } }
             if !recording && !ready {

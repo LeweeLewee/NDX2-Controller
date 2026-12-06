@@ -7,7 +7,7 @@ import XCTest
         XCTAssertEqual(RuntimeMode.demoOnly, declared != "STILL_WATER_LIVE_BETA")
         if RuntimeMode.demoOnly { XCTAssertTrue(RuntimeMode.fixture) }
     }
-    func testLiveBetaDoesNotEnableSpeechCapture() {
+    func testFixturesAndPreviewNeverEnableSpeechCapture() {
         XCTAssertFalse(RuntimeMode.speechEnabled)
     }
     func testPairingDiagnosticsIdentifyStageWithoutLeakingErrorData() {

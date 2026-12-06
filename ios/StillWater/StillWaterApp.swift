@@ -6,8 +6,8 @@ enum RuntimeMode {
     #else
     static let demoOnly = true
     #endif
-    // Live beta initially tests controls and typed search; audio capture is separate.
-    static let speechEnabled = false
+    // Only the authorized live build can capture; fixtures never request permissions.
+    static var speechEnabled: Bool { !demoOnly && !fixture }
     static let fixture = demoOnly || ProcessInfo.processInfo.arguments.contains("--fixture") || ProcessInfo.processInfo.environment["STILL_WATER_FIXTURE"] == "1"
 }
 
@@ -57,7 +57,10 @@ enum RuntimeMode {
                 }
                 .onChange(of:phase) { _,value in
                     if value == .active { model.activate() }
-                    else { model.deactivate(); if value == .background && !model.fixture && !RuntimeMode.fixture { BatteryReports.schedule() } }
+                    else {
+                        model.deactivate(preserveVoiceAuthorization:value == .inactive && speech.requestingPermission)
+                        if value == .background && !model.fixture && !RuntimeMode.fixture { BatteryReports.schedule() }
+                    }
                 }
         }
     }
