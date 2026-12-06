@@ -1,0 +1,213 @@
+{
+  "status": "engineering study, not released for printing",
+  "profiles": [
+    [
+      0,
+      106,
+      68,
+      0,
+      0,
+      3.3
+    ],
+    [
+      6,
+      109,
+      71,
+      0,
+      0,
+      3.3
+    ],
+    [
+      22,
+      110,
+      72.5,
+      0,
+      0,
+      3.2
+    ],
+    [
+      45,
+      110,
+      70,
+      -1,
+      2,
+      3
+    ],
+    [
+      65,
+      109,
+      62,
+      -1,
+      5,
+      2.8
+    ],
+    [
+      86,
+      106,
+      50,
+      -2,
+      8,
+      2.7
+    ],
+    [
+      96,
+      99,
+      39,
+      -2,
+      10,
+      2.6
+    ],
+    [
+      102,
+      75,
+      23,
+      -3,
+      14,
+      2.4
+    ],
+    [
+      105,
+      40,
+      10,
+      -3,
+      16,
+      2.2
+    ]
+  ],
+  "aperture_mm": [
+    138.9,
+    63.7
+  ],
+  "aperture_radius_mm": 6.5,
+  "integral_passed_fit": "Mesh Boolean union using source fit STL; editable outer/inner STEP loft sources; no fused final STEP",
+  "spacer_assumption_mm": 0.0,
+  "phone_glass_local_z_mm": 1.2,
+  "phone_back_local_z_mm": 9.52,
+  "keeper_hardstop_local_z_mm": 11.1,
+  "pad_gap_mm": 1.58,
+  "proposed_foam_uncompressed_mm": 2,
+  "base_fasteners_xy_mm": [
+    [
+      -83,
+      -43
+    ],
+    [
+      -83,
+      43
+    ],
+    [
+      83,
+      -43
+    ],
+    [
+      83,
+      43
+    ]
+  ],
+  "fasteners": "M3 clearance 3.4; nut pockets 6.8 circumscribed diameter; actual hardware trial pending",
+  "checks": {
+    "shell": {
+      "valid": true,
+      "solids": 1,
+      "volume_mm3": 245289.2294263595,
+      "exported_stl_watertight": true,
+      "exported_stl_is_volume": true
+    },
+    "cover": {
+      "valid": true,
+      "solids": 1,
+      "volume_mm3": 67562.83854085983,
+      "exported_stl_watertight": true,
+      "exported_stl_is_volume": true
+    },
+    "keeper--35": {
+      "valid": true,
+      "solids": 1,
+      "volume_mm3": 3473.5391402292867,
+      "exported_stl_watertight": true,
+      "exported_stl_is_volume": true
+    },
+    "keeper-0": {
+      "valid": true,
+      "solids": 1,
+      "volume_mm3": 3473.5391402293194,
+      "exported_stl_watertight": true,
+      "exported_stl_is_volume": true
+    },
+    "bank_shell_overlap": 0.0,
+    "plug_shell_overlap": 0.0,
+    "plug_outside_outer_mm3": 0.0,
+    "cable_turn_shell_overlap": 0.0,
+    "cable_turn_outside_outer_mm3": 0.0,
+    "bank_front_port_shell_overlap": 0.0,
+    "bank_front_port_outside_outer_mm3": 0.0,
+    "bank_bay_shell_overlap": 0.0,
+    "cover_shell_overlap": 0.0,
+    "camera_shell_overlap": 0.0,
+    "nominal_phone_box_shell_overlap": 591.2104450177891,
+    "keeper--35_shell_overlap": 2.1955297523610096,
+    "keeper--35_bank_overlap": 0.0,
+    "keeper--35_phone_box_overlap": 0.0,
+    "keeper--35_outside_outer_volume": 0.0,
+    "keeper-0_shell_overlap": 2.195529752361131,
+    "keeper-0_bank_overlap": 0.0,
+    "keeper-0_phone_box_overlap": 0.0,
+    "keeper-0_outside_outer_volume": 0.0,
+    "front-notch_channel_shell_overlap": 9.859874505006398e-07,
+    "lightning-end_channel_shell_overlap": 1.7615238903090358e-06,
+    "rear-camera_channel_shell_overlap": 2.8421709430404007e-13,
+    "lip-relief--74_channel_shell_overlap": 0.0,
+    "lip-relief-74_channel_shell_overlap": 1.9714606692097345e-17,
+    "combined_shell": {
+      "watertight": true,
+      "consistent_winding": true,
+      "components": 1,
+      "volume_mm3": 245289.2294263595,
+      "bounds_mm": [
+        [
+          -111.03391873456528,
+          -72.38327218205495,
+          0.0
+        ],
+        [
+          110.10803371746601,
+          72.87604948635665,
+          105.00000000000003
+        ]
+      ]
+    }
+  },
+  "limits": [
+    "Cable route installation and bending untested",
+    "Microphone route geometry is not acoustic proof",
+    "Scaled cavity is not a constant normal wall offset",
+    "Numerical isolated components below 0.00001 mm3 are discarded",
+    "Final shell mesh simplification tolerance 0.002 mm",
+    "Camera location is conservative community-model estimate",
+    "Retainer pad pressure and service access untested"
+  ],
+  "cable_inputs": {
+    "source": "User measurements supplied 10 October 2026 in response to the plugged-in projection request",
+    "lightning_plug_mm": {
+      "length": 18.0,
+      "width": 8.25,
+      "height": 5.25
+    },
+    "length_datum": "Interpreted as phone edge to flexible cable, including housing and strain relief, per preceding measurement request",
+    "cable_diameter_mm": null,
+    "bank_port": "Front USB port (user-authorized assumption, 24 October 2026)",
+    "bank_port_position_mm": null,
+    "provisional_clearance_mm": {
+      "radial_each_side": 1.0,
+      "beyond_plug_end": 1.0,
+      "cut_overlap_into_phone_end": 1.0
+    },
+    "notes": "Cable diameter is unmeasured and is not a blocker. Use a 4 mm cable envelope with additional free routing space; no close-fitting cable clamp. Retain a broad bank-front port reservation rather than requiring a measured port centre. Bend clearance remains a design/assembly check.",
+    "cable_design_allowance_mm": 4.0
+  },
+  "plug_cut_mm": [
+    20.0,
+    10.25,
+    7.25
+  ]
+}

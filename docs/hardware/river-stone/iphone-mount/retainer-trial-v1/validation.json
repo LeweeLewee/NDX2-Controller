@@ -1,0 +1,41 @@
+{
+  "status": "mechanical trial, not proven phone clamping",
+  "spacer_mm": 0,
+  "glass_z_mm": 1.2,
+  "phone_back_z_mm": 9.52,
+  "keeper_underside_z_mm": 11.1,
+  "nominal_pad_gap_mm": 1.58,
+  "proposed_soft_pad_mm": [
+    10,
+    4,
+    2
+  ],
+  "source_frame_sha256": "6ec578f5ba631e2227d7e61527c9ff77fe91847ae8806879498b4cd696249199",
+  "parts": {
+    "retainer-frame": {
+      "watertight": true,
+      "size_mm": [
+        155.98219299316406,
+        116.0,
+        11.100000381469727
+      ],
+      "volume_mm3": 14995.34935533712
+    },
+    "keeper-bar": {
+      "watertight": true,
+      "size_mm": [
+        12.0,
+        98.0,
+        3.0
+      ],
+      "volume_mm3": 3473.539140610046
+    }
+  },
+  "original_frame_removed_mm3": 192.21002305230164,
+  "limits": [
+    "Source aperture and body wall retained within 0.002 mm mesh tolerance; two hidden 0.4 mm deep lip recesses added for end acoustic routes",
+    "Pad preload and rounded-back contact need physical trial",
+    "No rear pressure or microphone acceptance from geometry alone",
+    "Frame is a standalone mesh fixture; STEP supplied for bar only"
+  ]
+}

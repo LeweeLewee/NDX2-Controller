@@ -1,3 +1,5 @@
+> **Superseded 6 December 2026:** [Shell v2](../shell-study-v2/README.md) resolves the export defect and uses zero-spacer seating. This directory is preserved as history.
+
 # River Stone curved shell — working checkpoint
 
 > **6 December update:** User reports perfect sample fit with zero spacers. Existing shell source/exports still assume 0.4 mm; they are superseded for phone seating. Recalculate phone/camera/plug positions, keeper pad gap and microphone routes before regeneration. In particular, do not rely on the old lip-to-glass air gap for acoustics. No new shell verification is claimed.

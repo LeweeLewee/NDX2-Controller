@@ -195,3 +195,6 @@ Preserved `docs/still-water/` byte-for-byte as supplied. Its iPhone-selection as
 
 
 **6 December — fit/recess resolved:** Current sample fit passes by user report, zero spacers selected. No further spacer trial needed. Next: reconcile shell phone position and keeper pad gap to zero-spacer seating, preserve microphone clearance independently of the former spacer gap, fix export topology and rerun assembly/service-path checks before full-shell release.
+
+
+**6 December — ready for rear-retainer physical trial:** Zero-spacer geometry, exported mesh integrity, actual-phone clearance, sampled service positions, pad-gap rays, wall screening and offline slice studies completed. User now prints the small retention fixture and tests M3 hardware/pads. Keep full-shell release pending physical retention result and subsequent support-removal, cable, closed acoustic, thermal and stability checks. Old shell-study-v1 remains history.

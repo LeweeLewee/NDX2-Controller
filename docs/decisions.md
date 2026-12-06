@@ -167,3 +167,6 @@ This resumes physical mounting/interface design under the revised brief, not aut
 
 
 **D030 zero-spacer acceptance — 6 December 2026.** User reports current phone fit is perfect with no spacers and supplies a photograph. Adopt zero-spacer seating and preserve the tested v3r1-context fit/aperture. Nominal glass setback is the 1.2 mm CAD lip, not a measured depth. Supersedes unselected recess and 0.4 mm shell assumptions. Rear retention must accommodate this seating without forcing the phone forward; microphone routes must not depend on spacer separation.
+
+
+**D030 engineering implementation — 6 December 2026.** Carry the user-confirmed zero-spacer seating into the rear-keeper and shell v2 proposal. Keeper stops move forward 0.4 mm with the phone; proposed soft rear pads retain 1.58 mm nominal gap. Add hidden end lip reliefs independent of a spacer gap. Increase exterior width 10 mm for the measured plug/cable space. These implementation dimensions remain subject to the small retainer trial, not user acceptance of final clamp force or shell appearance.

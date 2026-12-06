@@ -1,0 +1,44 @@
+{
+  "status": "offline provisional P1S/0.4/PLA/0.2 slice only; no print",
+  "input_sha256": "098efca009a8ad0a5dd2b06b0473c73af25cbff8c38701bb688df198841bc59b",
+  "gcode_sha256": "10346e649d880b0a82468570b192f2fb3018e74e9b6cca1ac8654dd06562b1a3",
+  "profile_sha256": {
+    "process.json": "3d79a8fcb5e4d5aae3ab22346eb29180ec2fb1d1c9836cea3d95a74a7f57031d",
+    "machine.json": "8abcc786f19decaaabee6604a92c8b4f966952be8a352bb7df3e4a6b493c2ea0",
+    "filament.json": "941ec2ee3b64ed906004338c921690ebf373f2feba1f8194a93a1f449684e09f"
+  },
+  "summary": [
+    "; model printing time: 45m 33s; total estimated time: 51m 49s",
+    "; total layer number: 56",
+    "; max_z_height: 11.20",
+    "; filament used [mm] = 7461.47",
+    "; filament used [cm3] = 17.95",
+    "; filament used [g] = 22.25"
+  ],
+  "warnings": [],
+  "embedded_warnings": [
+    {
+      "msg": "bed_temperature_too_high_than_filament",
+      "level": "3",
+      "error_code": "1000C001"
+    }
+  ],
+  "plate_metadata": {
+    "index": "1",
+    "extruder_type": "0",
+    "nozzle_volume_type": "0",
+    "printer_model_id": "",
+    "nozzle_diameters": "0.4",
+    "timelapse_type": "0",
+    "prediction": "3109",
+    "weight": "22.25",
+    "first_layer_time": "-69736763049154353037312.000000",
+    "outside": "false",
+    "support_used": "false",
+    "label_object_enabled": "true",
+    "enable_filament_dynamic_map": "false",
+    "has_filament_switcher": "false",
+    "filament_maps": "1",
+    "limit_filament_maps": "0"
+  }
+}

@@ -1,8 +1,6 @@
-> **6 December 2026 physical fit:** User reports current fit sample is perfect with NO spacers; photo recorded locally. Adopt zero-spacer seating and preserve tested aperture/body fit. Existing shell still assumes 0.4 mm: reconcile phone datum, rear keeper/pad gap, camera/plug and acoustic routes before regeneration. See sample-v3r1/physical-fit-result.json. No new microphone or retention pass.
+> **6 December 2026 current physical checkpoint:** Phone fit passed with zero front spacers. Shell v2 and the small rear-retainer trial are generated and checked; see hardware/river-stone/iphone-mount/README.md. Export topology is fixed. Actual-phone contacts are numerical scale, sampled removal and checked Allen-key working poses pass. Revised shell is about 221.1 × 145.3 × 105 mm. User next tests retainer-trial-v1 (about 52 min / 22.25 g), four M3 × 10 screws/nuts and four soft 10 × 4 × 2 mm rear pads. Full shell is not released: pad pressure, tool use, closed acoustics and thermal behaviour remain physical checks. No spacer or cable-diameter measurement request is needed.
 
-> **Working shell checkpoint:** See hardware/river-stone/iphone-mount/shell-study-v1/README.md. Exported shell STL has a nonmanifold edge; do not print or claim a phone-removal pass. Plug dimensions recorded (18 L × 8.25 W × 5.25 H mm); generator updated but exports predate measurements. 24 October: use 4 mm cable allowance with loose routing and assume front USB. Do not block progress on earlier spacer identification; develop adjustable recess/padding. Existing model still assumes 0.4 mm spacer.
-
-> **Physical update — 10 October 2026:** UGREEN 25683 confirmed; v3 0p20 body fit passed. Printed R3 exposed inactive corners: adopt derived R6.5, preserving aperture bounds. See hardware/river-stone/iphone-mount/README.md for current files and packaging status. Later physical evidence supersedes older R3 acceptance.
+> **Historical material below:** Current physical authority is D030 and the mounting README. Preserve Waveshare fallback and software scope restrictions.
 
 # Continuation prompt — Still Water Brief A/A.1 complete; screen selection open
 

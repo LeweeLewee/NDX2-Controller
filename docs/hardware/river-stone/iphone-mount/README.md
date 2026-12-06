@@ -19,7 +19,9 @@ The earlier R3 paper pass is superseded by the later printed corner observation.
 
 ## Current working shell
 
-[Curved shell checkpoint](shell-study-v1/README.md): rear keeper bars, bank cover and small M3 hardware coupon prepared. Full shell export has a nonmanifold edge; phone collision/removal, wall thickness and print release checks remain incomplete. Plug dimensions are recorded. Use the user-authorized 4 mm cable allowance and front USB port assumption; zero spacers are now selected. Existing shell geometry still assumes 0.4 mm: update the phone datum, keeper/pad gap and acoustic routes before regeneration.
+[Zero-spacer shell v2](shell-study-v2/README.md) replaces the earlier export-blocked study. Shell/cover/keeper STL round trips pass; actual-phone and sampled removal positions clear within numerical contact tolerance. The keepers preserve a 1.58 mm nominal rear-pad gap without front spacers. Plug, cable-turn and front USB reservations fit within the revised 221.1 × 145.3 × 105 mm exterior. Wall-depth screening and an offline P1S support slice are recorded; full-shell printing remains unreleased.
+
+**Next physical step: [rear-retainer trial](retainer-trial-v1/README.md)** — one open frame and two keeper bars, approximately 52 minutes / 22.25 g. This checks screws/nuts, soft rear-pad pressure and removal, without repeating a spacer comparison. No further input measurements are needed to run that trial.
 
 ## Files and provenance
 
@@ -51,7 +53,7 @@ The supplied v3 coordinates put the top end at local +X, unlike the earlier scre
 
 Use the UGREEN 25683 intact in a separate serviceable restraint. The handover reports 435 g ±5 g, two USB-A outputs and one USB-C bidirectional port; these are supplied manufacturer-reference data, not measurements repeated here. Keep a heat escape path and separation from the phone. Charging behaviour, runtime, temperature and any concurrent charging/output remain untested.
 
-Route the lead behind the phone after its plug exits. The old 25 mm per-end allocations are historical guesses, not design requirements. The compact study exposes an adjustable plug-length parameter and clearly labelled cable-turn/bank-port boxes. User-measured Lightning plug: 18 mm length × 8.25 mm width × 5.25 mm height, interpreting length as plugged-in phone-edge to flexible cable. See cable-measurements.json. Shell generator parameters are updated; existing study exports predate the measurements. As of 24 October, use a 4 mm cable allowance with loose routing space and assume the front USB port. No cable-diameter or precise port-position measurement is required to continue; assembly/bend clearance remains to be checked. No native Fusion design is claimed.
+Route the lead behind the phone after its plug exits. The old 25 mm per-end allocations are historical guesses, not design requirements. The compact study exposes an adjustable plug-length parameter and clearly labelled cable-turn/bank-port boxes. User-measured Lightning plug: 18 mm length × 8.25 mm width × 5.25 mm height, interpreting length as plugged-in phone-edge to flexible cable. See cable-measurements.json. Shell v2 incorporates the measured plug and current routing assumptions; earlier study exports remain historical. As of 24 October, use a 4 mm cable allowance with loose routing space and assume the front USB port. No cable-diameter or precise port-position measurement is required to continue; assembly/bend clearance remains to be checked. No native Fusion design is claimed.
 
 ## Next physical work
 

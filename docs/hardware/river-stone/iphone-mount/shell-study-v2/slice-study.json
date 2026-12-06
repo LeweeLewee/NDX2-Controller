@@ -1,0 +1,55 @@
+{
+  "status": "offline orientation/support study only; NOT released for printing",
+  "orientation": "screen facet down",
+  "print_bounds_mm": [
+    221.14195251464844,
+    148.77774607877578,
+    118.95274729189204
+  ],
+  "input_shell_sha256": "e18c4e510b4f38d89eb71507e6aeb0f6de5c6f3c10fcfb56aa1967a73b1df62e",
+  "gcode_sha256": "423883753a499e0311a50bb48a479ac2ce3d82eac9b744d46a8e1b2dd4df7561",
+  "process": {
+    "layer_height_mm": 0.2,
+    "walls": 3,
+    "support": "normal automatic, including internal supports"
+  },
+  "summary": [
+    "; model printing time: 6h 54m 5s; total estimated time: 7h 0m 21s",
+    "; total layer number: 950",
+    "; max_z_height: 119.00",
+    "; filament used [mm] = 89519.31",
+    "; filament used [cm3] = 215.32",
+    "; filament used [g] = 267.00"
+  ],
+  "warnings": [],
+  "embedded_warnings": [
+    {
+      "msg": "bed_temperature_too_high_than_filament",
+      "level": "3",
+      "error_code": "1000C001"
+    }
+  ],
+  "plate_metadata": {
+    "index": "1",
+    "extruder_type": "0",
+    "nozzle_volume_type": "0",
+    "printer_model_id": "",
+    "nozzle_diameters": "0.4",
+    "timelapse_type": "0",
+    "prediction": "25221",
+    "weight": "267.00",
+    "first_layer_time": "11272544321536000.000000",
+    "outside": "false",
+    "support_used": "true",
+    "label_object_enabled": "true",
+    "enable_filament_dynamic_map": "false",
+    "has_filament_switcher": "false",
+    "filament_maps": "1",
+    "limit_filament_maps": "0"
+  },
+  "limits": [
+    "Support removal and actual surface quality unproven",
+    "Study G-code and 3MF retained locally, not issued as print files",
+    "Retention pressure and closed enclosure acoustics need physical trials"
+  ]
+}
