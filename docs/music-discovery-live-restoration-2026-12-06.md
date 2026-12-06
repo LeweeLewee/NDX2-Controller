@@ -108,3 +108,27 @@ Module `0800ddb445ec9d4303bc7a644f41794852915d30d2ff7280f0cd238947c10656` comple
 Core 20-case assessment: **11 pass, 8 partial, 1 fail**. The clear remaining failure blocks acceptance of this candidate. Completed jobs: 24, plus one unknown transport attempt; median discovery 1,206.95 ms, maximum 2,286.5 ms. Snapshot median 56.1 ms, maximum 88.1 ms; 27 searches, all nonempty. The irrelevant Tidal result again demonstrates why nonempty search alone is not a quality pass. Evidence: ignored `live-discovery-current-model.json`.
 
 The next candidate simplifies the policy and uses pinned `gpt-5.4-2026-03-05` with reasoning `none`. Recommending known music for descriptions is explicitly the purpose; lack of direct audio verification should produce a candid warning, not refusal or a music-service placeholder. Context, exact-target, query and provenance requirements remain. The same Responses schema, 1,500 output-token cap and 25-second request timeout apply. [Official GPT-5.4 model documentation](https://developers.openai.com/api/docs/models/gpt-5.4) confirms the supported API features and pinned model. All 18 focused tests pass; live quality acceptance remains pending.
+
+## Full-model gate: hard era constraint still failed
+
+Deployed source `98247b75a7280e15b71f3e3e18939dfc4e78619c`, full model with reasoning `none`, and editable instruction file SHA-256 `726b1ac75fc3f79c6c9075e1a346208afc2ea219eb5a7a396290ccd9f12a08a5` were checked before this gate. The file contained the byte-identical factory policy.
+
+The first case, acoustic female vocals from the 1990s, returned Come Away with Me by Norah Jones, Ingénue by k.d. lang and Surfacing by Sarah McLachlan. **Fail:** the first album was released in 2002, outside the explicit decade, despite a summary describing the selections as 1990s recordings. Ingénue's prose query returned no results; Surfacing resolved correctly. The [artist's official release history](https://www.norahjones.com/news-1/2022/2/25/blue-note-announces-20th-anniversary-super-deluxe-edition-of-norah-jones-seminal-debut-album-come-away-with-me) confirms 26 February 2002, and the live TIDAL album resource independently reports `2002-02-26`.
+
+Quiet piano completed before the stop: Köln Concert and Philip Glass: Solo Piano resolve; “Night Book by Ludovico Einaudi” leads to a different performer and unrelated Einaudi album. The third query needs identity resolution rather than accepting any nonempty result. Discovery times were 6,563.7 ms and 4,590.2 ms; four snapshot reads ranged from 67.6 to 324.2 ms. The gate was stopped, with a third Bonobo request already started and left without a final observation; no start retry or further full matrix was run. Evidence: ignored `live-discovery-full-model.json`.
+
+### Catalogue date feasibility, read-only investigation
+
+Five live album GETs using the existing catalogue application's client credentials showed:
+
+| Resource | TIDAL releaseDate |
+|---|---|
+| Come Away with Me, original and remastered resources | 2002-02-26 |
+| Surfacing | 1997-07-15 |
+| Jagged Little Pill, original and 2015 Remaster resources | 1995-06-13 |
+
+These resources had `releaseDate` but no separate original-release-date attribute. The adapter currently discards dates when converting included album resources into results. Preserving that existing field would support an explicit numeric era guard without a per-result detail request. Date meaning and completeness must remain evidence-based; five resources do not prove every reissue is normalized consistently. Uncertain or absent dates must not be relabelled as verified historical fit. The official [TIDAL API reference](https://tidal-music.github.io/tidal-api-reference/) and [SDK example](https://github.com/tidal-music/tidal-sdk-ios/blob/main/Sources/TidalAPI/README.md) expose album release dates.
+
+A separate literal “Ingenue k.d. lang” catalogue search found Ingénue (25th Anniversary Edition) at rank 1. This shows a usable real work exists, while the earlier descriptive query failed; it does not isolate whether the word “by”, accent handling or catalogue variability caused that failure. No playback or user-token session changes occurred. Evidence: ignored `release-date-evidence.json`.
+
+Proposed minimum robust validation, not implemented here: retain title, credited artist and date from included catalogue resources; resolve each planned work against that evidence rather than the first nonempty result; reject explicit numeric-era contradictions and flag unavailable metadata; preserve native IDs only from the matched catalogue item. Musical qualities without catalogue evidence remain recommendations with uncertainty. This must run outside the serialized player/vault lock, using an independently owned read-only catalogue client. More model reasoning may improve selection, but cannot itself establish catalogue facts.
