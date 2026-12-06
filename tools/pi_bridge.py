@@ -20,11 +20,12 @@ from m2_trust import load_trust_update
 from naim_client import NaimClient
 from tidal_catalog import TidalCatalog
 from tidal_live_reads import DeferredRelated, ObservedReadOnlyLibrary
+from music_discovery import MusicDiscovery, read_key
 
 
 def allowed(action, args, controls):
     if action in {'snapshot', 'queue', 'browse', 'artwork', 'library_state',
-                  'library_page', 'search', 'artist_bio', 'battery_report', 'charge?'}:
+                  'library_page', 'search', 'discover', 'discovery_status', 'artist_bio', 'battery_report', 'charge?'}:
         return True
     if not controls or not isinstance(args, dict):
         return False
@@ -67,11 +68,11 @@ class TrialPairing(Pairing):
 
 
 class ConnectedBridge(Bridge):
-    def __init__(self, naim, vault):
+    def __init__(self, naim, vault, ai=None):
         self.vault = vault
         account = vault.data['tidal']
         catalog = TidalCatalog(account['client_id'], account['client_secret'])
-        super().__init__(naim, catalog)
+        super().__init__(naim, catalog, ai=ai)
         self.library = ObservedReadOnlyLibrary(catalog)
         self.library.token = account.get('token')
         self.library.refresh_token = account.get('refresh_token')
@@ -126,7 +127,11 @@ def main():
     state = args.state
     config = json.loads((state / 'host.json').read_text(encoding='utf-8'))
     vault = Vault(state / 'vault')
-    service = ConnectedBridge(NaimClient(config['ndx_address']), vault)
+    # Optional operator-provisioned private text key; never shipped in source.
+    key_path = state / 'openai.env'
+    key = read_key(key_path) if key_path.is_file() else ''
+    ai = MusicDiscovery(key) if key else None
+    service = ConnectedBridge(NaimClient(config['ndx_address']), vault, ai=ai)
     contract = TrialContract(service, vault, config.get('controls_enabled') is True)
     pairing = TrialPairing(vault)
     contract.trust_update = load_trust_update(state / 'trust-update.json')

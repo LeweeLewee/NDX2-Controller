@@ -23,7 +23,8 @@ class Opener:
 
 class DiscoveryTests(unittest.TestCase):
     def test_refinement_is_metadata_only_and_drops_extra_model_fields(self):
-        answer = {'summary': 'Brighter bass grooves', 'suggestions': [{'query': 'Four Tet', 'reason': 'Rhythmic textures', 'reference': 'fake'}]}
+        answer = {'summary': 'Brighter bass grooves', 'suggestions': [{'query': 'Four Tet', 'kind': 'artists', 'reason': 'Rhythmic textures', 'reference': 'fake'}],
+                  'constraints': ['More upbeat'], 'warnings': ['Suggestions require catalogue verification.']}
         opener = Opener({'status': 'completed', 'output': [{'type': 'message', 'content': [{'type': 'output_text', 'text': json.dumps(answer)}]}]})
         result = Bridge(ai=MusicDiscovery('test-secret', opener=opener)).request('discover', {'prompt': 'More upbeat', 'context': 'Like Bonobo'})
         payload = json.loads(opener.requests[0].data)

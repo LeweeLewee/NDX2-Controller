@@ -12,12 +12,14 @@ import uuid
 from controller_service import Bridge
 from m2_artwork import ArtworkDelivery, fixture_jpeg, fixture_portrait, SIDE, MAX_SIDE, CHUNK_PIXELS
 from m2_security import Pairing, Vault
+from m2_discovery import DiscoveryJobs, DiscoveryJobError, FixtureDiscovery
 
 MAX_REQUEST = 8192
 from m2_limits import MAX_RESPONSE
 PAGE_SIZE = 12
 MUTATIONS = {'play', 'amplifier', 'transport', 'library_save'}
 FIELDS = {'snapshot': {'trust_generation'}, 'search': {'query', 'kind', 'cursor', 'result_id', 'offset'},
+          'discover': {'prompt', 'context'}, 'discovery_status': {'job_id'},
           'artist_bio': {'reference'}, 'browse': {'reference', 'offset'}, 'queue': {'offset'},
           'library_state': {'reference'}, 'library_save': {'reference', 'saved'},
           'play': {'reference'}, 'amplifier': {'direction'}, 'transport': {'command', 'expected_reference', 'expected_state'},
@@ -88,6 +90,7 @@ class FixtureService(Bridge):
     fixture = True
     def __init__(self):
         super().__init__(FixtureNaim())
+        self.ai = FixtureDiscovery()
         self.fixture_images = {self.cover('https://resources.tidal.com/images/fixture/a.jpg'): fixture_jpeg(),
                                self.cover('https://resources.tidal.com/images/fixture/b.jpg'): fixture_jpeg(True),
                                self.cover('https://resources.tidal.com/images/fixture/portrait.jpg'): fixture_portrait()}
@@ -142,6 +145,7 @@ class Contract:
         self.last_battery_report = None
         self.trust_update = None
         self.trust_seen = {}
+        self.discovery = DiscoveryJobs(getattr(service, 'ai', None), clock)
 
     def detail_links(self, item):
         # Only exact provider relationships; absence never becomes a search guess.
@@ -183,11 +187,15 @@ class Contract:
                     raise ContractError('INVALID_ARGUMENT')
             elif key == 'offset':
                 if type(value) is not int or not 0 <= value <= 10000: raise ContractError('INVALID_ARGUMENT')
-            elif not isinstance(value, str) or len(value.encode()) > (4096 if key == 'cursor' else 256):
+            elif not isinstance(value, str) or len(value.encode()) > (
+                    1000 if action == 'discover' and key == 'prompt' else
+                    3000 if action == 'discover' and key == 'context' else 4096 if key == 'cursor' else 256):
                 raise ContractError('INVALID_ARGUMENT')
-        required = {'artist_bio': {'reference'}, 'battery_report': {'level', 'charging', 'client_id'}, 'play': {'reference'}, 'browse': {'reference'}, 'artwork': {'reference'}, 'library_state': {'reference'},
+        required = {'discover': {'prompt'}, 'discovery_status': {'job_id'}, 'artist_bio': {'reference'}, 'battery_report': {'level', 'charging', 'client_id'}, 'play': {'reference'}, 'browse': {'reference'}, 'artwork': {'reference'}, 'library_state': {'reference'},
                     'library_save': {'reference', 'saved'}, 'amplifier': {'direction'}, 'transport': {'command'}}
         if not required.get(action, set()).issubset(args): raise ContractError('INVALID_ARGUMENT')
+        if action == 'discover' and not args['prompt'].strip(): raise ContractError('INVALID_ARGUMENT')
+        if action == 'discovery_status' and not re.fullmatch(r'[0-9a-f]{32}', args['job_id']): raise ContractError('INVALID_ARGUMENT')
         if action == 'amplifier' and args['direction'] not in ('up', 'down'): raise ContractError('INVALID_ARGUMENT')
         if ('expected_reference' in args) != ('expected_state' in args): raise ContractError('INVALID_ARGUMENT')
         if 'expected_state' in args and args['expected_state'] not in ('playing', 'paused', 'stopped'): raise ContractError('INVALID_ARGUMENT')
@@ -216,6 +224,15 @@ class Contract:
         except Exception: return self.envelope(rid, 'rejected', error='SERVICE_UNAVAILABLE')
 
     def _execute(self, device, rid, action, args):
+        # Starting/polling is immediate. The independent worker never holds the
+        # HTTPS/vault/transport lock and cannot change freshness or command state.
+        if action in ('discover', 'discovery_status'):
+            try:
+                data = (self.discovery.start(device, rid, args['prompt'], args.get('context', ''))
+                        if action == 'discover' else self.discovery.status(device, args['job_id']))
+                return self.envelope(rid, 'observed', data)
+            except DiscoveryJobError as exc:
+                raise ContractError(exc.code) from None
         mutation = action in MUTATIONS
         key = device + ':' + rid
         fingerprint = hashlib.sha256(json.dumps([action, args], sort_keys=True).encode()).hexdigest()
