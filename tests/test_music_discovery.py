@@ -22,6 +22,39 @@ class Opener:
 
 
 class DiscoveryTests(unittest.TestCase):
+    def test_lookup_policy_is_sent_and_single_exact_choices_are_not_expanded(self):
+        # Guards the outbound policy and application mapping, not live model quality.
+        # The provider must still pass the recorded live acceptance matrix.
+        for prompt, query, kind in [('Björk', 'Björk', 'artists'),
+                                    ('album Grace by Jeff Buckley', 'Grace Jeff Buckley', 'albums'),
+                                    ('track Back in Black by AC/DC', 'Back in Black AC/DC', 'tracks')]:
+            with self.subTest(prompt=prompt):
+                answer = {'summary': 'Find the requested music.', 'suggestions': [
+                    {'query': query, 'kind': kind, 'reason': 'The named artist or work.'}], 'constraints': [], 'warnings': []}
+                opener = Opener({'status': 'completed', 'output': [{'type': 'message', 'content': [
+                    {'type': 'output_text', 'text': json.dumps(answer)}]}]})
+                self.assertEqual(MusicDiscovery('fixture', opener=opener).discover(prompt), answer)
+                payload = json.loads(opener.requests[0].data)
+                self.assertEqual(json.loads(payload['input']), {'previous_brief': '', 'request': prompt})
+                instructions = payload['instructions']
+                for rule in ('return exactly one suggestion', 'Artist', 'include only preferences explicitly stated',
+                             'Never return an artist list', 'Do not append category words', 'not greetings'):
+                    self.assertIn(rule.casefold(), instructions.casefold())
+                self.assertFalse(payload['store']); self.assertNotIn('tools', payload)
+                self.assertEqual(len(opener.requests), 1)
+
+    def test_missing_context_clarification_is_preserved_without_catalogue_query(self):
+        answer = {'summary': 'Which artist or music should be more danceable?', 'suggestions': [],
+                  'constraints': ['More danceable', 'Fewer vocals'], 'warnings': []}
+        opener = Opener({'status': 'completed', 'output': [{'type': 'message', 'content': [
+            {'type': 'output_text', 'text': json.dumps(answer)}]}]})
+        result = MusicDiscovery('fixture', opener=opener).discover('more danceable fewer vocals')
+        self.assertEqual(result, answer)
+        payload = json.loads(opener.requests[0].data)
+        self.assertEqual(json.loads(payload['input'])['previous_brief'], '')
+        self.assertIn('If neither exists, return no suggestions', payload['instructions'])
+        self.assertEqual(len(opener.requests), 1)
+
     def test_refinement_is_metadata_only_and_drops_extra_model_fields(self):
         answer = {'summary': 'Brighter bass grooves', 'suggestions': [{'query': 'Four Tet', 'kind': 'artists', 'reason': 'Rhythmic textures', 'reference': 'fake'}],
                   'constraints': ['More upbeat'], 'warnings': ['Suggestions require catalogue verification.']}
