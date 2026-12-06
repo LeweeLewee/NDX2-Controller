@@ -1,0 +1,68 @@
+{
+  "status": "Offline printed-air-core and support-layout review; not a physical pass",
+  "gcode_sha256": "128253199a367c4788edeb406dbaa4b022c0dd878c57f998c56133865da3d5e0",
+  "plate_sha256": "857885717d1db483132c735e277359a98aea2c17ad5b847e3bd2ab552aef0788",
+  "gcode_xy_origin_mm": [
+    127.97226768020253,
+    126.00269024608674
+  ],
+  "saved_z_rotation_degrees": 0.0,
+  "all_printing_path_xy_bounds_mm": [
+    17.098,
+    52.673,
+    239.582,
+    199.179
+  ],
+  "printing_paths_within_bed_and_clear_of_excluded_corner": true,
+  "first_layer_registration_max_error_mm": 0.027430626937800184,
+  "orientation": "base-down",
+  "local_phone_to_print_transform": [
+    [
+      -1.0,
+      0.0,
+      1.2246467991473532e-16,
+      0.3863563537597656
+    ],
+    [
+      9.381338752702731e-17,
+      0.6427876096865394,
+      0.766044443118978,
+      -32.11365504695446
+    ],
+    [
+      -7.871877887341986e-17,
+      0.766044443118978,
+      -0.6427876096865394,
+      66.02224234750429
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "extrusion_filament_mm_by_feature": {
+    "Brim": 231.03327000000058,
+    "Support": 52791.03169999053,
+    "Outer wall": 17232.664330000964,
+    "Inner wall": 36815.82683000091,
+    "Gap infill": 191.9868199999989,
+    "Bottom surface": 195.96803000000006,
+    "Overhang wall": 26.26635000000001,
+    "Internal solid infill": 12702.02390999938,
+    "Sparse infill": 17461.035930007525,
+    "Internal Bridge": 1177.1324400000499,
+    "Top surface": 582.8510999999993,
+    "Support interface": 1983.7388699999815,
+    "Bridge": 629.580270000015
+  },
+  "air_core_obstructing_paths": [],
+  "air_core_pass": true,
+  "support_removal": "Open underside and screen aperture provide access; actual breakaway effort and surface marks remain prototype observations",
+  "limits": [
+    "First layer uses the slicer mid-plane and nominal bead/elephant-foot offsets",
+    "Air-core screening leaves boundary allowance and does not prove acoustic performance",
+    "Support layer images are sampled; manual removal remains required before inserting hardware"
+  ]
+}

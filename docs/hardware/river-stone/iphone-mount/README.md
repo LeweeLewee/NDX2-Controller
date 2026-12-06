@@ -19,9 +19,9 @@ The earlier R3 paper pass is superseded by the later printed corner observation.
 
 ## Current working shell
 
-**6 December approved shoreline:** The user approved the original River Stone appearance concept and instructed proceeding. [Shell v3](shell-study-v3/README.md) now implements the v6 Drift pool boundary and blended raised left bank. Right/top/bottom curves and zero-spacer seating are preserved. The 10 x 1.5 mm passage and 1.2 mm roof pass geometric checks; exported meshes and phone/service positions pass. The prior [shell v2](shell-study-v2/README.md) and old fit samples remain intact as history.
+**Current exterior, 6 December:** [Shell v4](shell-study-v4/README.md) replaces the rejected broad flat front with curved banks and rounded shoulders. Exact v6 opening and zero-spacer seating are retained; new phone/service, wall and slice checks pass. Shell v3 and v1 printing files are historical.
 
-**Next physical step: [full River Stone prototype](full-prototype-v1/README.md).** The user has skipped separate retention/microphone-alignment samples. Print the screen-face-down shell and the second cover/keeper plate, approximately **11 h 12 min / 348 g PLA** total. The print pack is in the project's top-level `3D Printing/02 - Full River Stone prototype` folder. No new alignment measurements, paper masks or spacer comparison are needed; remaining observations come from the full assembly.
+**Next physical step: [organic full prototype v2](full-prototype-v2/README.md).** Use the upright shell project with its microphone support blocker, then the cover/keeper plate. Approximately **14 h 51 min / 487 g PLA** total. Shared folder: `3D Printing/03 - Organic River Stone prototype`. The flat-front folder 02 is withdrawn. No preliminary sample, new alignment measurement or front spacer is required.
 
 ## Files and provenance
 

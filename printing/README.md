@@ -1,7 +1,7 @@
 # 3D printing files
 
-**Current: [Full River Stone prototype](full-river-stone-prototype-v1/START%20HERE.md).** Print its two plates: full shell, then underside cover and two rear keeper bars. A matching copy is in the shared project `3D Printing/02 - Full River Stone prototype` folder.
+**Current: [Organic River Stone prototype v2](organic-river-stone-prototype-v2/START%20HERE.md).** Open its shell 3MF as a project so the microphone support blocker is preserved. Select actual filament/plate and reslice. The matching shared-project folder is `3D Printing/03 - Organic River Stone prototype`.
 
-The earlier [shoreline/retainer sample](shoreline-trial-v1/START%20HERE.md) was skipped by user direction and is retained only as history.
+The [flat-front v1](full-river-stone-prototype-v1/START%20HERE.md) is withdrawn following the user's exterior-design rejection. The earlier shoreline/retainer trial was skipped. Both remain as history.
 
-Engineering CAD and validation remain under `docs/hardware/river-stone/iphone-mount/`.
+Engineering geometry and evidence: `docs/hardware/river-stone/iphone-mount/shell-study-v4` and `full-prototype-v2`.

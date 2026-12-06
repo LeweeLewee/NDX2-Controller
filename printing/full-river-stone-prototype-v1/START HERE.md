@@ -1,6 +1,8 @@
+> **WITHDRAWN - exterior rejected:** The user rejected the broad flat front as inconsistent with the approved organic River Stone design. Do not print this v1 pack. Use [organic prototype v2](../organic-river-stone-prototype-v2/START%20HERE.md).
+
 # Full River Stone prototype / print and assembly
 
-**Current print pack — 6 December 2026.** Print the full prototype directly. The separate shoreline/retainer trial has been skipped at your direction. This uses the approved Drift pool opening, 1.5 mm blended rise, clear microphone passage and physically accepted zero-spacer phone seating.
+**Historical pack — withdrawn on 6 December 2026.** Print the full prototype directly. The separate shoreline/retainer trial has been skipped at your direction. This uses the approved Drift pool opening, 1.5 mm blended rise, clear microphone passage and physically accepted zero-spacer phone seating.
 
 ## Print these two plates
 

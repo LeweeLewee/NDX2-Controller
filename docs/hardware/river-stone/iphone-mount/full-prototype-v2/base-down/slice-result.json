@@ -1,0 +1,114 @@
+{
+  "status": "offline full-prototype preparation; no physical print",
+  "microphone_support_blocker": {
+    "local_phone_bounds_mm": [
+      [
+        61.8,
+        -6.5,
+        -2.5
+      ],
+      [
+        72.0,
+        6.5,
+        3.0
+      ]
+    ],
+    "purpose": "Exclude support from the acoustic passage; roof still requires actual print observation"
+  },
+  "orientation": "base-down",
+  "stl_encoding": "binary",
+  "source_sha256": {
+    "shell.stl": "a07a90b06c13ce91cafa159d925f589b38a8541d3ee9ef3ec177eaef906228c3"
+  },
+  "plate_sha256": "857885717d1db483132c735e277359a98aea2c17ad5b847e3bd2ab552aef0788",
+  "gcode_sha256": "128253199a367c4788edeb406dbaa4b022c0dd878c57f998c56133865da3d5e0",
+  "bounds_mm": [
+    [
+      -111.11183166503906,
+      -73.39042663574219,
+      0.0
+    ],
+    [
+      111.11183166503906,
+      73.39042663574219,
+      105.76219177246094
+    ]
+  ],
+  "size_mm": [
+    222.22366333007812,
+    146.78085327148438,
+    105.76219177246094
+  ],
+  "single_solid_components": 1,
+  "assembly_to_print_transform": [
+    [
+      1.0,
+      0.0,
+      0.0,
+      0.3863563537597656
+    ],
+    [
+      0.0,
+      1.0,
+      0.0,
+      -0.21749496459960938
+    ],
+    [
+      0.0,
+      0.0,
+      1.0,
+      -0.0010000000474974513
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "process": {
+    "layer_height_mm": 0.16,
+    "first_layer_mm": 0.2,
+    "walls": 3,
+    "infill_percent": 15,
+    "support": "normal automatic, including internal"
+  },
+  "profile_sha256": {
+    "docs/hardware/river-stone/iphone-mount/full-prototype-v2/base-down/process.json": "e32683839677a0d466d3988a970e9d4d6a399863f066bb3cbd321ed75cfe460d",
+    "docs/hardware/river-stone/slice-v1/machine.json": "8abcc786f19decaaabee6604a92c8b4f966952be8a352bb7df3e4a6b493c2ea0",
+    "docs/hardware/river-stone/slice-v1/filament.json": "941ec2ee3b64ed906004338c921690ebf373f2feba1f8194a93a1f449684e09f"
+  },
+  "summary": [
+    "; model printing time: 12h 56m 40s; total estimated time: 13h 3m 5s",
+    "; total layer number: 1085",
+    "; max_z_height: 105.80",
+    "; filament used [mm] = 142052.55",
+    "; filament used [cm3] = 341.68",
+    "; filament used [g] = 423.68"
+  ],
+  "embedded_warnings": [
+    {
+      "msg": "bed_temperature_too_high_than_filament",
+      "level": "3",
+      "error_code": "1000C001"
+    }
+  ],
+  "plate_metadata": {
+    "index": "1",
+    "extruder_type": "0",
+    "nozzle_volume_type": "0",
+    "printer_model_id": "",
+    "nozzle_diameters": "0.4",
+    "timelapse_type": "0",
+    "prediction": "46985",
+    "weight": "423.68",
+    "first_layer_time": "0.046201",
+    "outside": "false",
+    "support_used": "true",
+    "label_object_enabled": "true",
+    "enable_filament_dynamic_map": "false",
+    "has_filament_switcher": "false",
+    "filament_maps": "1",
+    "limit_filament_maps": "0"
+  }
+}

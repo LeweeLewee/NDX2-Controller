@@ -1,6 +1,6 @@
 """Check full shell slice registration, air core and support layout; no printer I/O."""
 from pathlib import Path
-import sys,json,hashlib,re,math,zipfile,xml.etree.ElementTree as ET
+import sys,json,hashlib,re,math,zipfile,xml.etree.ElementTree as ET,argparse
 from collections import defaultdict
 ROOT=Path(__file__).resolve().parents[1];WS=ROOT.parents[1]
 sys.path.insert(0,str(WS/'output/crescent-mockup-v1/.deps'))
@@ -8,8 +8,9 @@ import trimesh,numpy as np
 from shapely.geometry import LineString,box
 from shapely.ops import polygonize,unary_union
 from PIL import Image,ImageDraw,ImageFont
-BASE=ROOT/'docs/hardware/river-stone/iphone-mount/full-prototype-v1'
-OUT=BASE/'front-down';WORK=ROOT/'local/iphone-full-prototype/front-down'
+parser=argparse.ArgumentParser();parser.add_argument('--revision',choices=['v1','v2'],default='v1');parser.add_argument('--orientation',choices=['front-down','base-down'],default='front-down');args=parser.parse_args()
+BASE=ROOT/'docs/hardware/river-stone/iphone-mount'/('full-prototype-'+args.revision)
+OUT=BASE/args.orientation;WORK=ROOT/'local'/('iphone-full-prototype-v2' if args.revision=='v2' else 'iphone-full-prototype')/args.orientation
 report=json.loads((OUT/'slice-result.json').read_text())
 path=WORK/'plate_1.gcode'
 assert hashlib.sha256(path.read_bytes()).hexdigest()==report['gcode_sha256']
@@ -67,28 +68,41 @@ segs[:,[0,2]]-=delta[0];segs[:,[1,3]]-=delta[1]
 s,c=math.sin(math.radians(50)),math.cos(math.radians(50))
 pose=trimesh.transformations.translation_matrix((0,-55+37.85*c-1.6*s,36+37.85*s+1.6*c)) @ trimesh.transformations.rotation_matrix(math.radians(50),(1,0,0)) @ trimesh.transformations.rotation_matrix(math.pi,(0,1,0))
 local_to_print=np.array(report['assembly_to_print_transform'])@pose
-assert np.allclose(local_to_print[:3,:3],np.eye(3),atol=1e-8)
 off=local_to_print[:3,3]
-core=box(63.6+off[0],-4.7+off[1],69.9+off[0],4.7+off[1])
+inv=np.linalg.inv(local_to_print)
+local_lo=np.array([63.6,-4.7,-.05]);local_hi=np.array([69.9,4.7,.95])
+corners=np.array([[x,y,z] for x in [local_lo[0],local_hi[0]] for y in [local_lo[1],local_hi[1]] for z in [local_lo[2],local_hi[2]]])
+projected=trimesh.transform_points(corners,local_to_print)
+core=box(projected[:,0].min(),projected[:,1].min(),projected[:,0].max(),projected[:,1].max())
 hits=[]
-# Exclude the boundary layer that may straddle the roof ceiling.
+# A 3D swept-bead envelope supports both print orientations. Use layer midpoint;
+# conservative .225 mm isotropic radius covers nominal wall/support bead size.
 for q,fi in zip(segs,features):
-    if -.3+off[2]+.16 < q[4] < 1.2+off[2]-.08:
-        if max(q[0],q[2])<core.bounds[0]-.225 or min(q[0],q[2])>core.bounds[2]+.225:continue
-        if max(q[1],q[3])<core.bounds[1]-.225 or min(q[1],q[3])>core.bounds[3]+.225:continue
-        if LineString(q[:4].reshape(2,2)).buffer(.225).intersects(core):hits.append(q.tolist())
+    if q[4]<projected[:,2].min()-.3 or q[4]>projected[:,2].max()+.3:continue
+    if max(q[0],q[2])<core.bounds[0]-.225 or min(q[0],q[2])>core.bounds[2]+.225:continue
+    if max(q[1],q[3])<core.bounds[1]-.225 or min(q[1],q[3])>core.bounds[3]+.225:continue
+    endpoints=trimesh.transform_points(np.array([[q[0],q[1],q[4]-.08],[q[2],q[3],q[4]-.08]]),inv)
+    start,end=endpoints;dv=end-start;lo=local_lo-.225;hi=local_hi+.225;t0,t1=0.,1.
+    for j in range(3):
+        if abs(dv[j])<1e-10:
+            if start[j]<lo[j] or start[j]>hi[j]:t0,t1=1.,0.;break
+        else:
+            a0,a1=sorted([(lo[j]-start[j])/dv[j],(hi[j]-start[j])/dv[j]])
+            t0=max(t0,a0);t1=min(t1,a1)
+    if t0<=t1:hits.append({'segment':q.tolist(),'feature':list(ids)[fi]})
 check={'status':'Offline printed-air-core and support-layout review; not a physical pass',
        'gcode_sha256':report['gcode_sha256'],'plate_sha256':report['plate_sha256'],
        'gcode_xy_origin_mm':(R@delta).tolist(),'saved_z_rotation_degrees':math.degrees(math.atan2(R[1,0],R[0,0])),
        'all_printing_path_xy_bounds_mm':raw_bounds.tolist(),'printing_paths_within_bed_and_clear_of_excluded_corner':True,
        'first_layer_registration_max_error_mm':float(max(abs(errors))),
-       'local_phone_to_print_translation_mm':off.tolist(),'extrusion_filament_mm_by_feature':dict(stats),
+       'orientation':args.orientation,'local_phone_to_print_transform':local_to_print.tolist(),'extrusion_filament_mm_by_feature':dict(stats),
        'air_core_obstructing_paths':hits,'air_core_pass':not hits,
        'support_removal':'Open underside and screen aperture provide access; actual breakaway effort and surface marks remain prototype observations',
        'limits':['First layer uses the slicer mid-plane and nominal bead/elephant-foot offsets',
                  'Air-core screening leaves boundary allowance and does not prove acoustic performance',
                  'Support layer images are sampled; manual removal remains required before inserting hardware']}
-(BASE/'toolpath-review.json').write_text(json.dumps(check,indent=2)+'\n')
+(OUT/'toolpath-review.json').write_text(json.dumps(check,indent=2)+'\n')
+if args.revision=='v1':(BASE/'toolpath-review.json').write_text(json.dumps(check,indent=2)+'\n')
 assert not hits,hits[:5]
 layers=np.unique(segs[:,4]);targets=[float(layers[np.argmin(abs(layers-v))]) for v in [.2,2.6,30,80]]
 support_ids=[v for k,v in ids.items() if 'support' in k.lower()]
@@ -96,7 +110,7 @@ is_support=np.isin(features,support_ids)
 support_layers=np.unique(segs[is_support,4])
 im=Image.new('RGB',(1800,1300),'#f3f0e9');d=ImageDraw.Draw(im)
 font=lambda n:ImageFont.truetype('C:/Windows/Fonts/segoeui.ttf',n)
-d.text((35,20),'Full River Stone / screen face down / actual extrusion paths',font=font(34),fill='#263833')
+d.text((35,20),'Full River Stone / '+args.orientation+' / actual extrusion paths',font=font(34),fill='#263833')
 for i,z in enumerate(targets):
     ox=35+(i%2)*900;oy=100+(i//2)*555
     sz=float(support_layers[np.argmin(abs(support_layers-z))])
@@ -109,7 +123,8 @@ for i,z in enumerate(targets):
     if i==1:
         x0,y0,x1,y1=core.bounds;d.rectangle([xy(x0,y1),xy(x1,y0)],outline='#2278c2',width=2)
 d.text((35,1245),'Teal: shell. Ochre: removable supports. Blue: checked microphone air core. Clear all support before assembly.',font=font(23),fill='#263833')
-im.save(BASE/'support-and-layer-review.png')
+im.save(OUT/'support-and-layer-review.png')
+if args.revision=='v1':im.save(BASE/'support-and-layer-review.png')
 # Sparse real support paths for an actual-geometry render, not invented support volumes.
 select=np.isin(features,support_ids)&np.isin(np.round(segs[:,4],4),np.round(layers[::8],4))
 np.savez_compressed(WORK/'support-lines.npz',lines=segs[select])

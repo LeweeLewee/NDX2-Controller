@@ -1,5 +1,7 @@
 # Roadmap
 
+> **Latest physical release - 6 December 2026:** [Organic full prototype v2](hardware/river-stone/iphone-mount/full-prototype-v2/README.md) replaces the user-rejected flat-front v1. Rebuilt mesh exterior and fresh phone/service, wall, bed and microphone toolpath checks complete. Current shared folder: `3D Printing/03 - Organic River Stone prototype`. Next: judge the actual revised form and print/assemble the full prototype; finish, support removal, voice/touch and charging warmth remain physical observations. No separate fit/alignment trial or front spacers required. App boundary unchanged; no app implementation in this hardware task.
+
 > **Current scope — 25 September 2026, D030:** iPhone 11 + selected UGREEN 20,000mAh PD20W bank. Agree rear-loaded mounting and masked screen/stone interface, confirm exact bank SKU, then validate a physical aperture/cradle sample. Waveshare CAD, fit-coupon printing and display bring-up are parked fallback. Older scope/selection statements below are historical.
 
 - [x] Preserve and mark Waveshare mechanical/slicing work as fallback.

@@ -1,0 +1,82 @@
+{
+  "status": "Real exterior redesign; visual and full print review in progress",
+  "source_shell_sha256": "3d4b4839559718d202ce369ef5d17c4badc20fc03ffe13f38f1495cb48a2c7c2",
+  "source_pebble_step_sha256": "bc81cba07d7313a49b24abfe9c7c21656782e575ac2494ec1c917fbff9e1329b",
+  "output_shell_sha256": "a07a90b06c13ce91cafa159d925f589b38a8541d3ee9ef3ec177eaef906228c3",
+  "method": "Continuous front height field smoothly blended with the uncut pebble, intersected as a solid; v3 internals retained",
+  "front_profile_depth_parameter_mm": 10,
+  "skin_overlap_tool_scale": 0.997,
+  "front_height_field_grid_mm": 0.6,
+  "exterior_regularization": {
+    "voxel_pitch_mm": 0.6,
+    "gaussian_sigma_mm": 1.0,
+    "occupancy_isovalue": 0.25,
+    "surface_sinc_iterations": 40,
+    "surface_sinc_passband": 0.03,
+    "surface_simplification_mm": 0.015
+  },
+  "final_mesh_simplification_mm": 0.005,
+  "stl_encoding": "binary; no post-export repair",
+  "hidden_base_cleanup_mm": 0.001,
+  "uncut_source_mesh_sha256": "d662aafe2013a81cb9ea4acabce2ebb5f185243ab738093d4c251aa6749c9d3a",
+  "discarded_numerical_island_volume_mm3": 5.992758101824175e-20,
+  "filled_sealed_join_sliver_pockets": [
+    {
+      "volume_mm3": 56.34325697793984,
+      "bounds_mm": [
+        [
+          -57.40662547288764,
+          31.26679986155783,
+          101.82602634723989
+        ],
+        [
+          35.881452085940374,
+          39.66228774241678,
+          102.4792392559042
+        ]
+      ]
+    },
+    {
+      "volume_mm3": 5.992758101824175e-20,
+      "bounds_mm": [
+        [
+          -56.997201517331916,
+          31.62114139145793,
+          102.04798663635017
+        ],
+        [
+          -56.97621426677343,
+          31.635548964395507,
+          102.04960813286084
+        ]
+      ]
+    }
+  ],
+  "front_flat_area_before_mm2": 11610.112229119737,
+  "front_flat_area_after_mm2": 0.7802100500058153,
+  "flat_front_area_reduction_percent": 99.9932799094909,
+  "bounds_mm": [
+    [
+      -111.4981918334961,
+      -73.17293548583984,
+      0.0010000000474974513
+    ],
+    [
+      110.72547912597656,
+      73.60792541503906,
+      105.76319122314453
+    ]
+  ],
+  "volume_mm3": 357998.6503644712,
+  "watertight": true,
+  "solids": 1,
+  "microphone_core_obstruction_mm3": 0.0,
+  "new_skin_inside_phone_seat_region_mm3": 0.0,
+  "opening_beziers_unchanged": true,
+  "zero_spacers": true,
+  "limits": [
+    "A concept image is not dimensional surface data; this is a fresh CAD interpretation of its continuous curved banks",
+    "No flat shading trick or displacement-only render; exported STL contains the new surface",
+    "Collision, wall and slicing checks must be rerun for the revised exterior"
+  ]
+}

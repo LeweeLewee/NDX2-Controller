@@ -1,3 +1,5 @@
+> **WITHDRAWN - exterior rejected:** Use [organic full prototype v2](../full-prototype-v2/README.md). The user rejected this broad flat front; the following v1 report is historical.
+
 # Full River Stone prototype v1
 
 6 December 2026. The user explicitly instructs proceeding to the **full prototype**, skipping separate phone-retention/microphone-alignment sample prints. Verified microphone location and existing phone-fit evidence remain the design basis. This is the current print release for a prototype, not a production or acoustic/thermal certification.

@@ -1,0 +1,38 @@
+{
+  "purpose": "Replacement for rejected flat-front full prototype v1",
+  "source_directory": "docs/hardware/river-stone/iphone-mount/full-prototype-v2",
+  "source_shell_sha256": "a07a90b06c13ce91cafa159d925f589b38a8541d3ee9ef3ec177eaef906228c3",
+  "files": {
+    "01 - Organic River Stone shell.stl": {
+      "source": "docs/hardware/river-stone/iphone-mount/full-prototype-v2/base-down/plate.stl",
+      "sha256": "857885717d1db483132c735e277359a98aea2c17ad5b847e3bd2ab552aef0788"
+    },
+    "02 - Underside cover and two keepers.stl": {
+      "source": "docs/hardware/river-stone/iphone-mount/full-prototype-v2/parts/plate.stl",
+      "sha256": "ada39bf0c26588060e83148061a1a574712ed946d51c27590c7288d8491ae0dc"
+    },
+    "01 - Shell project - includes microphone support blocker.3mf": {
+      "source": "docs/hardware/river-stone/iphone-mount/full-prototype-v2/base-down/reference.3mf",
+      "sha256": "ab4daaeb0453fe5ceead00df8e0747828afe4b6552c1b119b9e4d8713da65d07"
+    },
+    "02 - Cover and keepers project.3mf": {
+      "source": "docs/hardware/river-stone/iphone-mount/full-prototype-v2/parts/reference.3mf",
+      "sha256": "57b62ecf186a7a48b1b5be5d71bfa200e0004d318eb5ed82bccce34048bdf2df"
+    },
+    "Actual STL - before and after.png": {
+      "source": "docs/hardware/river-stone/iphone-mount/shell-study-v4/organic-exterior-review.png",
+      "sha256": "07564d593cc7800152e46b66d8dafa0acda234d397c7dc22699f439c0102e941"
+    },
+    "Assembly and print orientation.png": {
+      "source": "docs/hardware/river-stone/iphone-mount/full-prototype-v2/prototype-build-guide.png",
+      "sha256": "db872a68274ac7ecfc095e10fb5d6cddab6c436cbda15e69960007fd6910f180"
+    },
+    "Support layer review.png": {
+      "source": "docs/hardware/river-stone/iphone-mount/full-prototype-v2/base-down/support-and-layer-review.png",
+      "sha256": "fd0ddb4742431526dd17b6ca540506cb9f3c542430e91ea8eb7342398c39efa3"
+    },
+    "START HERE.md": {
+      "sha256": "38dc15841d9b002878bbbb2db851822c2905f37356c8d5159c3d7d1ab90f3fc5"
+    }
+  }
+}
