@@ -195,13 +195,15 @@ class TidalCatalog:
             if portrait: break
         return {'biography': biography, 'portrait': portrait}
 
-    def page(self, result_id, kind, cursor=None):
+    def page(self, result_id, kind, cursor=None, *, include_albums=False):
         # Current API IDs are opaque; do not substitute the search text for ID.
         if kind not in KINDS or not isinstance(result_id, str) or not 1 <= len(result_id) <= 2048 or result_id in ('.', '..'):
             raise ValueError('Expected a returned search-results ID')
         # Include paths are relative to searchResults, including on relationship
         # endpoints. Nested inclusion batches performer metadata into this page.
         include = kind + '.artists' if kind in ('albums', 'tracks') else kind
+        if include_albums and kind == 'tracks':
+            include += ',tracks.albums'
         params = {'countryCode': self.country, 'include': include}
         if cursor is not None:
             if not isinstance(cursor, str) or not 1 <= len(cursor) <= 4096:

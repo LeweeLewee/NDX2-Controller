@@ -21,6 +21,7 @@ from naim_client import NaimClient
 from tidal_catalog import TidalCatalog
 from tidal_live_reads import DeferredRelated, ObservedReadOnlyLibrary
 from music_discovery import MusicDiscovery, read_key
+from music_selection_verifier import CatalogueVerifier
 
 
 def allowed(action, args, controls):
@@ -130,7 +131,9 @@ def main():
     # Optional operator-provisioned private text key; never shipped in source.
     key_path = state / 'openai.env'
     key = read_key(key_path) if key_path.is_file() else ''
-    ai = MusicDiscovery(key, prompt_path=state / 'music-search-prompt.txt') if key else None
+    account = vault.data['tidal']
+    verifier = CatalogueVerifier(account['client_id'], account['client_secret']) if key else None
+    ai = MusicDiscovery(key, prompt_path=state / 'music-search-prompt.txt', verifier=verifier) if key else None
     service = ConnectedBridge(NaimClient(config['ndx_address']), vault, ai=ai)
     contract = TrialContract(service, vault, config.get('controls_enabled') is True)
     pairing = TrialPairing(vault)
