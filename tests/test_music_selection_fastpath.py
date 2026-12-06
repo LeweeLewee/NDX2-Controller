@@ -116,5 +116,29 @@ class FastPathTests(unittest.TestCase):
         self.assertEqual(len(c.calls), 1); self.assertEqual(o.requests, [])
         self.assertEqual(p.last_route, 'catalogue')
 
+    def test_budget_boundary_never_accepts_partly_checked_bare_identity(self):
+        p, c, o = self.provider({('Blue', 'artists'): page('artists', ('Blue', [], None))})
+        now = [0]
+        p.verifier.clock = lambda: now[0]
+        original = c.page
+        def slow_page(*args, **kwargs):
+            result = original(*args, **kwargs)
+            now[0] = 4
+            return result
+        c.page = slow_page
+        self.assertIsNone(p.fast_lookup.lookup('Blue', '', 32))
+        self.assertEqual(len(c.calls), 2)
+
+    def test_mixed_performance_suffix_is_not_collapsed_to_original(self):
+        p, c, o = self.provider({('Open Rhye', 'tracks'): page('tracks', ('Open (Live Remastered)', ['Rhye'], None))})
+        self.assertIsNone(p.fast_lookup.lookup('track Open by Rhye', '', float('inf')))
+
+    def test_same_work_edition_duplicates_do_not_force_clarification(self):
+        p, c, o = self.provider({('Grace Jeff Buckley', 'albums'): page('albums',
+            ('Grace', ['Jeff Buckley'], None), ('Grace (Deluxe Edition)', ['Jeff Buckley'], None))})
+        result = p.discover('album Grace by Jeff Buckley')
+        self.assertEqual(len(result['suggestions']), 1)
+        self.assertEqual(result['suggestions'][0]['query'], 'Grace Jeff Buckley')
+
 
 if __name__ == '__main__': unittest.main()
