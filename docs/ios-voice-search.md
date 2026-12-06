@@ -1,9 +1,9 @@
 # Native voice-search beta
 
-## Current one-tap candidate — 6 December 2026
+## Current one-tap release — 6 December 2026
 
 The user confirmed build 43 voice search quality and requested fewer interactions.
-The new candidate replaces the older Ready/Stop/Search flow described below:
+Build **0.1.0 (44.1.0)** replaces the older Ready/Stop/Search flow described below:
 
 - Tap NOW's microphone once to enter Find already listening (after first-use permissions).
 - Words appear progressively. Recognition completion or two seconds of quiet sends
@@ -22,7 +22,11 @@ requested automatic completion flow; there is no always-listening mode. First-us
 permission setup still requires a fresh tap once permission sheets finish.
 
 Native validation passed 117 tests, six additional iOS26 TLS tests and the device
-archive at `671423d` (run47704044949); TestFlight release awaits explicit approval.
+archive at `671423d` (run47704044949). After explicit user release approval,
+run47707688487 repeated those checks successfully and signed/uploaded the same
+source. Apple build `c5eed2d0-a51d-48ea-af7d-96a0c2d5a872` now shows **Testing**,
+assigned to the existing Naim NDX2 Controller TestFlight group (one tester), with
+What to Test saved. Existing pairing, Pi bridge and Windows fallback are unchanged.
 Phone acceptance should cover one-tap search,
 finishing manually, pauses in a longer request, music playing in the room, keyboard
 correction, cancellation/back/background and one-tap contextual refinement. Actual

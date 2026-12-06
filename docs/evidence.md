@@ -1130,3 +1130,30 @@ was removed; development-branch validation completed as the approved safer actio
 Build43.1.0 remains the existing released build. Await explicit approval to tag,
 validate/sign/upload and assign this implementation to the existing tester group.
 Pi source/configuration, trust, pairing and Windows fallback are unchanged.
+
+
+### One-tap voice search released — 6 December 2026
+
+The user explicitly approved release to the existing TestFlight group, superseding
+the preceding pending-approval entry. Tag `ios-preview-live-2026-12-06-one-tap-voice`
+points to validated source `671423db129ca08da4710697864b7e19d615fd13`.
+[Release run47707688487](https://github.com/LeweeLewee/NDX2-Controller/actions/runs/47707688487)
+passed 117 native tests (110 unit/snapshot, seven UI), six additional iOS26 TLS
+tests, and the unsigned device archive. Signed live-beta upload **0.1.0 (44.1.0)**
+succeeded. Apple processing completed; build `c5eed2d0-a51d-48ea-af7d-96a0c2d5a872`
+visibly shows **Testing**, assigned to the existing Naim NDX2 Controller TestFlight
+group `c397cecc-a632-4ab6-bc5a-395b4d7bc2fc` (one tester). What to Test was saved.
+
+Native evidence artifact16012538194 (137,877,645 bytes), advertised SHA256
+`ad30d69f8818e010df8217358cbb89b22788b20e5ffddfad75a0d7cd368cd5c1`;
+TLS artifact16012656620 (110,520 bytes), advertised SHA256
+`e9379f0668b4d0f9bdbea07b67e60978f06c6a9de5fad10fb71221eaacbd7fc1`.
+Apple emitted a non-blocking future SDK warning: iOS27 SDK required from April2027.
+This accepted December2026 TestFlight upload uses iOS26.2 SDK.
+
+Phone acceptance remains pending: NOW microphone once -> progressive words ->
+automatic search; immediate finish via mic; longer speech and music in the room;
+Refine; keyboard editing; Back/background cancellation. Synthetic tests do not
+establish real acoustic timing. Existing phone pairing, Pi source/configuration,
+TLS identity and Windows fallback are preserved. No playback, volume, queue or
+collection mutation was issued. No other TestFlight group or build was changed.

@@ -420,4 +420,6 @@ failure, interruptions, navigation and backgrounding never submit. First-time
 permission setup retains its explicit post-permission tap. Keyboard switches preserve
 recognized words for editing; Refine starts listening with the previous brief intact.
 No automatic playback or new API/bridge behavior. This supersedes the old B1
-mandatory Ready-before-search step. Native validation and phone acceptance pending.
+mandatory Ready-before-search step. Native validation passed 117 tests and six
+additional TLS tests at source671423d. The user explicitly authorized release to
+the existing TestFlight group on 6 December; physical one-tap acceptance remains pending.
