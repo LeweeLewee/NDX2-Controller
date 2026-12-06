@@ -179,3 +179,23 @@ Core assessment: **14 pass, 6 partial, 0 fail** under the stated evidence rubric
 Discovery plus validation median **3,228.8 ms**, maximum **13,550.5 ms**. Thirty-eight pending-time snapshot checks: median **85.7 ms**, maximum **731.2 ms**. Twenty-two returned suggestions were independently searched and their leading detail read; none of these searches was empty. These timings combine provider, validation and polling overhead; they are not separately measured stage times. Raw evidence and configured policy/code provenance are in ignored `live-discovery-grounded.json`.
 
 After the run, a focused verifier correction preserves live/acoustic/instrumental/remix/re-recorded suffixes even when the same suffix also says remastered/deluxe. Fourteen focused verifier tests pass with the added mixed-suffix cases. The live matrix predates this narrow correction; no broad rerun is claimed for it. Remaining priorities are stage-level latency measurement, safe exact-name fast paths, catalogue ordering, and phone acceptance of the complete interaction. Playback was not exercised by this assessment.
+
+## Instrumented performance baseline and candidate
+
+The deployed timing baseline `e5a5f22a314327b60255ded67227aaa03ef7b41a` retains full GPT-5.4/low reasoning and the same policy. Seven fresh jobs completed successfully, with actual catalogue resolutions. Server measurements separate model and catalogue work, bridge overhead and the completed-result wait before a status poll picked it up. The harness deliberately retained its fixed one-second polling interval for this baseline; its snapshot probes add some client work. This is Pi API timing, not a measurement of the physical phone's rendering.
+
+| Request | Observed total ms | Model ms | Catalogue ms | Bridge overhead ms | Ready-to-pickup ms |
+|---|---:|---:|---:|---:|---:|
+| Jeff Buckley | 3,606 | 2,506 | 580 | 1 | 373 |
+| quiet piano | 8,858 | 5,371 | 2,073 | 0 | 1,125 |
+| Bonobo-like, more upbeat | 10,798 | 8,773 | 1,657 | 1 | 248 |
+| more danceable, fewer vocals, no context | 2,264 | 1,815 | 0 | 0 | 412 |
+| same refinement with actual Bonobo brief | 8,288 | 5,994 | 1,517 | 1 | 690 |
+| album Grace by Jeff Buckley | 2,476 | 1,513 | 474 | 1 | 350 |
+| track Back in Black by AC/DC | 2,577 | 1,254 | 619 | 1 | 566 |
+
+The model dominates these requests; catalogue validation is a smaller but material stage. Bridge scheduling overhead is negligible in this sample. Poll sleep overlaps server work, so it must not be added wholesale to model latency; `ready_wait_ms` measures only pickup after completion. Remaining total minus job time and pickup is client/network overhead. Evidence: ignored `live-discovery-timing-full-baseline.json`.
+
+Candidate `adec6c9753c0bfc06b025dd0c918a6345ab94b96` adds `tools/music_selection_fastpath.py` and changes `tools/music_discovery.py`. A bounded exact catalogue path matches artist names or title plus credited artist; bare-name searches inspect artists/albums/tracks, and multiple exact identities ask for clarification. Partial/fuzzy names and musical descriptions continue to AI. Current/inherited numeric era checks still apply. Catalogue errors produce an honest unavailable result rather than accepting partly checked identities or spending an AI request against a failing catalogue. A clean three-second budget boundary between category reads falls back to AI; real cold/warm latency still needs live verification.
+
+Only verified nonempty plans enter a 32-entry, 120-second memory cache. Its key includes full context, normalized request, model and current operator policy; policy changes invalidate reuse without restart. The AI candidate is pinned GPT-5.4-mini with low reasoning, the same internal schema and catalogue validation. Provider timings expose nonoverlapping exact-path/model/validation work and route `catalogue`, `ai` or `cache`. All **223 local Python tests pass**, including nine new focused fast-path/cache tests. Live candidate acceptance remains pending; this change is not yet a measured speed or quality claim.
