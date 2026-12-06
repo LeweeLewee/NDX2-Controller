@@ -173,3 +173,6 @@ This resumes physical mounting/interface design under the revised brief, not aut
 
 
 **D030 shoreline concept scope - 6 December 2026:** User requests organic aperture concepts combining left-notch concealment with visual centring, verified microphone/acoustic access and preservation of required sensor/audio functions. Concepts first: no final CAD changes. Three paper-mask candidates and a provisional app-boundary contract are prepared; none is accepted. B is a recommendation for comparison only. Zero-spacer fit and existing shell exports remain unchanged; any opaque sensor cover remains conditional on optical and acoustic evidence.
+
+
+**D030 optical requirement clarification - 6 December 2026:** User confirms voice search is the only required front function while docked; optics may be covered. A separate optical/sensor window is no longer required. Preserve microphone access and serviceability; no final CAD change is authorized by this concept-stage answer. Do not rely on covered ambient-light sensing for automatic brightness.

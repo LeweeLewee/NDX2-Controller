@@ -304,3 +304,6 @@ User-proposed 6.5 mm overlap on each outer phone edge gives a 137.9 × 62.7 mm n
 
 
 **6 December - shoreline concept review:** User identifies visible left notch and imbalance after the test print. Three candidate cubic boundaries remain inside the passed R6.5 opening and centred at the existing aperture centre; retained aperture areas A/B/C are 89.3/86.3/81.6%. Proposed total content insets (L/R,T/B pt) are A(75,37), B(88,43), C(116,55), with a 2 mm geometric margin and nominal Apple pixel-density mapping. Actual v3r1 frame and shell-v2 meshes rendered unchanged with synthetic NOW/Library/quiet-water app captures; three 1:1 PDF mask pages rendered and inspected. Repair references establish the front microphone in the left receiver/sensor assembly, but exact inlet coordinates, active app microphone, optical cones and enclosed acoustic transfer remain unverified. No final CAD, app implementation or additional physical pass. See hardware/river-stone/iphone-mount/shoreline-concepts-v1/README.md.
+
+
+**6 December - optical requirement resolved:** User explicitly permits front optics to be covered; voice search is the only required front function. This is a requirement decision, not evidence of microphone performance. Candidate artwork/masks and handover updated; front inlet and closed-channel acoustic path remain unverified.

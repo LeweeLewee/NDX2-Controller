@@ -14,7 +14,7 @@
   "limits": [
     "No exact Apple notch or optical field-of-view drawing obtained",
     "2 mm content clearance is a trial margin, not finger validation",
-    "Solid left mask occludes front optics; removable for functional checks",
+    "User permits covering front optics; microphone route remains unverified",
     "Paper trials cannot validate a future enclosed acoustic duct"
   ],
   "concepts": {

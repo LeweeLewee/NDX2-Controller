@@ -98,7 +98,7 @@ contract={'status':'CONCEPT ONLY - no selected boundary, final CAD or app implem
  'mapping_to_full_screen_points':'u=(x+display_width_mm/2)*points_per_mm; v=(y+display_height_mm/2)*points_per_mm',
  'software_rule':'Content envelope: componentwise max(hardware_content_insets_pt, actual UIKit safeAreaInsets + 8pt). Do not add both. Full-bleed field stays full screen. Preserve actual tap sizes; no implementation until mask selected.',
  'centering':'All candidate area centroids are the existing aperture centre. For a balanced content rectangle use max(left,right) on both sides and max(top,bottom) on both sides after combining constraints.',
- 'limits':['No exact Apple notch or optical field-of-view drawing obtained','2 mm content clearance is a trial margin, not finger validation','Solid left mask occludes front optics; removable for functional checks','Paper trials cannot validate a future enclosed acoustic duct'],
+ 'limits':['No exact Apple notch or optical field-of-view drawing obtained','2 mm content clearance is a trial margin, not finger validation','User permits covering front optics; microphone route remains unverified','Paper trials cannot validate a future enclosed acoustic duct'],
  'concepts':model}
 (OUT/'boundary-contract.json').write_text(json.dumps(contract,indent=2)+'\n',encoding='utf-8')
 
@@ -127,9 +127,9 @@ for key in model:
       'Dashed rounded rectangle = existing 138.9 x 63.7 mm opening: registration only.',
       'Blue dashed cut separates the left shore: attach it with removable tape to the CASE only.',
       'Use the four centre ticks to align the mask to the current opening. Do not align to the stone edge.',
-      'Lift the left section away for microphone, receiver, camera and sensor checks.',
+      'Lift the left section away for baseline microphone checks; a paper mask is not a duct test.',
       'Do not seal paper/tape onto the receiver grille or phone glass. No front spacers.',
-      'Closed mask is a brief visual test only; it does not prove audio or optical access.',
+      'Front optics may be covered by user choice. Voice performance still needs physical validation.',
       '',
       'Try NOW, Library and quiet water at your normal seated viewing angle.',
       'Check all four corners, left notch concealment, readable titles, Back and edge touches.',
@@ -140,7 +140,7 @@ for key in model:
     pdf.setLineWidth(.5);pdf.line(18*mm,57*mm,68*mm,57*mm)
     for x in (18,68):pdf.line(x*mm,55*mm,x*mm,59*mm)
     pdf.drawString(18*mm,50*mm,'This line MUST measure 50 mm before cutting.')
-    pdf.setFont('Helvetica',8);pdf.drawString(18*mm,24*mm,'2026-12-06 | Existing printed fit and shell unchanged | No final sensor/channel dimensions approved')
+    pdf.setFont('Helvetica',8);pdf.drawString(18*mm,24*mm,'2026-12-06 | Existing printed fit and shell unchanged | No final microphone/channel dimensions approved')
     pdf.showPage()
 pdf.save()
 
@@ -223,7 +223,7 @@ if a.render:
         for i,state in enumerate(screens):
             im=render(key,state);board.paste(im,(j*980,275+i*680))
             d.text((j*980+40,285+i*680),state,font=font,fill=INK)
-    d.text((45,2335),'Visual concepts only: opaque left shore blocks optics. Acoustic channel and sensor access remain unresolved; paper left shore lifts away.',font=small,fill=INK)
+    d.text((45,2335),'Front optics may be covered by user choice. Voice-search acoustic path remains unverified; paper left shore lifts away.',font=small,fill=INK)
     board.save(OUT/'concept-comparison.png')
     render('B','NOW',True).save(OUT/'drift-pool-on-current-shell.png')
     board=Image.new('RGB',(2940,1990),PAPER);d=ImageDraw.Draw(board)
@@ -235,7 +235,7 @@ if a.render:
         for i,state in enumerate(screens):
             im=render(key,state,frame=True);board.paste(im,(j*980,275+i*540))
             d.text((j*980+40,275+i*540),state,font=font,fill=INK)
-    d.text((45,1920),'Opaque left shore shown closed for visual assessment only. Lift it away for functional tests. Exact notch concealment needs the paper trial.',font=small,fill=INK)
+    d.text((45,1920),'Optics may be covered. Left shore lifts away for audio comparison; closed-channel voice performance and notch concealment need physical checks.',font=small,fill=INK)
     board.save(OUT/'printed-frame-comparison.png')
 
 # Evidence that concept generation did not rewrite released/proposed CAD.
@@ -247,7 +247,7 @@ audit={'date':'2026-12-06','status':'Concept geometry checks only',
        'nominal_screen_mm':[W,H],
        'cad_sha256':{str(f.relative_to(ROOT)).replace('\\','/'):hashlib.sha256(f.read_bytes()).hexdigest() for f in cad_paths},
        'render_basis':'Unchanged shell-study-v2/shell.stl; planar paper mask overlay, no final CAD',
-       'not_validated':['Exact notch silhouette','Optical field of view','Acoustics','Finger access','User preference']}
+       'not_validated':['Exact notch silhouette','Acoustics','Finger access','User preference']}
 (OUT/'checks.json').write_text(json.dumps(audit,indent=2)+'\n',encoding='utf-8')
 print(json.dumps({k:{'area_percent':v['percent_of_current_aperture_area'],'insets_pt':v['hardware_content_insets_pt'],'left_trim_mm':v['minimum_left_trim_mm_over_notch_band_y_plus_minus_18']} for k,v in model.items()},indent=2))
 print(OUT)

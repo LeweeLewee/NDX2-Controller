@@ -2,6 +2,8 @@
 
 6 December 2026. **Concepts and removable paper masks only. No aperture selected, final CAD changed, or app implementation authorized.** The user reports the visible left notch and visual imbalance after the fit print. The accepted zero-spacer body fit remains valid; this is a new visual boundary study, not a repeat fit test.
 
+**User clarification, same day:** Voice search is the only required front function while docked; front optics may be covered. A separate optical window is therefore not required. This authorizes optical concealment only, not blocking the microphone inlet or accepting an untested acoustic channel. No CAD implementation is requested.
+
 ## Three treatments on the current case
 
 ![Masks on the passed printed frame](printed-frame-comparison.png)
@@ -42,13 +44,13 @@ Explore a short, open recess under the left shore, fed from a discreet shaded mo
 
 The recess must actually meet the original external inlet; a generic cavity elsewhere in the stone is insufficient. No foam, tape, paint, gasket or phone-retention pad may seal it. Preserve a separate open route at the Lightning/bottom-mic end and around the rear-camera microphone. Keep zero-spacer seating: any channel is formed in the cover material, not by lifting the phone. Channel width, depth, roof thickness and any mesh remain unspecified until the inlet is mapped and a representative coupon tested. A paper bridge does not reproduce a printed duct's acoustics.
 
-### Optical access - a separate constraint
+### Optical access - requirement resolved by the user
 
-An opaque shore over the notch can block the front/TrueDepth camera, flood illuminator, proximity and ambient-light paths. An acoustic channel does not solve this. Apple requires the TrueDepth camera to be unobstructed. [Apple Face ID troubleshooting](https://support.apple.com/en-gb/118243).
+After reviewing the trade-off, the user confirms: **voice search is the only required front function; optics can be covered**. Develop the continuous shoreline without a separate camera/sensor window. The earlier alternative of an open recessed sensor bay is no longer required. The removable mask/possible removable final cover remains useful for service.
 
-The full-access option to develop is a **separate, recessed sensor/receiver bay outside the illuminated opening**, visually reading as a shaded seam in the left shore. Its opening must expose the complete required optical cones and receiver inlet, not merely a tiny microphone hole. It may need to be wider/more visible than desirable. Until mapped, no numerical bay boundary is approved. Do not presume ordinary dark plastic is infrared-transparent or that an overhang leaves Face ID unaffected.
+An opaque shore can block the front/TrueDepth camera, flood illuminator, proximity and ambient-light paths. An air channel does not restore those optical functions. The user accepts that trade-off while docked. Do not rely on the covered ambient-light sensor for automatic brightness; the app-build handover records this dependency without implementing a brightness change. Apple requires an unobstructed TrueDepth camera for Face ID; iPhone 11 also requires portrait orientation for it. [Apple Face ID troubleshooting](https://support.apple.com/en-gb/118243).
 
-For this concept round the whole left shore is lift-away. The renders show it closed only to judge the main silhouette. That closed state is **not** a functional design preserving all sensors. If retaining all optical functions requires too conspicuous a bay, reduce concealment rather than silently disabling those functions. A removable cover supports service but does not preserve automatic brightness/optical operation while closed.
+The front-microphone inlet must still communicate with room air. Optical permission is not permission to seal the receiver/microphone region. The proposed short shaded channel needs inlet mapping and a representative physical voice test before final CAD adoption.
 
 ## Removable paper trials
 
@@ -59,9 +61,9 @@ Use [the three-page A4 PDF](paper-mask-trials.pdf), one page per concept. No 3D 
 3. Cut the blue dashed vertical split so the left shore is a separate piece. Tape the pieces only to the printed case, using minimal removable tape. No tape on the phone, receiver/grilles or camera glass; do not wrap the phone ends. Do not add front spacers.
 4. Briefly close the left piece for visual assessment. With NOW, Library and quiet water, check the notch has disappeared at normal seating/viewing angles, all corners remain within the lit display, and the exposed display feels centred. B is the suggested first comparison, then A, then C.
 5. Check the edge controls, Back, scroll access and readable titles. Do not accept a view solely because the central playback button is visible. A paper trial is more forgiving than a thick printed lip.
-6. Lift the left shore completely away for front audio/camera/sensor checks. Baseline voice search with no mask, then with the rest of the mask installed and left shore open, should be compared from the same seated position and speaking level. Record recognition misses as well as perceived sound. Do not claim that this proves the closed-cover channel. Apple also provides separate Voice Memos and front/rear Camera recording checks to distinguish microphone paths. [Apple microphone checks](https://support.apple.com/en-gb/101600).
+6. Lift the left shore completely away for baseline front-audio checks. Baseline voice search with no mask, then with the rest of the mask installed and left shore open, should be compared from the same seated position and speaking level. Record recognition misses as well as perceived sound. Do not claim that this proves the closed-cover channel. Apple also provides separate Voice Memos and front/rear Camera recording checks to distinguish microphone paths. [Apple microphone checks](https://support.apple.com/en-gb/101600).
 
-Return a preferred letter (or A/B blend), any exposed notch/corner at the seated angle, any touch restriction, and whether the open-left mask changes voice search. Before a solid notch cover is developed, confirm which front optical features must operate while docked; until then they remain protected requirements. Retainer pressure, shell acoustics and thermal results are still separate from this visual trial.
+Return a preferred letter (or A/B blend), any exposed notch/corner at the seated angle, any touch restriction, and whether the open-left mask changes voice search. The user has now confirmed that front optics may be covered. The unresolved functional input is the real microphone route and mounted voice-search result. Retainer pressure, shell acoustics and thermal results are still separate from this visual trial.
 
 ## Software boundary handover
 
@@ -81,7 +83,7 @@ These are **total full-screen insets**, not additions to the current safe area. 
 
 For each edge use `max(candidateInset, actualUIKitSafeAreaInset + 8pt)`. Then use the larger left/right value on both sides, and the larger top/bottom value on both sides, to centre the conservative content rectangle. Keep background/water full-bleed; content and hit rectangles stay inside the safe region. Preserve readable type and usable touch sizes rather than accepting the current uniform-canvas scaling automatically. Audit NOW long titles, all Library categories/scroll positions, Back, voice states and system overlays; application insets cannot reposition Apple's keyboard/permission UI.
 
-Recommended handover state: **B first paper trial; A area-preserving alternative; no implementation yet.** User selection, actual notch registration, inlet/optical mapping and physical acoustic evidence precede any final CAD/app boundary adoption.
+Recommended handover state: **B first paper trial; A area-preserving alternative; no implementation yet.** User selection, actual notch registration, inlet mapping and physical acoustic evidence precede any final CAD/app boundary adoption.
 
 ## Checks and reproduction
 

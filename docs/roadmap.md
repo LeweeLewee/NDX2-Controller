@@ -201,3 +201,6 @@ Preserved `docs/still-water/` byte-for-byte as supplied. Its iPhone-selection as
 
 
 **6 December - shoreline concepts before implementation:** Three removable paper masks and current-frame/shell comparisons cover NOW, Library and quiet water. B/Drift pool is a proposed first trial; A preserves more area; C costs most corner space. Next user input is paper-mask preference, actual notch/corner concealment and edge-touch observations. Map the receiver/front-mic inlet and preserve required optical access before choosing an acoustic cover/channel. Proposed exact boundaries/software insets are ready for app-build handover; no CAD/app adoption yet. Rear-retainer, closed-shell acoustic and thermal results remain separate.
+
+
+**6 December - continuous shoreline permitted:** User permits covering front optics. Drop the separate sensor-window requirement; continue with removable silhouette trials and a short shaded microphone-channel concept. Next physical evidence remains chosen-mask concealment/touch and actual voice-search acoustic performance. No final CAD or app boundary implementation yet.

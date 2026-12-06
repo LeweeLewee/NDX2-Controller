@@ -20,7 +20,6 @@
   "render_basis": "Unchanged shell-study-v2/shell.stl; planar paper mask overlay, no final CAD",
   "not_validated": [
     "Exact notch silhouette",
-    "Optical field of view",
     "Acoustics",
     "Finger access",
     "User preference"
