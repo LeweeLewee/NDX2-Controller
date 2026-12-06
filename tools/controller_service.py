@@ -106,7 +106,7 @@ class Bridge:
                 link = link.get('href')
             cursor = urllib.parse.parse_qs(urllib.parse.urlsplit(link or '').query).get('page[cursor]', [None])[0]
             return {'items': [{'reference': i['candidate_native_reference'], 'title': i['title'] or i['id'],
-                               'artist': '', 'kind': kind} for i in ordered_items(page, kind)],
+                               'artist': i['artist'], 'kind': kind} for i in ordered_items(page, kind)],
                     'result_id': result_id, 'cursor': cursor}
         if not self.naim:
             raise ValueError('NDX is not configured; use the on-screen demo')

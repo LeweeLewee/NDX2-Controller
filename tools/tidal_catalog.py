@@ -39,8 +39,30 @@ def ordered_items(page, kind):
         item = included.get((kind, reference.get('id')), reference)
         attrs = item.get('attributes') or {}
         items.append({'id': item.get('id'), 'title': attrs.get('title', attrs.get('name')),
+                      'artist': included_artist_names(item, included) if kind in ('albums', 'tracks') else '',
                       'candidate_native_reference': candidate_reference(kind, item.get('id'))})
     return items
+
+
+def included_artist_names(item, included):
+    """Join credited artists in linkage order; unrelated or missing metadata is not evidence."""
+    relationships = item.get('relationships') or {}
+    linkage = (relationships.get('artists') or {}).get('data') or []
+    if isinstance(linkage, dict):
+        linkage = [linkage]
+    names, seen = [], set()
+    for reference in linkage:
+        if not isinstance(reference, dict) or reference.get('type') != 'artists':
+            continue
+        artist_id = reference.get('id')
+        if not isinstance(artist_id, str) or artist_id in seen:
+            continue
+        seen.add(artist_id)
+        attrs = (included.get(('artists', artist_id), {}).get('attributes') or {})
+        name = attrs.get('name')
+        if isinstance(name, str) and name.strip():
+            names.append(name.strip())
+    return ', '.join(names)
 
 
 def candidate_reference(kind, item_id):
@@ -177,7 +199,10 @@ class TidalCatalog:
         # Current API IDs are opaque; do not substitute the search text for ID.
         if kind not in KINDS or not isinstance(result_id, str) or not 1 <= len(result_id) <= 2048 or result_id in ('.', '..'):
             raise ValueError('Expected a returned search-results ID')
-        params = {'countryCode': self.country, 'include': kind}
+        # Include paths are relative to searchResults, including on relationship
+        # endpoints. Nested inclusion batches performer metadata into this page.
+        include = kind + '.artists' if kind in ('albums', 'tracks') else kind
+        params = {'countryCode': self.country, 'include': include}
         if cursor is not None:
             if not isinstance(cursor, str) or not 1 <= len(cursor) <= 4096:
                 raise ValueError('Expected a returned page cursor')
