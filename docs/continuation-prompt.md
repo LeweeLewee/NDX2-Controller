@@ -484,3 +484,19 @@ is bundled; heavier weathered alternatives are rejected. Build 37 is motion-only
 and is not the requested combined release; keep it unassigned. Candidate motion
 source 31f9530 passed 89 native tests and six trust tests, including the live
 six-second frame check; final combined native visual and motion evidence pending.
+
+**6 December combined Presence beta released:** source `f6720e4`, tag
+`ios-preview-live-2026-12-06-presence-note`, passed [run 47641057676](https://github.com/LeweeLewee/NDX2-Controller/actions/runs/47641057676):
+89 native tests (83 unit/snapshot and six UI), six additional iOS 26 trust tests,
+unsigned device archive and signed upload of **0.1.0 (38.1.0)**. All 73 captures
+are covered: 53 pixel-identical to reviewed build 36 and 20 changed/new captures
+inspected, including all 12 timed palette phases and the full-phone six-second pair.
+The approved note remains readable with gently softened edges; reflected light
+moves across stationary stones. The actual foreground test measured mean channel
+delta 14.73/255 and 84.40% changed central samples over six seconds. These establish
+rendered motion, not physical-phone aesthetic acceptance. Apple processing completed;
+build **38.1.0** is assigned to the existing **Naim NDX2 Controller TestFlight**
+group and visibly shows **Testing**. Intermediate build 37 remains unassigned.
+Pairing, Pi bridge, Windows fallback, wake rules and dark timeout are unchanged.
+No live commands or bridge/firmware/route changes. Phone check: watch the note and
+surrounding water for 10-15 seconds, then verify wake and the configured dark deadline.

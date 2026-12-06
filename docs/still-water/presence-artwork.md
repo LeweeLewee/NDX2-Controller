@@ -9,7 +9,9 @@ weathered alternatives are not used. Preview selection is not phone acceptance.
 Location: `ios/StillWater/Resources/Assets.xcassets/PresenceRiverbed.imageset/`.
 1852 x 849 RGB PNG, 2,052,245 bytes. SHA-256:
 `3af9fa8a9ed1ebe86c32c93d0b745a5a9b83b733ac1d5ba451fc73714778a111`.
-The app desaturates and tints the artwork using its selected palette; native moving
+The approved preview already includes sage shading. The renderer restores source
+midtones with a 0.06 image-brightness adjustment before selected-palette tinting;
+this does not change the user display-brightness setting. Native moving
 reflections pass over it. The riverbed and note remain stationary. The note is a
 visual invitation, not a separate playback button: the first touch anywhere wakes
 and is consumed. The image is bundled and cannot expire like live album artwork.

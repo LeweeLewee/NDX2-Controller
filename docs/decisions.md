@@ -347,7 +347,7 @@ changes. Simulator evidence and phone aesthetic acceptance remain separate.
 ### D043 amendment - visible gentle movement, 6 December 2026
 
 Build 36.1.0 phone testing accepts the organic direction, tap-to-wake and dark
- timeout, but finds Presence static with Reduce Motion off. Retain the riverbed
+timeout, but finds Presence static with Reduce Motion off. Retain the riverbed
 and configured brightness; strengthen slow, asymmetric travelling reflections.
 Use explicit bounded periodic updates while active. Reduce Motion and static
 review states remain still. Validate elapsed-time rendering as well as still
