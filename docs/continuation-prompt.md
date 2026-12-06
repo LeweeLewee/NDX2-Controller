@@ -511,3 +511,24 @@ trust or host changes. Eleven local project/distribution checks pass; native
 validation, new permission/recovery captures, release and physical voice acceptance
 are pending. See [voice search](ios-voice-search.md). Build 38 Presence phone
 acceptance remains open; this sprint does not assert it passed.
+
+**6 December live voice-search beta released (D044):** source `4ab7f1e`, tag
+`ios-preview-live-2026-12-06-voice-search-r3`, passed [run 47645689742](https://github.com/LeweeLewee/NDX2-Controller/actions/runs/47645689742):
+100 native tests (94 unit/snapshot and six UI), six additional iOS 26 trust tests,
+unsigned device archive and signed upload of **0.1.0 (41.1.0)**. All 75 captures
+covered: 69 pixel-identical to reviewed build 38, four changed and two new captures
+inspected. First-use permission, microphone-ready and recovery text fit the existing
+Find layout. The foreground Presence motion check also passes. Apple processing
+completed; the existing **Naim NDX2 Controller TestFlight** group is assigned and
+build **41.1.0** visibly shows **Testing**. Earlier candidates 39/40 were blocked
+before upload; their compile/test issues were corrected, not waived.
+
+On-device voice starts only after an explicit microphone tap. First-use permission
+setup requires another tap after grant; partial words appear as spoken. Stop/Ready
+then explicit Search returns catalogue results without automatic playback. Typing,
+30-second limit, silence stopping and interruption/background cancellation remain.
+See [voice search](ios-voice-search.md) for evidence and phone checks. Physical
+recognition accuracy, permission UX and microphone performance with room music/in
+the case remain open. Build 38 Presence phone acceptance is also still open. Existing
+pairing, automatic trust renewal, Pi bridge and Windows fallback are unchanged.
+No live player commands, bridge/firmware/route changes or credential changes.

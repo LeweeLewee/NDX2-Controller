@@ -32,6 +32,7 @@ Start current work with the [detailed-design plan](docs/detailed-design-plan.md)
 | --- | --- |
 | [Updated design concept](docs/design-concept.md) | Historical Waveshare concept; current hardware is D030 |
 | [Voice and AI discovery](docs/voice-discovery.md) | Describe a mood, refine suggestions and explore native TIDAL content |
+| [Native iPhone voice search](docs/ios-voice-search.md) | On-device speech, permissions, cancellation and phone acceptance checks |
 | [TIDAL collection](docs/tidal-library.md) | Real hearts, library saves, account connection and Back navigation |
 | [Prototype UI](docs/prototype-ui.md) | Run the 800 × 480 demo and configure the experimental live bridge |
 | [Product brief](docs/product-brief.md) | Requirements, constraints and unresolved choices |

@@ -42,5 +42,28 @@ Implementation references checked 6 December 2026:
 - [Audio application permission](https://developer.apple.com/documentation/avfaudio/avaudioapplication)
 - [Audio interruption notification](https://developer.apple.com/documentation/avfaudio/avaudiosession/interruptionnotification)
 
-Local project/distribution checks: 11 passed. Native compilation, lifecycle tests,
-visual review, signed upload and phone acceptance are pending.
+Validation on 6 December 2026, source `4ab7f1e`, tag
+`ios-preview-live-2026-12-06-voice-search-r3`:
+- 11 local project/distribution checks passed.
+- [Run 47645689742](https://github.com/LeweeLewee/NDX2-Controller/actions/runs/47645689742)
+  passed 100 native tests (94 unit/snapshot and six UI), six additional iOS 26
+  trust tests and the unsigned device archive.
+- All 75 captures covered: 69 pixel-identical to reviewed build 38, four changed
+  and two new captures inspected. Permission, ready and recovery messages fit;
+  existing Find composition and safe-area anchors remain. The full-phone Presence
+  pair also confirms rendered motion (mean channel delta 14.71/255 over six seconds).
+- Native artifact `15986482736`, SHA-256
+  `0a8d5c619e327ef7d9e434ffad2c6b993d15b8e76de2a304d44b9ea315870830`.
+
+Candidate 39 stopped at a Swift binding compile error; candidate 40 passed the
+11 voice tests but was blocked by a test incorrectly expecting speech disabled
+in a live unit-test host. Both were corrected before this successful run; neither
+candidate was uploaded. The final mode test checks the actual launched build mode.
+
+Signed upload of **0.1.0 (41.1.0)** succeeded. Apple processing completed and the
+existing **Naim NDX2 Controller TestFlight** group is assigned; App Store Connect
+visibly shows **Testing** (Apple build `2f4c2101-abf4-4ad7-90d7-79cde12b24d7`).
+Physical voice acceptance remains pending. Install over the existing app; keep
+the existing pairing. No bridge, firmware, route or Windows fallback changes.
+Build 38 Presence phone acceptance is still open; simulator evidence does not
+establish real microphone accuracy, acoustic performance or phone aesthetic approval.
