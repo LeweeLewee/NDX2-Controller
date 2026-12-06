@@ -7,3 +7,4 @@ deployment/home-assistant/* text eol=lf
 
 # Font licence hashes are byte-exact on Windows and macOS.
 ios/StillWater/Resources/Fonts/*.txt text eol=lf
+docs/music-search-policies/*.txt text eol=lf
