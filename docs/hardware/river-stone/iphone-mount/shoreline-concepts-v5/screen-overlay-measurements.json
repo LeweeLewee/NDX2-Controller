@@ -1,0 +1,54 @@
+{
+  "status": "Nominal geometric review, not measured phone registration",
+  "top_bottom_samples": [
+    {
+      "x_mm": -50,
+      "top_extra_mm": 2.1237449628764935,
+      "bottom_extra_mm": 2.605509804822148,
+      "top_total_mm": 2.530186680667896,
+      "bottom_total_mm": 3.0119515226135505
+    },
+    {
+      "x_mm": -30,
+      "top_extra_mm": 0.5618264012034366,
+      "bottom_extra_mm": 0.867641861548762,
+      "top_total_mm": 0.968268118994839,
+      "bottom_total_mm": 1.2740835793401644
+    },
+    {
+      "x_mm": 0,
+      "top_extra_mm": 0.002187843984714277,
+      "bottom_extra_mm": 0.0041249483860852365,
+      "top_total_mm": 0.40862956177611665,
+      "bottom_total_mm": 0.4105666661774876
+    },
+    {
+      "x_mm": 2.179795,
+      "top_extra_mm": 4.89208673570829e-11,
+      "bottom_extra_mm": 2.5643487333582016e-11,
+      "top_total_mm": 0.40644171784032324,
+      "bottom_total_mm": 0.40644171781704586
+    },
+    {
+      "x_mm": 30,
+      "top_extra_mm": 0.6448272852002681,
+      "bottom_extra_mm": 0.40362551420532,
+      "top_total_mm": 1.0512690029916705,
+      "bottom_total_mm": 0.8100672319967224
+    },
+    {
+      "x_mm": 50,
+      "top_extra_mm": 2.075213406827718,
+      "bottom_extra_mm": 1.5760840213985041,
+      "top_total_mm": 2.4816551246191203,
+      "bottom_total_mm": 1.9825257391899065
+    }
+  ],
+  "notch_assumption_mm": {
+    "depth": 5.5,
+    "span": 35.0
+  },
+  "notch_assumption_is_measured": false,
+  "left_centre_screen_to_opening_mm": 4.811042944785271,
+  "illustrative_black_exposed_mm2": 12.10641473923855
+}

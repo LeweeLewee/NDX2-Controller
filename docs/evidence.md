@@ -319,3 +319,6 @@ User-proposed 6.5 mm overlap on each outer phone edge gives a 137.9 × 62.7 mm n
 
 
 **6 December 2026 - shoreline v5:** Cubic top/bottom bows reach y=+/-31.85 mm; original left and translated right ends remain exact. Containment, tangent continuity and 2 mm-clearance software bands pass generator assertions. Aperture area is 90.7% versus v4 89.3%; seven source CAD hashes unchanged. PDF and review renders inspected. No acoustic/touch/physical acceptance inferred.
+
+
+**6 December 2026 - screen-overlay clarification:** Added exact v5-to-passed/nominal-screen cross-sections and an explicitly illustrative physical-black/notch schematic. The earlier screenshot renders omit the physical notch, so cannot prove concealment. A 5.5 mm-deep illustrative notch leaves a sliver; this is a sensitivity illustration, not an actual phone measurement. No inactive top/bottom strip is exposed by the nominal centred model. Contour and CAD unchanged.
