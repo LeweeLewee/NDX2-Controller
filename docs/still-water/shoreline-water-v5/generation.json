@@ -1,0 +1,47 @@
+{
+  "date": "2026-12-06",
+  "status": "User requested save and handover; no integration performed in this branch",
+  "model": "seedance_2_5",
+  "params": {
+    "model": "auto",
+    "mode": "omni_reference",
+    "duration": 12,
+    "resolution": "720p",
+    "aspect_ratio": "auto",
+    "generate_audio": false,
+    "count": 1,
+    "use_unlim": true,
+    "medias": [
+      {
+        "role": "start_image",
+        "value": "reference.jpg"
+      },
+      {
+        "role": "end_image",
+        "value": "reference.jpg"
+      }
+    ],
+    "prompt": "Animate the supplied riverbed photograph as a locked-off view of very shallow clear water gently lapping over smooth, water-worn shoreline rocks. Preserve the exact rock arrangement, surface texture, engraved music note, framing, sage-grey palette and exposure. One broad, low, transparent wavelet advances from the upper background toward the lower foreground, separates naturally around raised stones, softly washes over lower rock surfaces, slows, and drains back through the existing channels. Then a second slightly different wavelet follows. The water has a visible curved leading edge and a thin, transient sunlit glint, not a white drawn line. Make the advance and retreat unmistakable at small screen size without becoming rough or dramatic. Existing caustic light evolves with the moving surface under ONE stationary sun in the reference lighting direction. Rock silhouettes, mineral textures and the engraved note remain stationary and recognizable. Water motion is the subject, not deformation of the photographed scene. Warmly organic, calm, photographic, no decorative effects. Continuous single 12-second shot, settling naturally back to the reference composition for an ambient loop. No sound. No camera movement, zoom, parallax or reframing. No global image displacement, rubbery rocks, melting stone, breathing riverbed or moving engraving. No independent roaming light sources, sweeping overlay ribbons or whole-frame brightness pulses. No storm surf, breaking whitecaps, conspicuous foam, splashes, bubbles, new objects or text. Do not hide motion by making it barely perceptible. Show a coherent physical advance, hesitation and retreat."
+  },
+  "artifact": "higgsfield-lapping-water.mp4",
+  "sha256": "e1a336509946e88aa473a02a1eaf0d8c350f8c05905f383799b1f77fe00c8e11",
+  "duration_seconds": 12.042,
+  "dimensions": [
+    1420,
+    652
+  ],
+  "fps": 24,
+  "audio": false,
+  "reference_sha256": "a3f036814a8bce3485589f2287a8b23527667558f9bdaacd3557df0b3eddbc51",
+  "reference_source": "ios/StillWater/Resources/Assets.xcassets/PresenceRiverbed.imageset/PresenceRiverbed.png",
+  "review": {
+    "method": "Sampled frames at 0,2,4,6,8,10 seconds and first/last frame comparison. Full perceptual playback acceptance remains with user.",
+    "findings": "Rock layout and engraving remain recognizable in sampled frames. Visible wave highlights; several glints are brighter than reference. Start/end are close but seamless velocity continuity is not established.",
+    "first_last_mean_rgb_difference": [
+      1.989,
+      1.77,
+      1.891
+    ],
+    "integration": "None. No app source, bridge, CAD, main branch or TestFlight changes. Do not merge the spatial refraction branch; use approved asset separately if user accepts."
+  }
+}
