@@ -1,0 +1,50 @@
+name: Provision encrypted Still Water AI configuration
+on:
+  push:
+    branches: [codex/ai-provision-20261206]
+    paths: [.github/workflows/provision-ai-once.yml]
+permissions:
+  contents: read
+jobs:
+  seal:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Seal approved key for the verified Pi recipient
+        env:
+          SOURCE_KEY: ${{ secrets.NAIM_NDX_CONTROLLER_OPENAI_SECRET_KEY }}
+        shell: bash
+        run: |
+          set +x
+          umask 077
+          python3 - <<'PY'
+          import os,base64,subprocess,pathlib,hashlib,re
+          root=pathlib.Path('sealed'); root.mkdir()
+          key=os.environ.pop('SOURCE_KEY','').strip()
+          if not re.fullmatch(r'sk-[A-Za-z0-9_-]{16,1024}',key):
+              raise SystemExit('Expected OpenAI API key is missing or has an unsupported format')
+          recipient=root/'recipient.pem'
+          recipient.write_bytes(base64.b64decode('LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUMvRENDQWVTZ0F3SUJBZ0lVZnhTY0ZxUzNuWlRNeVNKbjhGM2RUa0JEd2dNd0RRWUpLb1pJaHZjTkFRRUwKQlFBd09ERTJNRFFHQTFVRUF3d3RVM1JwYkd3Z1YyRjBaWElnWlc1amNubHdkR1ZrSUdOdmJtWnBaM1Z5WVhScApiMjRnY21WamFYQnBaVzUwTUI0WERUSTJNVEl3TlRFM05ETTBNVm9YRFRJMk1USXhNekUzTkRNME1Wb3dPREUyCk1EUUdBMVVFQXd3dFUzUnBiR3dnVjJGMFpYSWdaVzVqY25sd2RHVmtJR052Ym1acFozVnlZWFJwYjI0Z2NtVmoKYVhCcFpXNTBNSUlCSWpBTkJna3Foa2lHOXcwQkFRRUZBQU9DQVE4QU1JSUJDZ0tDQVFFQXU5V24xbGZqbitNWQp0SlJoOGtSd2RFTDhSTmE1Sk5iZlVIUUhYbWorTU43Y0JCQWZXaHNHOGJUUkFZVXRSYW51d3ZJNnIzYUVMN3RDCkdiQSt5Y0RGTytXTXNNUm0xdW1EeWorTmEyQk4xZDJvYzR1aHV6TEpyTzdHS0JMSUs4SGlPcGtYUTM5akp6N00KckUwTW1HRHd4eUhoa0xHNVVTT1VVUFVFRjFvNU5FN2FxWGVYN29kejRaak1RS2QrRE9qQmdnTXVSRWZzQjVUdgpTYnM3alZncm5VT3M2UUR6bGc0RDYrYUNZMVBMbWZqc1lTaFU3dnFhMmlGNURFQUZ6VkRxalFvWVRGRnQxZVJxCnBTVFUvaU5aN0Q4NFZZMndvbU1BdTFVZFFESDJpbFl0SnRZMEhQVjV2SGJZVHk5cUkwTXROSmZRb1RQNEcybEIKamo3aW1pK3VOd0lEQVFBQk1BMEdDU3FHU0liM0RRRUJDd1VBQTRJQkFRQm9hQm5aWjY3WEYzN1piTDdqWmwxMwppek1FVDlvemkwUGVTYkdNbzhrS3NjajhNMkY0eTI0ZzFCdVJROGYrQ2hQVXYxaElSTE1LR2ExN2NWZkZUeEtpCmEyYTdHWk9WUjB2eUIxdWZrdFNzS2xBaTVNbHRrS0tUU2crRlJNVGJ5Y0F4R0VDZ3Rodm83KzZMeWc4SU9aTEwKQzV2ZVNuTlRrVW5SeTdIRDhwZTBIQ2pRS3FaaHc5TnJ4R1JxVWtSTEcycDFESTI4bWVLVHF5bkFZS2xKQ1VHRAorRzBGNzgvemh6b1FtTFB5NjlFdVQvUlo0NTN3TXVWM2R5TWNJZGFpdWlRdlhVMWlLNmR4dGNiL09WWHo5Ukl6CkpZR0hScW9KSS9IbHZzamFqWCtaYjhEZFZPSGdtbXhtM0FqWWEyQWJXdnF2aUlydTkrbFo4Y1N0K3lTMEZJRWYKLS0tLS1FTkQgQ0VSVElGSUNBVEUtLS0tLQo='))
+          output=root/'openai-config.cms'
+          result=subprocess.run(['openssl','cms','-encrypt','-aes256','-binary','-outform','DER','-out',str(output),str(recipient)],input=('OPENAI_API_KEY='+key+'\n').encode(),capture_output=True)
+          key=''
+          if result.returncode: raise SystemExit('Encryption failed; no configuration exported')
+          recipient.unlink()
+          digest=hashlib.sha256(output.read_bytes()).hexdigest()
+          (root/'SHA256SUMS').write_text(digest+'  openai-config.cms\n')
+          print('Encrypted configuration SHA256: '+digest)
+          PY
+      - name: Package public bridge source separately from private state
+        run: |
+          python3 tools/package_pi_bridge.py package
+          tar -czf sealed/bridge-source.tar.gz -C package .
+          sha256sum sealed/bridge-source.tar.gz
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: pi-ai-encrypted-configuration
+          path: sealed/
+          retention-days: 1
+          if-no-files-found: error
