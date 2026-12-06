@@ -647,3 +647,21 @@ Native artifact `15987806957`, SHA-256
 Diagnostics are ready for the next beta; no new TestFlight build was uploaded.
 User already confirms microphone working in existing 41.1.0; full voice-search
 acceptance remains separate. Pairing, Pi bridge and Windows fallback unchanged.
+
+
+**6 December saved-status defect (open):** user reports “Saved status unavailable”
+on Album and other detail screens. Offline reproduction confirms a deterministic
+contract/adapter mismatch: `Contract.handle(library_state)` forces `fresh=True`,
+while the Pi's `ObservedReadOnlyLibrary.contains(..., fresh=True)` always returns
+None. After a synthetic collection page, direct cached membership is True but the
+phone contract returns observed/unknown. No live account or player requests were
+issued. This explains the message in the current source; deployed Pi state was
+not independently inspected in this check.
+
+Next defect sprint: reconcile read-only membership observations with explicit
+fresh verification, represent read-only capability honestly in the native UI, and
+avoid showing unknown as a transient error or enabling unsupported save actions.
+Preserve bounded nonblocking reads, original observation expiry/account boundaries,
+unknown-write handling and no false “unsaved” claims from partial collections.
+Check Albums, Tracks, Artists and Playlists from Library, search and NOW links,
+including expiry and disconnect. No app/bridge code or running host changes yet.
