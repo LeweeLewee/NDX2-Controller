@@ -920,13 +920,20 @@ import XCTest
         XCTAssertEqual(m.context.artistTab,"tracks"); XCTAssertEqual(m.context.scrollID,track.id)
         XCTAssertTrue(t.mutations.isEmpty); m.deactivate()
     }
-    func testVoiceTimeoutAndCancelCannotSubmit() async {
+    func testVoiceTimeoutSubmitsWordsButEmptyTimeoutAndCancelDoNot() async {
         var time = 100.0
         let t = FixtureTransport(), m = ControllerModel(transport:FixtureTransport(),clock:{time},restore:false)
         m.replaceTransport(t); await settle(); await m.refresh(); m.contactEnded()
         m.navigate(.ask); XCTAssertEqual(m.voiceState,"idle"); m.startVoice(); XCTAssertEqual(m.voiceState,"recording")
         time += 30; await m.refresh(); m.tick()
-        XCTAssertEqual(m.voiceState,"stopped"); XCTAssertEqual(t.mutations,[])
+        await settle()
+        XCTAssertEqual(m.voiceState,"idle"); XCTAssertEqual(m.context.screen,.find)
+        XCTAssertEqual(m.context.query,"Find quiet instrumental albums"); XCTAssertNotNil(m.context.discovery)
+        XCTAssertEqual(t.mutations,[])
+        m.navigate(.ask); m.fixture = false; m.startVoice()
+        time += 30; await m.refresh(); m.fixture = false; m.tick(); await settle()
+        XCTAssertEqual(m.context.screen,.ask); XCTAssertEqual(m.voiceState,"idle")
+        XCTAssertTrue(m.voiceMessage.contains("Nothing heard")); XCTAssertNil(m.context.discovery)
         m.startVoice(); m.back(); XCTAssertEqual(m.voiceState,"idle"); XCTAssertEqual(m.transcript,"")
         m.deactivate()
     }
