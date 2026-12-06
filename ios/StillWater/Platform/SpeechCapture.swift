@@ -49,7 +49,7 @@ enum SpeechCaptureEvent {
         Task { [weak self] in
             guard let self else { return }
             let failure = await driver.authorize()
-            guard token == current, let model, model.context.screen == .ask, !model.context.typing else { return }
+            guard token == current, let model = self.model, model.context.screen == .ask, !model.context.typing else { return }
             requestingPermission = false
             if let failure { fail(failure); return }
             // Permission sheets can deactivate the scene. Never capture from their
