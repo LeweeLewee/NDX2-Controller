@@ -11,14 +11,14 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 98247b75a7280e15b71f3e3e18939dfc4e78619c
+          ref: a81d9e5c2a16f17e5e6f315735bb4c26e3e10e72
           persist-credentials: false
       - run: |
           mkdir reviewed-source
-          cp tools/music_discovery.py tools/pi_bridge.py reviewed-source/
+          cp tools/music_discovery.py tools/music_selection_verifier.py tools/tidal_catalog.py tools/pi_bridge.py reviewed-source/
           PYTHONPATH=tools python -c "from music_discovery import DEFAULT_SEARCH_PROMPT; from pathlib import Path; Path('reviewed-source/music-search-prompt.txt').write_text(DEFAULT_SEARCH_PROMPT, encoding='utf-8')"
           cd reviewed-source
-          sha256sum music_discovery.py pi_bridge.py music-search-prompt.txt > SHA256SUMS
+          sha256sum *.py music-search-prompt.txt > SHA256SUMS
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: reviewed-ai-search-module
