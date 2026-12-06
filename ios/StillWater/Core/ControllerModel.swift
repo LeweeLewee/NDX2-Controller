@@ -862,6 +862,9 @@ struct Preview {
         default: return "Couldn't find music suggestions. Try again or search TIDAL directly."
         }
     }
+    func recordDiscoveryTiming(elapsed: Double, data: JSONValue) {
+        lastMusicSearchTiming = MusicSearchTiming(elapsed:elapsed,data:data)
+    }
     static func discoveryPollNanoseconds(_ data: JSONValue) -> UInt64 {
         let milliseconds = min(2000,max(250,data["retry_after_ms"].number ?? 1000))
         return UInt64(milliseconds) * 1_000_000
@@ -897,7 +900,7 @@ struct Preview {
                 switch reply.data["status"].text {
                 case "completed":
                     guard let result = MusicDiscoveryResult(reply.data["result"]) else { self.context.discoveryError = self.discoveryFailure("DISCOVERY_INVALID_RESPONSE"); return }
-                    self.lastMusicSearchTiming = MusicSearchTiming(elapsed:self.clock()-start,data:reply.data)
+                    self.recordDiscoveryTiming(elapsed:self.clock()-start,data:reply.data)
                     self.context.discovery = result; self.status = ""; return
                 case "failed": self.context.discoveryError = self.discoveryFailure(reply.data["error_code"].text ?? ""); return
                 case "pending": request = BridgeRequest("discovery_status",["job_id":.string(id)])

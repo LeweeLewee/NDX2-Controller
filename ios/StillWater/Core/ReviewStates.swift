@@ -1,7 +1,7 @@
 import Foundation
 
 @MainActor enum ReviewStates {
-    static let all = ["presence-quiet", "presence-music", "presence-sand", "presence-slate", "asleep", "still-fallback", "still-artwork", "still-artwork-sand", "still-artwork-slate", "touched", "now-liked", "paused", "stopped", "longtitle", "noart", "offline", "pending", "unknown", "wake", "queue", "find", "discovery-ready", "discovery-pending", "discovery-error", "discovery-clarify", "keyboard", "detail", "library", "library-albums", "library-tracks", "library-artists", "library-playlists", "artist-following", "artist-tracks", "artist-about", "artist-missing", "artist-no-bio", "artist-no-portrait", "artist-no-albums", "artist-long-name", "track-liked", "album-saved", "ask-idle", "ask-typing", "ask-refinement", "ask-permission", "ask-ready", "ask-unavailable", "ask-dictation-disabled", "ask-speech-service", "ask-recording", "ask-stopped", "ask-empty", "volume-pending", "settings", "display", "connection", "device", "wifi", "pairing"]
+    static let all = ["presence-quiet", "presence-music", "presence-sand", "presence-slate", "asleep", "still-fallback", "still-artwork", "still-artwork-sand", "still-artwork-slate", "touched", "now-liked", "paused", "stopped", "longtitle", "noart", "offline", "pending", "unknown", "wake", "queue", "find", "discovery-ready", "discovery-pending", "discovery-error", "discovery-clarify", "keyboard", "detail", "library", "library-albums", "library-tracks", "library-artists", "library-playlists", "artist-following", "artist-tracks", "artist-about", "artist-missing", "artist-no-bio", "artist-no-portrait", "artist-no-albums", "artist-long-name", "track-liked", "album-saved", "ask-idle", "ask-typing", "ask-refinement", "ask-permission", "ask-ready", "ask-unavailable", "ask-dictation-disabled", "ask-speech-service", "ask-recording", "ask-stopped", "ask-empty", "volume-pending", "settings", "display", "connection", "connection-timing", "device", "wifi", "pairing"]
     static func make(_ state: String) async -> ControllerModel {
         let transport = FixtureTransport()
         if ["paused","stopped","longtitle","noart"].contains(state) { transport.state = state }
@@ -16,6 +16,10 @@ import Foundation
         if !["still-fallback","noart","stopped"].contains(state) { await model.loadArtwork() }
         model.rest = ["touched","now-liked","paused","offline","pending","unknown"].contains(state) ? .touched : .still
         switch state {
+        case "connection-timing":
+            model.context.screen = .connection; model.unknownAction = "amplifier"
+            model.recordDiscoveryTiming(elapsed:1.4,data:.object(["route":.string("catalogue"),"timings_ms":.object([
+                "model_ms":.int(0),"catalogue_ms":.int(600),"fast_path_ms":.int(100),"job_total_ms":.int(800),"ready_wait_ms":.int(250)])]))
         case "presence-quiet": model.rest = .presence; model.player.state = "paused"
         case "presence-music": model.rest = .presence
         case "presence-sand": model.rest = .presence; model.preferences.palette = "sand"
