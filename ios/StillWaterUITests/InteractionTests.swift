@@ -1,4 +1,5 @@
 import XCTest
+import UIKit
 
 final class InteractionTests: XCTestCase {
     func testPhoneLayoutAndRestoredMusicActions() {
@@ -134,7 +135,16 @@ final class InteractionTests: XCTestCase {
         XCTAssertTrue(app.buttons["play-pause"].waitForExistence(timeout:5))
         let quiet = XCTNSPredicateExpectation(predicate:NSPredicate(format:"exists == false"),object:app.staticTexts["A Still Morning"])
         XCTAssertEqual(XCTWaiter.wait(for:[quiet],timeout:20),.completed)
-        let water = XCTAttachment(screenshot:XCUIScreen.main.screenshot()); water.name = "Presence-full-phone"; water.lifetime = .keepAlways; add(water)
+        let firstWater = XCUIScreen.main.screenshot()
+        let water = XCTAttachment(screenshot:firstWater); water.name = "Presence-full-phone"; water.lifetime = .keepAlways; add(water)
+        // Observe actual foreground TimelineView updates, not a frozen review state.
+        Thread.sleep(forTimeInterval:6)
+        let laterWater = XCUIScreen.main.screenshot()
+        let motion = XCTAttachment(screenshot:laterWater); motion.name = "Presence-full-phone-after-6s"; motion.lifetime = .keepAlways; add(motion)
+        let delta = waterDifference(firstWater.image,laterWater.image)
+        print("PRESENCE_MOTION mean_channel_delta=\(delta.mean) changed_fraction=\(delta.fraction)")
+        XCTAssertGreaterThan(delta.mean,1.0,"Quiet water must visibly evolve while idle")
+        XCTAssertGreaterThan(delta.fraction,0.12,"Movement must cover more than isolated pixels or system chrome")
         wake.tap(); XCTAssertTrue(app.buttons["play-pause"].waitForExistence(timeout:5))
         expectLabel(app.buttons["play-pause"],"Pause")
         app.buttons["now-album"].tap(); XCTAssertTrue(app.buttons["back"].waitForExistence(timeout:5))
@@ -145,6 +155,31 @@ final class InteractionTests: XCTestCase {
         app.buttons["back"].tap()
         if wake.exists { wake.tap() }
         XCTAssertTrue(app.buttons["play-pause"].waitForExistence(timeout:5)); expectLabel(app.buttons["play-pause"],"Pause")
+    }
+    private func waterDifference(_ first: UIImage,_ second: UIImage) -> (mean:Double,fraction:Double) {
+        // Sample only central water, excluding the notch, rounded edges and home indicator.
+        func pixels(_ image: UIImage) -> [UInt8] {
+            let size = 96
+            var bytes = [UInt8](repeating:0,count:size*size*4)
+            bytes.withUnsafeMutableBytes { buffer in
+                let context = CGContext(data:buffer.baseAddress,width:size,height:size,bitsPerComponent:8,
+                                        bytesPerRow:size*4,space:CGColorSpaceCreateDeviceRGB(),
+                                        bitmapInfo:CGImageAlphaInfo.premultipliedLast.rawValue)!
+                let source = image.cgImage!
+                let crop = CGRect(x:CGFloat(source.width)*0.15,y:CGFloat(source.height)*0.15,
+                                  width:CGFloat(source.width)*0.7,height:CGFloat(source.height)*0.65)
+                context.draw(source.cropping(to:crop)!,in:CGRect(x:0,y:0,width:CGFloat(size),height:CGFloat(size)))
+            }
+            return bytes
+        }
+        let a = pixels(first), b = pixels(second)
+        var total = 0, changed = 0
+        for offset in stride(from:0,to:a.count,by:4) {
+            let delta = (0..<3).reduce(0) { $0 + abs(Int(a[offset+$1])-Int(b[offset+$1])) }
+            total += delta
+            if delta >= 9 { changed += 1 }
+        }
+        return (Double(total)/Double(a.count/4*3),Double(changed)/Double(a.count/4))
     }
     private func assertKeyboardDismissed(_ app: XCUIApplication) {
         let hidden = XCTNSPredicateExpectation(predicate:NSPredicate(format:"exists == false"),object:app.keyboards.firstMatch)

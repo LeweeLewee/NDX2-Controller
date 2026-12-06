@@ -467,3 +467,13 @@ covered by direct review or exact pixel comparison. The local 179 Python tests,
 five navigation tests and six silent fixture stages passed. Build 36.1.0 uploaded successfully and Apple shows Testing in the existing
 Naim NDX2 Controller TestFlight group. Physical aesthetic acceptance remains open. See
 [ios-display-presence.md](ios-display-presence.md). No live player commands or host changes.
+
+**6 December build 36.1.0 phone feedback:** quiet-water design is much better;
+tap-to-wake and the configured dark-screen timeout PASS. Presence appears static
+with iOS Reduce Motion explicitly OFF. Motion acceptance FAIL; the earlier still
+captures did not establish motion. Preserve the accepted riverbed, brightness and
+wake/timing behaviour. Revised reflections travel further with clearer contrast,
+and a periodic 12 fps clock drives them only while active and motion is allowed.
+Native validation now includes a six-second foreground frame-difference check and
+four timed phases in each palette. Native results, visual review and next TestFlight
+assignment are pending. No bridge, pairing, trust, Windows fallback or live commands.

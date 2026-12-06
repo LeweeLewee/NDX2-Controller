@@ -117,3 +117,13 @@ Build 36.1.0 uploaded successfully at 19:37 UTC on 5 December 2026; Apple proces
 it and the existing Naim NDX2 Controller TestFlight group was assigned. The build
 row visibly shows Testing. Build 35.1.0 remains unassigned.
 Phone aesthetic acceptance and animation quality in the room are still open.
+
+**6 December build 36.1.0 phone feedback:** quiet-water design is much better;
+tap-to-wake and the configured dark-screen timeout PASS. Presence appears static
+with iOS Reduce Motion explicitly OFF. Motion acceptance FAIL; the earlier still
+captures did not establish motion. Preserve the accepted riverbed, brightness and
+wake/timing behaviour. Revised reflections travel further with clearer contrast,
+and a periodic 12 fps clock drives them only while active and motion is allowed.
+Native validation now includes a six-second foreground frame-difference check and
+four timed phases in each palette. Native results, visual review and next TestFlight
+assignment are pending. No bridge, pairing, trust, Windows fallback or live commands.

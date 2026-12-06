@@ -4,6 +4,30 @@ import UIKit
 @testable import StillWater
 
 @MainActor final class SnapshotTests: XCTestCase {
+    func testPresenceMotionPhasesForVisualReview() async throws {
+        for palette in ["sage","sand","slate"] {
+            for phase in [0.0,4.0,8.0,12.0] {
+                let content = PresenceWater(palette:.fallback(palette),animated:false,reviewTime:phase)
+                    .frame(width:755,height:346)
+                let controller = UIHostingController(rootView:content)
+                controller.safeAreaRegions = []
+                let bounds = CGRect(x:0,y:0,width:755,height:346)
+                let scene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first
+                let window = scene.map { UIWindow(windowScene:$0) } ?? UIWindow(frame:bounds)
+                window.frame = bounds; window.rootViewController = controller; window.makeKeyAndVisible()
+                controller.view.frame = bounds; controller.view.layoutIfNeeded()
+                try await Task.sleep(nanoseconds:150_000_000)
+                let format = UIGraphicsImageRendererFormat(); format.scale = 2
+                let image = UIGraphicsImageRenderer(bounds:bounds,format:format).image { _ in
+                    controller.view.drawHierarchy(in:bounds,afterScreenUpdates:true)
+                }
+                let attachment = XCTAttachment(image:image)
+                attachment.name = "Presence-motion-\(palette)-\(Int(phase))s"
+                attachment.lifetime = .keepAlways; add(attachment)
+                window.isHidden = true
+            }
+        }
+    }
     func testArtworkRenderingTimingBaseline() async throws {
         let model = await ReviewStates.make("still-artwork")
         let preview = try XCTUnwrap(model.artwork)
