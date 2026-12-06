@@ -232,3 +232,54 @@ changing that assertion. No TestFlight release or remote branch push was made.
 Apple API references:
 [Shader image arguments](https://developer.apple.com/documentation/swiftui/shader/argument/image(_:))
 and [colour effects](https://developer.apple.com/documentation/swiftui/view/coloreffect(_:isenabled:)).
+
+### Revised motion preview — 6 December 2026 (preview only)
+
+The user could not perceive movement in the first coherent-water prototype.
+Decoded MP4 frames do differ, but the earlier narrow band-pass only moved a small
+part of each baked caustic crest. The broad component stayed fixed; the mean
+change was approximately 1/255 over six seconds after encoding. Merely claiming
+that the timer advances would not resolve that design failure.
+
+`tools/preview_presence_refraction_v2.py` makes a stronger, **preview-only**
+proposal. It replaces that narrow extraction with a smoothed morphological
+bright-ridge estimate: 2.5-pixel pre-blur, 25-pixel minimum then maximum opening,
+and 1.2-pixel smoothing of the extracted light. High-frequency mineral grain
+remains in the stationary residual. The same original lighting is reconstructed
+at unity gain through one directional field, with harmonics of 6 and 1.8 mask
+pixels and an 18-second continuous cycle. There are still no independently moving
+light origins, synthetic caustic overlays, image/camera translations or moving
+stones. The feathered engraved-note guard remains. This remains an image-based
+lighting estimate; some natural surface highlights cannot be definitively
+separated from water caustics without a depth/material/light model.
+
+The original/native candidate source is unchanged. **Do not treat this preview
+as an approved native implementation or ship it before visual acceptance and
+native validation.** No app, project, shader, bridge or release files were changed
+for this revision.
+
+Revised review files are in `local/presence-refraction-review-v2/`:
+
+- `coherent-water-revised.gif`: 720 × 394 including external timer/progress bar;
+  108 frames, exactly 18 seconds, continuous loop; approximately 4 MB. Fixed
+  palette, no dithering. This provides unambiguous playback without covering art.
+- `coherent-water-revised.mp4`: 1024 × 534 including the same external cue;
+  216 frames, exactly 18 seconds at 12 fps; approximately 3.18 MB. Encoded directly
+  from full-resolution RGB frames at CRF 12, not from the quantised GIF.
+- `original-versus-revised.mp4`: still original beside revised movement;
+  1600 × 430, approximately 2.23 MB.
+- `revised-phase-sheet.jpg` and lossless `phase-00.png` through `phase-15.png`:
+  inspected crest positions, stationary stone detail and note composition.
+- `source-frame-evidence.json`, `encoded-frame-evidence.json`, `gif-evidence.json`:
+  timing and artwork-only differences, excluding the external progress cue.
+
+Decoded MP4 mean RGB change is approximately 3.43/255 at six seconds and 3.83/255
+at nine seconds. The uncompressed note centre is exactly unchanged; decoded video
+shows at most 1/255 difference there from lossy encoding. GIF artwork-only change
+at six seconds is approximately 3.39/255. The raw 18-second phase returns to the
+starting frame within 1/255 rounding, with mean error approximately 0.0045/255.
+Representative source and decoded frames were inspected. User perception of the
+moving preview, native Metal/Core Image alignment, palette rendering and device
+performance are still separate acceptance steps. Native/offline suites were not
+rerun because this revision changes only a standalone preview generator and this
+record; native acceptance is not claimed.
