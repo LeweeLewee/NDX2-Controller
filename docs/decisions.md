@@ -182,3 +182,6 @@ This resumes physical mounting/interface design under the revised brief, not aut
 
 
 **D030 B refinement - 6 December 2026:** User prefers B, but requests that the right side retain an organic shoreline feel without mirroring the left concealment. v3 keeps B's left sweep unchanged and proposes a bowed right edge with flowing, unequal shoulders. B is the preferred direction; the new exact contour remains a concept, not accepted final CAD/app implementation.
+
+
+**D030 original B translation - 6 December 2026:** User specifies B Drift pool and asks to move its whole right-hand profile to the dotted aperture perimeter without changing either end shape. Use original v1 B, translate the right end rigidly and lengthen connecting spans. v2/v3 right-end redesigns are superseded. This is a concept-direction instruction; final CAD/app implementation remains unapproved.

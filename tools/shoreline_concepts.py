@@ -22,20 +22,29 @@ from reportlab.pdfgen import canvas
 from reportlab.lib.units import mm
 from reportlab.lib.pagesizes import A4
 
-OUT = ROOT / 'docs/hardware/river-stone/iphone-mount/shoreline-concepts-v3'
+OUT = ROOT / 'docs/hardware/river-stone/iphone-mount/shoreline-concepts-v4'
 OUT.mkdir(exist_ok=True)
-TMP = ROOT / 'local/shoreline-concepts-v3'
+TMP = ROOT / 'local/shoreline-concepts-v4'
 TMP.mkdir(parents=True, exist_ok=True)
 SCREEN = Path(a.screens)
 W, H, PPM = 1792*25.4/326, 828*25.4/326, 326/50.8
 INK, PAPER = '#263735', '#f3f0e9'
 
-names = {'B':'Drifting shore - softened right'}
-descriptions = {'B':'Broad left concealment; light, rounded shoreline on the right.'}
-left_curves={
- 'B': [[[-53,31.85],[-61,31.85],[-64,27],[-65,19]],
-       [[-65,19],[-66,11],[-65.5,-9],[-62.8,-19]],
-       [[-62.8,-19],[-60.1,-29],[-56,-31.85],[-43,-31.85]]]}
+names = {'B':'Drift pool - right end translated'}
+descriptions = {'B':'Original B end shapes preserved. Right curve moved to the dotted limit.'}
+source_contract=OUT.parent/'shoreline-concepts-v1/boundary-contract.json'
+original_b=json.loads(source_contract.read_text(encoding='utf-8'))['concepts']['B']
+source_curves={'B':np.array(original_b['cubic_beziers_mm'],float)}
+
+def max_x(cs):
+    values=[]
+    for q in cs:
+        p0,p1,p2,p3=q[:,0]
+        aa=-p0+3*p1-3*p2+p3;bb=3*p0-6*p1+3*p2;cc=-3*p0+3*p1
+        ts=[0.,1.]+[float(t.real) for t in np.roots([3*aa,2*bb,cc])
+                    if abs(t.imag)<1e-10 and 0<t.real<1]
+        values.extend(aa*t**3+bb*t**2+cc*t+p0 for t in ts)
+    return max(values)
 
 def sample(cs):
     t=np.linspace(0,1,101)[:-1,None]
@@ -54,16 +63,20 @@ def pdf_path(c,cs):
 # No print/CAD geometry is expanded or rewritten.
 baseline=box(-69.45+6.5,-31.85+6.5,69.45-6.5,31.85-6.5).buffer(6.5,quad_segs=1000)
 model={}
-for key, left_cs in left_curves.items():
-    # Keep v2 B's left shore exactly. Join a gently bowed right side through
-    # unequal upper/lower shoulders; tangents match at each join (G1).
-    cs=np.array([
-        [[-43,-31.85],[-12,-31.85],[30,-30.7],[53,-30.6]],
-        [[53,-30.6],[63,-30.55652173913],[67.8,-27],[68.4,-18]],
-        [[68.4,-18],[69,-9],[69.45,8],[68.4,18]],
-        [[68.4,18],[67.35,28],[63,30.55],[53,30.8]],
-        [[53,30.8],[20,31.625],[-20,31.85],[-53,31.85]],
-        *left_cs])
+for key, original_cs in source_curves.items():
+    # Original B has twelve cubic segments. Segments 2..5 form its right end;
+    # 8..11 form its left end. Preserve the entire end profiles rigidly.
+    right_shift_mm=69.45-max_x(original_cs[2:6]);delta=np.array([right_shift_mm,0.])
+    cs=original_cs.copy()
+    cs[2:6]+=delta
+    # Lengthen only the adjoining top/bottom spans. Moving the adjacent
+    # control handle with its endpoint preserves the shoulder tangents.
+    cs[1,2:]+=delta
+    cs[6,:2]+=delta
+    assert np.array_equal(cs[8:12],original_cs[8:12])
+    assert np.allclose(cs[2:6]-delta,original_cs[2:6],atol=1e-12,rtol=0)
+    assert np.array_equal(cs[[0,7]],original_cs[[0,7]])
+    assert abs(max_x(cs[2:6])-69.45)<1e-10
     for q,next_q in zip(cs,np.roll(cs,-1,axis=0)):
         assert np.allclose(q[-1],next_q[0])
         incoming=q[3]-q[2]; outgoing=next_q[1]-next_q[0]
@@ -72,19 +85,19 @@ for key, left_cs in left_curves.items():
     poly=Polygon(sample(cs))
     assert poly.is_valid and baseline.buffer(.00001).covers(poly), (key,'outside passed aperture')
     # Do not translate the outline to the phone centre or mirror a left crop.
-    # Inscribe a useful 55 mm-high rectangle with independent left/right margins.
-    inset=poly.buffer(-2.0); halfh=27.5; left_limit=-100;right_limit=100
+    # Retain original B safe vertical bounds; recover horizontal space independently.
+    inset=poly.buffer(-2.0); halfh=(207-original_b['hardware_content_insets_pt']['top'])/PPM; left_limit=-100;right_limit=100
     for y in np.linspace(-halfh,halfh,1101):
         row=inset.intersection(LineString([(-100,y),(100,y)]))
         left_limit=max(left_limit,row.bounds[0]);right_limit=min(right_limit,row.bounds[2])
     insets={'left':math.ceil((W/2+left_limit)*PPM),'right':math.ceil((W/2-right_limit)*PPM),
-            'top':math.ceil((H/2-halfh)*PPM),'bottom':math.ceil((H/2-halfh)*PPM)}
+            'top':math.ceil((H/2-halfh)*PPM-1e-9),'bottom':math.ceil((H/2-halfh)*PPM-1e-9)}
     rounded_rect=box(-W/2+insets['left']/PPM,-H/2+insets['top']/PPM,
                      W/2-insets['right']/PPM,H/2-insets['bottom']/PPM)
     assert inset.covers(rounded_rect), (key,'rounded software inset violates edge margin')
     centroid=[poly.centroid.x,poly.centroid.y]
     bands={}
-    for band,y0,y1 in [('upper',-27.5,-17),('middle',-17,17),('lower',17,27.5)]:
+    for band,y0,y1 in [('upper',-halfh,-17),('middle',-17,17),('lower',17,halfh)]:
         rows=[inset.intersection(LineString([(-100,y),(100,y)])).bounds
               for y in np.linspace(y0,y1,501)]
         l=math.ceil((W/2+max(r[0] for r in rows))*PPM)
@@ -99,15 +112,20 @@ for key, left_cs in left_curves.items():
         'centroid_full_screen_pt':[round((centroid[0]+W/2)*PPM,2),round((centroid[1]+H/2)*PPM,2)],
         'content_edge_clearance_mm':2,'hardware_content_insets_pt':insets,
         'content_bands':bands,
-        'content_rectangle_method':'55 mm height, independent left and right extents; no symmetry or forced canvas aspect',
-        'right_boundary':'Gently bowed edge and broad unequal shoulders; left B shore unchanged from v2',
+        'content_rectangle_method':'Original B safe vertical span retained; independent horizontal extents, no mirrored insets',
+        'right_boundary':'Original v1 B segments 2..5 translated rigidly until outermost x meets 69.45 mm',
+        'right_translation_mm':[right_shift_mm,0.],
+        'unchanged_left_segments':[8,9,10,11],
+        'translated_right_segments':[2,3,4,5],
+        'lengthened_join_segments':[1,6],
+        'source_boundary':'shoreline-concepts-v1/boundary-contract.json concepts.B',
         'right_trim_at_mid_height_mm':round(69.45-poly.intersection(LineString([(-100,0),(100,0)])).bounds[2],4),
         'screen_pt':[896,414],'screen_px':[1792,828],
         'minimum_left_trim_mm_over_notch_band_y_plus_minus_18':round(min(x+69.45 for x,y in sample(cs) if x<0 and abs(y)<18),3)}
     (OUT/f'{key.lower()}-boundary.svg').write_text(f'<svg xmlns="http://www.w3.org/2000/svg" width="150.9mm" height="75.7mm" viewBox="-75.45 -37.85 150.9 75.7"><path d="{svg_path(cs)}" fill="none" stroke="black" stroke-width="0.15"/></svg>',encoding='utf-8')
 
 contract={'status':'CONCEPT ONLY - B is the preferred direction; this refinement is not physically accepted or implemented',
- 'basis':'User-passed aperture and zero spacers; v2 B left sweep retained; right softened without matching left concealment',
+ 'basis':'Original B Drift pool profiles retained; right end translated to passed aperture perimeter; zero spacers unchanged',
  'coordinate_system':'Centre of current aperture; x right, y down; notch left; mm',
  'display_mapping':'Nominal centred panel from Apple 1792 x 828 at 326 ppi; not measured registration',
  'display_mm':[W,H],'points_per_mm':PPM,
@@ -149,7 +167,7 @@ for key in model:
       '',
       'Try NOW, Library and quiet water at your normal seated viewing angle.',
       'Check all four corners, left notch concealment, readable titles, Back and edge touches.',
-      'Revised B: keep the broad left shore; judge the lighter curved right side at your seated angle.',
+      'Original B end shapes retained. Right end moved outward; dashed outline is the passed limit.',
       'Stop if the paper catches a gesture or contacts the display. Lift away; do not press it down.',
     ]
     for i,line in enumerate(lines):pdf.drawString(18*mm,(145-i*5.1)*mm,line)
@@ -231,27 +249,27 @@ if a.render:
     titlefont=ImageFont.truetype('C:/Windows/Fonts/segoeuib.ttf',38)
     font=ImageFont.truetype('C:/Windows/Fonts/segoeui.ttf',25)
     small=ImageFont.truetype('C:/Windows/Fonts/segoeui.ttf',21)
-    previous=json.loads((OUT.parent/'shoreline-concepts-v2/boundary-contract.json').read_text(encoding='utf-8'))['concepts']['B']
+    previous=original_b
     board=Image.new('RGB',(1960,1920),PAPER);d=ImageDraw.Draw(board)
-    d.text((40,20),'B / restore the shoreline, keep the screen area',font=titlefont,fill=INK)
-    d.text((40,80),'Same left sweep, frame and phone. Current app layout shown unchanged.',font=font,fill=INK)
-    for col,label,outline in [(0,'Previous B / straight right side',previous['cubic_beziers_mm']),
-                              (1,'Refined B / softly curved right side',None)]:
+    d.text((40,20),'B Drift pool / move the curve, preserve its shape',font=titlefont,fill=INK)
+    d.text((40,80),'Original B on both sides. Right end translated outward; only the connecting spans lengthen.',font=font,fill=INK)
+    for col,label,outline in [(0,'Original B Drift pool',previous['cubic_beziers_mm']),
+                              (1,'Same B / right curve moved outward',None)]:
         d.text((col*980+40,140),label,font=font,fill=INK)
         for row,state in enumerate(screens):
             board.paste(render('B',state,frame=True,outline=outline),(col*980,210+row*540))
             d.text((col*980+40,210+row*540),state,font=font,fill=INK)
     d.text((40,1850),'Concept only. Optics may be covered; microphone path and physical mask fit still require validation.',font=small,fill=INK)
     board.save(OUT/'printed-frame-comparison.png')
-    render('B','NOW',True).save(OUT/'refined-b-on-current-shell.png')
+    render('B','NOW',True).save(OUT/'translated-b-on-current-shell.png')
     recovery=Image.new('RGB',(1960,760),PAPER);d=ImageDraw.Draw(recovery)
-    d.text((40,20),'B / a lighter curve on the right',font=titlefont,fill=INK)
-    for col,label,outline in [(0,'Previous B / 95.7% of original opening',previous['cubic_beziers_mm']),
-                              (1,f'Refined B / {model["B"]["percent_of_current_aperture_area"]}% of original opening',None)]:
+    d.text((40,20),'B Drift pool / the same curve, moved to the limit',font=titlefont,fill=INK)
+    for col,label,outline in [(0,'Original B Drift pool',previous['cubic_beziers_mm']),
+                              (1,f'Right end moved {right_shift_mm:.2f} mm outward - same shape',None)]:
         recovery.paste(render('B','Quiet water',frame=True,outline=outline),(980*col,150))
         d.text((980*col+40,102),label,font=font,fill=INK)
-    d.text((40,710),'Unchanged left concealment. Gentle right bow and flowing shoulders; no matching left/right crop.',font=small,fill=INK)
-    recovery.save(OUT/'right-shore-refinement.png')
+    d.text((40,710),'Both original end profiles retained. The right curve now touches the dotted aperture limit at its outermost point.',font=small,fill=INK)
+    recovery.save(OUT/'right-end-translation.png')
 
 # Evidence that concept generation did not rewrite released/proposed CAD.
 cad_paths=list((OUT.parent/'shell-study-v2').glob('*.stl'))+list((OUT.parent/'sample-v3r1').glob('*.stl'))
@@ -261,6 +279,10 @@ audit={'date':'2026-12-06','status':'Concept geometry checks only',
        'sampled_points_per_contour':len(cs)*100,
        'containment_numerical_tolerance_mm':0.00001,
        'all_curve_joins_tangent_continuous':True,
+       'left_end_matches_original_B_exactly':True,
+       'right_end_matches_original_B_after_translation':True,
+       'right_translation_mm':right_shift_mm,
+       'analytic_rightmost_x_mm':max_x(cs[2:6]),
        'nominal_screen_mm':[W,H],
        'cad_sha256':{str(f.relative_to(ROOT)).replace('\\','/'):hashlib.sha256(f.read_bytes()).hexdigest() for f in cad_paths},
        'render_basis':'Unchanged shell-study-v2/shell.stl; planar paper mask overlay, no final CAD',

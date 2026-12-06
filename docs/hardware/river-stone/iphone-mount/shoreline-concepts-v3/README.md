@@ -1,3 +1,5 @@
+> **Superseded by [v4: translate original B intact](../shoreline-concepts-v4/README.md).** The user wants the original B Drift pool end shapes preserved, with the right end moved to the dotted aperture limit. v3 reshaped the right end unnecessarily.
+
 # B refinement: a lighter right shoreline
 
 6 December 2026. User prefers B but finds v2's right side too square. This revision keeps **B's left sweep exactly unchanged** and restores a gentle organic curve on the right without mirroring the left concealment. **Concept only: B is the preferred direction, but this exact refinement is not yet accepted for final CAD or app implementation.**

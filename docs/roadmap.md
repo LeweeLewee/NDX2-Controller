@@ -210,3 +210,6 @@ Preserved `docs/still-water/` byte-for-byte as supplied. Its iPhone-selection as
 
 
 **6 December - review softened B:** Refined B restores an organic right edge with shallow bow/unequal shoulders and a smaller crop than the left. Next review uses shoreline-concepts-v3; no need to revisit A/C or repeat the accepted body fit. Paper silhouette/actual notch and touch checks precede final boundary adoption; voice-channel evidence remains outstanding.
+
+
+**6 December - original B paper translation:** Current proposal is shoreline-concepts-v4. Judge the original B with its right curve shifted intact to the dotted limit, not another reshaped end. Exact boundary and independent insets replace v3 in the app-build handover. Next evidence remains paper registration/concealment/touch and actual microphone path before implementation.
