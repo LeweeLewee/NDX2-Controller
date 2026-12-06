@@ -91,9 +91,10 @@ class ExactCatalogueLookup:
                         'warnings': ['The matched identity has a missing or incompatible catalogue release date.']}
             return None
         if len(matches) > 1:
-            return {'summary': 'Which artist or work type do you mean by “' + clipped_text(prompt, 300) + '”?',
-                    'suggestions': [], 'constraints': self.constraints(context, years, prompt),
-                    'warnings': ['Several exact catalogue identities match; specify artist, album or track.']}
+            # Catalogue identity alone cannot distinguish an artist from a
+            # tribute with the same title, or an album from its title track.
+            # Keep the AI intent step for ambiguity; never pick the first hit.
+            return None
         warnings = ['Catalogue identity is checked; musical qualities are not verified from audio.']
         if years: warnings.append('Era checks use catalogue release dates, which may describe an edition.')
         return {'summary': intent_summary(prompt, context), 'suggestions': list(matches.values()),

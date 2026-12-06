@@ -54,13 +54,20 @@ class FastPathTests(unittest.TestCase):
         self.assertEqual(p.discover('Rhye Open')['suggestions'][0]['query'], 'Open Rhye')
         self.assertEqual(o.requests, [])
 
-    def test_ambiguity_clarifies_instead_of_choosing_first_or_model(self):
+    def test_ambiguity_uses_intent_step_instead_of_choosing_first_hit(self):
+        clarification = {'summary': 'Which work type do you mean?', 'suggestions': [], 'constraints': [], 'warnings': []}
         p, c, o = self.provider({('Grace Jeff Buckley', 'albums'): page('albums', ('Grace', ['Jeff Buckley'], None)),
-                                ('Grace Jeff Buckley', 'tracks'): page('tracks', ('Grace', ['Jeff Buckley'], None))})
+                                ('Grace Jeff Buckley', 'tracks'): page('tracks', ('Grace', ['Jeff Buckley'], None))}, clarification)
         result = p.discover('Grace Jeff Buckley')
         self.assertEqual(result['suggestions'], [])
         self.assertIn('work type', result['summary'])
-        self.assertEqual(o.requests, [])
+        self.assertEqual(len(o.requests), 1)
+        self.assertEqual(p.last_route, 'ai')
+        for artist, other_artist in (('Jeff Buckley', 'Alan Getto'), ('Blue', 'Joni Mitchell')):
+            p, c, o = self.provider({(artist, 'artists'): page('artists', (artist, [], None)),
+                                     (artist, 'albums'): page('albums', (artist, [other_artist], None))}, clarification)
+            self.assertEqual(p.discover(artist)['suggestions'], [])
+            self.assertEqual(len(o.requests), 1)
 
     def test_mood_and_contextual_requests_are_not_interpreted_as_literal_names(self):
         for prompt in ('quiet piano', 'chilled electronic bass like Bonobo but more upbeat',
