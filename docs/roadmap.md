@@ -716,3 +716,13 @@ without app release or bridge restart. Offline reload/fallback checks pass withi
 199-test regression. Dated rollback copies, atomic replacement and the 20-query
 quality matrix are the refinement workflow. Full-model live gate and native42.1.0
 group assignment remain pending; no phone acceptance claimed.
+
+
+### AI search timing build, 6 December 2026
+
+Native43.1.0 uploaded after113 simulator and6TLS tests, with server-hint polling
+and last-completed search timings in Connection. Visual timing-layout check passed.
+Assignment and final hybrid backend evaluation pending. Apple upload also reports
+a future SDK requirement: from April2027, uploads require iOS27SDK/Xcode27 or later;
+current upload succeeded using iOS26.2SDK. Schedule toolchain upgrade before that
+deadline; this is not a blocker for this accepted upload.

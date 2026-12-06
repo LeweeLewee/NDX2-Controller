@@ -26,7 +26,7 @@ Jobs are volatile, owned by the authenticated device, expire 120 seconds after c
 
 ## Pi configuration and fixtures
 
-The Pi entry point optionally reads `OPENAI_API_KEY` from `openai.env` in the existing private state directory. The operator must provision this outside Git/package artifacts with owner-only access. Missing configuration leaves discovery unavailable while ordinary catalogue search and control continue. No key is created, copied, or rotated by this code. The current candidate uses pinned `gpt-5.4-2026-03-05` with low reasoning when catalogue validation is configured, `store: false`, strict JSON schema, no tools and no automatic retry.
+The Pi entry point optionally reads `OPENAI_API_KEY` from `openai.env` in the existing private state directory. The operator must provision this outside Git/package artifacts with owner-only access. Missing configuration leaves discovery unavailable while ordinary catalogue search and control continue. No key is created, copied, or rotated by this code. The performance candidate uses pinned `gpt-5.4-mini-2026-03-17` for new requests and `gpt-5.4-2026-03-05` whenever a previous brief is supplied, with low reasoning when catalogue validation is configured, `store: false`, strict JSON schema, no tools and no automatic retry.
 
 FixtureService supplies deterministic completed suggestions, with `fixture: true` in the normal envelope. Fixture results are not evidence of live music relevance. The old desktop transcription helper is not exposed by either new action; microphone audio remains on the iPhone.
 
@@ -112,3 +112,28 @@ pickup from elapsed time; overlapping poll sleeps must not be added to model tim
 These are diagnostics, not a claim of independently synchronized distributed clocks.
 Desktop test timings and native simulator checks do not establish physical-phone
 latency. Failed/cancelled jobs do not replace the last completed diagnostic.
+
+
+## Exact names, refinements and reuse
+
+The performance candidate first checks explicit artist names and album/track titles
+with credited artists against the catalogue. Bare names qualify only when the
+identity is unambiguous; lower-ranked artist collisions and ambiguous works go to
+intent interpretation. Live/acoustic/performance variants are not silently treated
+as an original recording. Exact checks have a three-second budget; no partially
+checked multi-category result is accepted. Existing identity and era checks remain.
+
+A narrow wholly comparative request without any previous brief or named starting
+point is clarified before either model is called. Titles such as More Than Words,
+explicit artist/track requests, genre/named references and standalone descriptions
+are not intercepted. The diagnostic route remains `ai` for this interpretation
+pipeline; `model_ms: 0` correctly distinguishes local preflight clarification.
+
+Verified nonempty results may be reused for120seconds, bounded to32 entries in
+memory. The key includes full context, normalized request, effective model and
+current policy text; policy edits invalidate reuse. No failed/unverified/empty plan
+is cached. This does not authorize reuse of player freshness, IDs or mutations.
+
+The hybrid candidate responds to observed smaller-model context loss by retaining
+the full model for every supplied brief. Its final deployed comparison remains an
+acceptance gate; faster candidate timings alone do not establish final quality.

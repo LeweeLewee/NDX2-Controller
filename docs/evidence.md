@@ -1040,3 +1040,16 @@ No player commands or Windows fallback changes. Eleven local iOS project/distrib
 checks passed. Native timing/polling source 3f77e71 was tagged
 ios-preview-live-2026-12-06-ai-search-latency; release run 47690838818 is validating.
 No TestFlight assignment or phone performance acceptance is claimed here.
+
+
+Native search timing source3f77e71 passed113 simulator tests (106unit/snapshot,
+7interaction), six iOS26 TLS tests and unsigned device archive in run47690838818.
+Artifact16005214297 ZIP SHA256770ef406aba2a808bf4dea4269367566316d8db1d721f2243ef86badbf4b9ff1
+verified. The new Connection timing capture was inspected at1510x692: all three
+diagnostic lines fit below the uncertain-command row, with existing controls and
+Back unobstructed. Signed upload is separate/in progress at this checkpoint.
+
+Signed run47690838818 uploaded **0.1.0 (43.1.0)** successfully at19:37UTC,
+source3f77e71. Apple processing/group assignment remains unverified because the
+existing browser session expired and user sign-in/control return is pending.
+Native42.1.0 remains unassigned and is superseded by43 for this release.

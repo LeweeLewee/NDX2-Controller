@@ -754,3 +754,23 @@ ios-preview-live-2026-12-06-ai-search-latency is in release run47690838818 (43).
 checks succeed. Eleven local iOS checks passed. Grounded pre-optimization matrix
 completed 25 jobs, original20:14pass/6partial/0fail; audio-fit/ranking limitations
 remain explicit in the agent report.
+
+
+**19:39UTC checkpoint:** Native43.1.0 (source3f77e71, run47690838818)
+uploaded successfully after113 simulator +6TLS tests and device archive. Timing
+capture reviewed. Apple session expired; manual authentication takeover requested
+and async question pending. Do not use CUA until user returns control. Both42and43
+remain unassigned/unverified in Apple at this point.
+
+Pi currently runs experimental adec6c9 (mini/low + first exact-name path), package
+47691255420/artifact16005465766; all file/TLS/device fingerprints verified, bridge
+started/protected/watchdog. No active evaluation jobs remain. Its matrix found
+unnecessary bare-name clarification and lower-ranked RadioH collision; later local
+13e20de/27d3005 correct these, but are NOT deployed. Mini also lost Blue in the
+Joni Mitchell refinement. A final hybrid uses full5.4 for context and mini for
+fresh descriptions, plus narrow no-context comparative preflight. Agent is
+finishing tests/commit/report. Package this final commit (sixmodules including
+music_selection_fastpath.py) after it passes; do not deploy obsolete27d3005
+artifact16005870661 as final. Rebuild/health and final20+context/exact/cache live
+checks precede43assignment. Browser takeover is the current deployment blocker.
+Windows fallback/pairing/trust unchanged. No playback/volume mutations.
