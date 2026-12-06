@@ -6,7 +6,7 @@ import sys
 import unittest
 
 sys.path.insert(0, str(pathlib.Path(__file__).parents[1] / 'tools'))
-from music_selection_verifier import CatalogueVerifier, BudgetOpener, explicit_years, intent_summary, retained_constraints
+from music_selection_verifier import CatalogueVerifier, BudgetOpener, explicit_years, intent_summary, retained_constraints, base_title
 from music_discovery import MusicDiscovery, DiscoveryError, validate_discovery_result
 from tidal_catalog import CatalogError
 
@@ -92,6 +92,12 @@ class VerificationTests(unittest.TestCase):
                                {'Song Artist': page('albums', ('Song (Live)', ['Artist'], None)),
                                 'Album (Deluxe) Artist': page('albums', ('Album', ['Artist'], None))})
         self.assertEqual(result['suggestions'], [])
+        for suffix in ('Live Remastered', 'Acoustic Deluxe Edition', 'Instrumental Remaster', 'Remixed Anniversary Edition', 'Re-recorded Legacy Edition'):
+            title = 'Song (' + suffix + ')'
+            self.assertEqual(base_title(title), title)
+            result, _ = self.verify(plan(choice('Song', 'Artist')), {'Song Artist': page('albums', (title, ['Artist'], None))})
+            self.assertEqual(result['suggestions'], [])
+        self.assertEqual(base_title('Song (2015 Remaster)'), 'Song')
 
     def test_track_uses_only_its_included_album_date_without_detail_fanout(self):
         data = page('tracks', ('Song', ['Artist'], None))

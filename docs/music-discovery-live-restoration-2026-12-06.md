@@ -146,3 +146,36 @@ The verifier owns a separate client-credentials-only TIDAL client and token; it 
 Local checks cover identity mismatches, era contradiction/missing data, edition handling, accents/credits/deduplication, track-album dates, context and era inheritance, clarification, request bounds, timeout/rate limits and unchanged public response shape. A separate **live catalogue-only** check of manually supplied candidates omitted the 2002 Norah Jones album and retained Jagged Little Pill (1995-06-13) and Teardrop (1998-04-27) for a 1990s request in 2,085.5 ms. That check made no provider or playback request and does not establish end-to-end AI acceptance. Evidence: ignored `verifier-live-metadata-check.json`.
 
 Deployment and a fresh live provider-plus-verifier matrix remain required. The validator establishes catalogue identity and available catalogue date evidence; it does not measure vocal content, acousticness or mood, and does not prove universal original-release-date semantics.
+
+## Grounded live matrix: completed
+
+Source `a81d9e5c2a16f17e5e6f315735bb4c26e3e10e72` was deployed with the preserved editable policy hash `726b1ac75fc3f79c6c9075e1a346208afc2ea219eb5a7a396290ccd9f12a08a5`, immutable structured-field instructions, full GPT-5.4/low reasoning and catalogue verification. All **25 jobs completed**: the original 20 cases, one additional context probe, two explicit-type probes and the two-step Blue clarification follow-up. There were no unknown starts, retries, provider failures or transport errors in this run.
+
+| # | Grounded observation | Verdict |
+|---|---|---|
+| 1 | One verified Jeff Buckley artist; rank 1. | Pass |
+| 2 | Asks album vs song Grace by Jeff Buckley. | Pass clarification |
+| 3 | One verified Hallelujah/Jeff Buckley track; rank 1. | Pass |
+| 4 | Lowercase artist request gives the same verified Jeff Buckley artist. | Pass |
+| 5 | One verified Björk artist; rank 1. | Pass |
+| 6 | One verified Sigur Rós artist; rank 1. | Pass |
+| 7 | Asks album vs track Back in Black by AC/DC. | Pass clarification |
+| 8 | Asks whether Radiohead was intended. | Pass clarification |
+| 9 | Verified Woman/Rhye album, rank 1; bare work type still assumed despite a same-named track. | Partial |
+| 10 | Verified Open/Rhye track; rank 1. | Pass |
+| 11 | Asks which Blue work/artist. | Pass clarification |
+| 12 | Asks Adele vs Lionel Richie for Hello. | Pass clarification |
+| 13 | Verified Kind of Blue/Miles Davis; rank 1 edition, original also present. | Pass |
+| 14 | Verified Teardrop/Massive Attack; rank 1. | Pass |
+| 15 | Two verified choices: Köln Concert rank 1 and Gymnopédies with Erik Satie credit rank 9. Other candidates omitted. Mood fit not audio-verified; catalogue ranking remains weak for the classical result. | Partial |
+| 16 | Portraits/Maribou State, Everyday/Tourist and A Moment Apart/ODESZA all verified and rank 1. Requested Bonobo-like preferences retained; energy fit remains subjective. | Partial musical fit |
+| 17 | Solace/Sarah McLachlan verified, rank 1, catalogue date 1991-09-10. Unsupported candidates omitted; deterministic 1990–1999 preference retained. Acoustic/vocal properties not audio-verified. | Partial musical fit; identity/date pass |
+| 18 | Midnight Blue/Kenny Burrell verified, rank 1 remaster. Other candidates omitted; instrumental/quiet fit not audio-verified. | Partial musical fit |
+| 19 | Without context, asks starting point and retains preferences. With actual Bonobo brief, preserves all five preferences and verifies Locked/Four Tet, Apollo/Tourist and Apricots/Bicep, all rank 1. Vocal/energy fit disclosed as unverified. | Partial musical fit; context pass |
+| 20 | Asks clarification; no fabricated music. | Pass |
+
+Core assessment: **14 pass, 6 partial, 0 fail** under the stated evidence rubric. This is not a claim of measured acoustic relevance. Explicit Grace-album and Back-in-Black-track probes both pass at rank 1. Blue → Joni Mitchell correctly retains the title and asks album vs song; answering album returns the verified Blue album at rank 1. No false identity or contradictory catalogue-era claim escaped in these observed responses.
+
+Discovery plus validation median **3,228.8 ms**, maximum **13,550.5 ms**. Thirty-eight pending-time snapshot checks: median **85.7 ms**, maximum **731.2 ms**. Twenty-two returned suggestions were independently searched and their leading detail read; none of these searches was empty. These timings combine provider, validation and polling overhead; they are not separately measured stage times. Raw evidence and configured policy/code provenance are in ignored `live-discovery-grounded.json`.
+
+After the run, a focused verifier correction preserves live/acoustic/instrumental/remix/re-recorded suffixes even when the same suffix also says remastered/deluxe. Fourteen focused verifier tests pass with the added mixed-suffix cases. The live matrix predates this narrow correction; no broad rerun is claimed for it. Remaining priorities are stage-level latency measurement, safe exact-name fast paths, catalogue ordering, and phone acceptance of the complete interaction. Playback was not exercised by this assessment.

@@ -17,8 +17,10 @@ def normalized(value):
 def base_title(value):
     # Edition suffixes may share a work identity. Live/acoustic/instrumental
     # versions are intentionally NOT collapsed into the original recording.
-    value = re.sub(r'\s*[\[(][^\])]*(?:remaster|deluxe|legacy|anniversary|expanded|special edition)[^\])]*[\])]\s*$',
-                   '', value, flags=re.I)
+    suffix = re.search(r'\s*[\[(]([^\])]+)[\])]\s*$', value)
+    if suffix and not re.search(r'\b(?:live|acoustic|instrumental|remix\w*|re[- ]?record\w*)\b', suffix[1], re.I):
+        if re.search(r'remaster|deluxe|legacy|anniversary|expanded|special edition', suffix[1], re.I):
+            value = value[:suffix.start()]
     return value.strip()
 
 
