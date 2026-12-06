@@ -7,8 +7,11 @@ import XCTest
         XCTAssertEqual(RuntimeMode.demoOnly, declared != "STILL_WATER_LIVE_BETA")
         if RuntimeMode.demoOnly { XCTAssertTrue(RuntimeMode.fixture) }
     }
-    func testFixturesAndPreviewNeverEnableSpeechCapture() {
-        XCTAssertFalse(RuntimeMode.speechEnabled)
+    func testSpeechCaptureMatchesTheLaunchedBuildMode() {
+        // Unit-test hosts need not inherit the runner's fixture environment.
+        // UI fixtures explicitly launch with --fixture; the live host stays enabled.
+        if RuntimeMode.demoOnly || RuntimeMode.fixture { XCTAssertFalse(RuntimeMode.speechEnabled) }
+        else { XCTAssertTrue(RuntimeMode.speechEnabled) }
     }
     func testPairingDiagnosticsIdentifyStageWithoutLeakingErrorData() {
         let secret = "secret-code-and-credential"
