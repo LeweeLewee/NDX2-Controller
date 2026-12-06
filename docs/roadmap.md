@@ -213,3 +213,6 @@ Preserved `docs/still-water/` byte-for-byte as supplied. Its iPhone-selection as
 
 
 **6 December - original B paper translation:** Current proposal is shoreline-concepts-v4. Judge the original B with its right curve shifted intact to the dotted limit, not another reshaped end. Exact boundary and independent insets replace v3 in the app-build handover. Next evidence remains paper registration/concealment/touch and actual microphone path before implementation.
+
+
+**6 December - flowing B height:** Active proposal is shoreline-concepts-v5, superseding v4. Next input is the paper-mask appearance, notch concealment and edge touch on the actual phone; microphone/channel validation remains required before final enclosure implementation.

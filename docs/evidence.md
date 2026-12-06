@@ -316,3 +316,6 @@ User-proposed 6.5 mm overlap on each outer phone edge gives a 137.9 × 62.7 mm n
 
 
 **6 December - original B translated intact:** v4 translates original v1 B right segments 2-5 by +4.359589 mm X. Left end segments 8-11 and spans 0/7 remain exact; only joining spans 1/6 lengthen. Analytic cubic rightmost X reaches +69.45 mm. Shape invariants, tangent joins, containment and independent content envelopes pass; source CAD unchanged. Original B aperture area increases from 86.3% to 89.3%; unlike v2/v3, the original end shapes are retained. No physical notch, touch or microphone result inferred.
+
+
+**6 December 2026 - shoreline v5:** Cubic top/bottom bows reach y=+/-31.85 mm; original left and translated right ends remain exact. Containment, tangent continuity and 2 mm-clearance software bands pass generator assertions. Aperture area is 90.7% versus v4 89.3%; seven source CAD hashes unchanged. PDF and review renders inspected. No acoustic/touch/physical acceptance inferred.

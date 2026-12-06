@@ -1,0 +1,31 @@
+# B Drift pool: flowing top and bottom
+
+6 December 2026. The user rejects unnecessary top/bottom masking and clarifies that these edges should flow naturally rather than become dead straight. This v5 proposal supersedes v4; concept only, no final CAD or app implementation.
+
+![Previous and revised B](flowing-height-comparison.png)
+
+The two top spans and two bottom spans now form shallow cubic bows, reaching y=-31.85/+31.85 mm at their central junctions. Each joins the unchanged shoulder with the same tangent direction. Original B left-end segments 8-11 remain exact; right-end segments 2-5 retain their v4 translation of +4.359589 mm and unchanged shape. There are no straight top/bottom cuts and no new mirrored side crop. The centre gains approximately 1.05 mm per edge versus v4. The aperture retains 90.7% of the passed opening, up from 89.3%.
+
+The limit remains the passed 138.9 x 63.7 mm R6.5 aperture, not an independently measured active-pixel boundary. Zero-spacer seating, shell and retainers remain unchanged. The contour is inside that aperture and tangent-continuous; all seven CAD hashes match v4. No physical fit, touch or acoustic pass is inferred.
+
+[NOW, Library and quiet-water comparisons](printed-frame-comparison.png) retain the existing app layout. [Shell view](flowing-b-on-current-shell.png) uses the current unchanged CAD. Short-title NOW content and quiet water retain more background near the centre. Library edge controls and long titles still require layout against the proposed boundary and physical touch review; these fixtures do not prove usability.
+
+## Paper trial
+
+Print [paper-mask-trials.pdf](paper-mask-trials.pdf) at Actual size / 100%, check the 50 mm scale, cut the white opening and align the dashed passed opening/centre ticks. Tape to the case only. The left shore is removable for comparison. No spacers; do not seal the receiver with paper or tape. Front optics may be covered by user decision; effective voice pickup and an enclosed microphone path remain unverified.
+
+## App-build boundary
+
+Use [boundary-contract.json](boundary-contract.json) and [b-boundary.svg](b-boundary.svg), replacing v4. Full-screen mapping remains 896 x 414 pt, x/y aperture-centred mm. Visible centroid is (461.99,207.00) pt.
+
+The broad safe rectangle remains L88/R60/T43/B43 pt because unchanged shoulders limit its full width. These are not universal visible-screen margins. Full-bleed backgrounds use the complete aperture; local content can use the recovered upper/lower centre bands below. Apply actual UIKit safe-area requirements independently per edge; do not mirror or sum padding. All band rectangles include a provisional 2 mm contour clearance. Preserve hit-target sizes and use the exact contour for controls spanning multiple bands.
+
+| Band | Full-screen Y (pt) | Left inset (pt) | Right inset (pt) |
+| --- | --- | --- | --- |
+| upper_cap | 27.31-43.00 | 141 | 142 |
+| upper | 43.00-97.91 | 88 | 52 |
+| middle | 97.91-316.09 | 62 | 34 |
+| lower | 316.09-371.00 | 80 | 60 |
+| lower_cap | 371.00-386.69 | 170 | 113 |
+
+No final CAD or app implementation yet. Review the physical mask, notch concealment and microphone route before adopting the boundary. Existing microphone research remains in shoreline-concepts-v1.

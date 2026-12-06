@@ -185,3 +185,6 @@ This resumes physical mounting/interface design under the revised brief, not aut
 
 
 **D030 original B translation - 6 December 2026:** User specifies B Drift pool and asks to move its whole right-hand profile to the dotted aperture perimeter without changing either end shape. Use original v1 B, translate the right end rigidly and lengthen connecting spans. v2/v3 right-end redesigns are superseded. This is a concept-direction instruction; final CAD/app implementation remains unapproved.
+
+
+**D030 flowing height correction - 6 December 2026:** User rejects unnecessary top/bottom reduction and clarifies these edges should fit the design naturally, not be dead straight. v5 proposes shallow bows reaching the passed height limits while retaining v4 end profiles. Concept only; exact contour not physically accepted.

@@ -1,3 +1,5 @@
+> Superseded by [v5 flowing top/bottom refinement](../shoreline-concepts-v5/README.md). Historical right-end translation preserved.
+
 # B Drift pool: translate the right end intact
 
 6 December 2026. The user specifies **B Drift pool** and asks to move the entire right-hand profile to the dotted perimeter without changing either end shape. This revision uses the original named B from `shoreline-concepts-v1`, not the redesigned ends in v2/v3. Concept only: no final CAD or app implementation.

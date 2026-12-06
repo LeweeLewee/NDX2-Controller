@@ -22,16 +22,16 @@ from reportlab.pdfgen import canvas
 from reportlab.lib.units import mm
 from reportlab.lib.pagesizes import A4
 
-OUT = ROOT / 'docs/hardware/river-stone/iphone-mount/shoreline-concepts-v4'
+OUT = ROOT / 'docs/hardware/river-stone/iphone-mount/shoreline-concepts-v5'
 OUT.mkdir(exist_ok=True)
-TMP = ROOT / 'local/shoreline-concepts-v4'
+TMP = ROOT / 'local/shoreline-concepts-v5'
 TMP.mkdir(parents=True, exist_ok=True)
 SCREEN = Path(a.screens)
 W, H, PPM = 1792*25.4/326, 828*25.4/326, 326/50.8
 INK, PAPER = '#263735', '#f3f0e9'
 
-names = {'B':'Drift pool - right end translated'}
-descriptions = {'B':'Original B end shapes preserved. Right curve moved to the dotted limit.'}
+names = {'B':'Drift pool - flowing top and bottom'}
+descriptions = {'B':'Shallow flowing edges recover screen height. Both end profiles retained.'}
 source_contract=OUT.parent/'shoreline-concepts-v1/boundary-contract.json'
 original_b=json.loads(source_contract.read_text(encoding='utf-8'))['concepts']['B']
 source_curves={'B':np.array(original_b['cubic_beziers_mm'],float)}
@@ -75,7 +75,16 @@ for key, original_cs in source_curves.items():
     cs[6,:2]+=delta
     assert np.array_equal(cs[8:12],original_cs[8:12])
     assert np.allclose(cs[2:6]-delta,original_cs[2:6],atol=1e-12,rtol=0)
-    assert np.array_equal(cs[[0,7]],original_cs[[0,7]])
+    # Raise/lower the two central junctions to the passed height limit.
+    # Horizontal inner handles make shallow bows, not straight clipped edges.
+    # Keep shoulder endpoints and their tangent handles unchanged.
+    centre_x=right_shift_mm/2
+    cs[0,2]=[centre_x-20,-31.85];cs[0,3]=[centre_x,-31.85]
+    cs[1,0]=cs[0,3];cs[1,1]=[centre_x+20,-31.85]
+    cs[6,2]=[centre_x+20,31.85];cs[6,3]=[centre_x,31.85]
+    cs[7,0]=cs[6,3];cs[7,1]=[centre_x-20,31.85]
+    assert np.array_equal(cs[0,:2],original_cs[0,:2])
+    assert np.array_equal(cs[7,2:],original_cs[7,2:])
     assert abs(max_x(cs[2:6])-69.45)<1e-10
     for q,next_q in zip(cs,np.roll(cs,-1,axis=0)):
         assert np.allclose(q[-1],next_q[0])
@@ -97,7 +106,7 @@ for key, original_cs in source_curves.items():
     assert inset.covers(rounded_rect), (key,'rounded software inset violates edge margin')
     centroid=[poly.centroid.x,poly.centroid.y]
     bands={}
-    for band,y0,y1 in [('upper',-halfh,-17),('middle',-17,17),('lower',17,halfh)]:
+    for band,y0,y1 in [('upper_cap',-28,-halfh),('upper',-halfh,-17),('middle',-17,17),('lower',17,halfh),('lower_cap',halfh,28)]:
         rows=[inset.intersection(LineString([(-100,y),(100,y)])).bounds
               for y in np.linspace(y0,y1,501)]
         l=math.ceil((W/2+max(r[0] for r in rows))*PPM)
@@ -112,12 +121,13 @@ for key, original_cs in source_curves.items():
         'centroid_full_screen_pt':[round((centroid[0]+W/2)*PPM,2),round((centroid[1]+H/2)*PPM,2)],
         'content_edge_clearance_mm':2,'hardware_content_insets_pt':insets,
         'content_bands':bands,
-        'content_rectangle_method':'Original B safe vertical span retained; independent horizontal extents, no mirrored insets',
+        'content_rectangle_method':'Broad safe rectangle retained; centre content can extend into upper/lower cap bands; exact contour governs placement',
         'right_boundary':'Original v1 B segments 2..5 translated rigidly until outermost x meets 69.45 mm',
         'right_translation_mm':[right_shift_mm,0.],
         'unchanged_left_segments':[8,9,10,11],
         'translated_right_segments':[2,3,4,5],
-        'lengthened_join_segments':[1,6],
+        'flowing_top_bottom_segments':[0,1,6,7],
+        'top_bottom_extrema_mm':[-31.85,31.85],
         'source_boundary':'shoreline-concepts-v1/boundary-contract.json concepts.B',
         'right_trim_at_mid_height_mm':round(69.45-poly.intersection(LineString([(-100,0),(100,0)])).bounds[2],4),
         'screen_pt':[896,414],'screen_px':[1792,828],
@@ -125,7 +135,7 @@ for key, original_cs in source_curves.items():
     (OUT/f'{key.lower()}-boundary.svg').write_text(f'<svg xmlns="http://www.w3.org/2000/svg" width="150.9mm" height="75.7mm" viewBox="-75.45 -37.85 150.9 75.7"><path d="{svg_path(cs)}" fill="none" stroke="black" stroke-width="0.15"/></svg>',encoding='utf-8')
 
 contract={'status':'CONCEPT ONLY - B is the preferred direction; this refinement is not physically accepted or implemented',
- 'basis':'Original B Drift pool profiles retained; right end translated to passed aperture perimeter; zero spacers unchanged',
+ 'basis':'Original B end profiles retained; right end translated; top and bottom gently bowed to passed height limits; zero spacers unchanged',
  'coordinate_system':'Centre of current aperture; x right, y down; notch left; mm',
  'display_mapping':'Nominal centred panel from Apple 1792 x 828 at 326 ppi; not measured registration',
  'display_mm':[W,H],'points_per_mm':PPM,
@@ -167,7 +177,7 @@ for key in model:
       '',
       'Try NOW, Library and quiet water at your normal seated viewing angle.',
       'Check all four corners, left notch concealment, readable titles, Back and edge touches.',
-      'Original B end shapes retained. Right end moved outward; dashed outline is the passed limit.',
+      'Top and bottom flow to the height limit; both end profiles remain unchanged.',
       'Stop if the paper catches a gesture or contacts the display. Lift away; do not press it down.',
     ]
     for i,line in enumerate(lines):pdf.drawString(18*mm,(145-i*5.1)*mm,line)
@@ -249,27 +259,27 @@ if a.render:
     titlefont=ImageFont.truetype('C:/Windows/Fonts/segoeuib.ttf',38)
     font=ImageFont.truetype('C:/Windows/Fonts/segoeui.ttf',25)
     small=ImageFont.truetype('C:/Windows/Fonts/segoeui.ttf',21)
-    previous=original_b
+    previous=json.loads((OUT.parent/'shoreline-concepts-v4/boundary-contract.json').read_text(encoding='utf-8'))['concepts']['B']
     board=Image.new('RGB',(1960,1920),PAPER);d=ImageDraw.Draw(board)
-    d.text((40,20),'B Drift pool / move the curve, preserve its shape',font=titlefont,fill=INK)
-    d.text((40,80),'Original B on both sides. Right end translated outward; only the connecting spans lengthen.',font=font,fill=INK)
-    for col,label,outline in [(0,'Original B Drift pool',previous['cubic_beziers_mm']),
-                              (1,'Same B / right curve moved outward',None)]:
+    d.text((40,20),'B Drift pool / recover height with a natural flow',font=titlefont,fill=INK)
+    d.text((40,80),'Shallow top and bottom bows reach the passed height limits. Both end profiles stay unchanged.',font=font,fill=INK)
+    for col,label,outline in [(0,'Previous B / unnecessary height crop',previous['cubic_beziers_mm']),
+                              (1,'Revised B / flowing top and bottom',None)]:
         d.text((col*980+40,140),label,font=font,fill=INK)
         for row,state in enumerate(screens):
             board.paste(render('B',state,frame=True,outline=outline),(col*980,210+row*540))
             d.text((col*980+40,210+row*540),state,font=font,fill=INK)
     d.text((40,1850),'Concept only. Optics may be covered; microphone path and physical mask fit still require validation.',font=small,fill=INK)
     board.save(OUT/'printed-frame-comparison.png')
-    render('B','NOW',True).save(OUT/'translated-b-on-current-shell.png')
+    render('B','NOW',True).save(OUT/'flowing-b-on-current-shell.png')
     recovery=Image.new('RGB',(1960,760),PAPER);d=ImageDraw.Draw(recovery)
-    d.text((40,20),'B Drift pool / the same curve, moved to the limit',font=titlefont,fill=INK)
-    for col,label,outline in [(0,'Original B Drift pool',previous['cubic_beziers_mm']),
-                              (1,f'Right end moved {right_shift_mm:.2f} mm outward - same shape',None)]:
+    d.text((40,20),'B Drift pool / more screen, softly flowing edges',font=titlefont,fill=INK)
+    for col,label,outline in [(0,'Previous B / unnecessary height crop',previous['cubic_beziers_mm']),
+                              (1,'Revised B / shallow flowing top and bottom',None)]:
         recovery.paste(render('B','Quiet water',frame=True,outline=outline),(980*col,150))
         d.text((980*col+40,102),label,font=font,fill=INK)
-    d.text((40,710),'Both original end profiles retained. The right curve now touches the dotted aperture limit at its outermost point.',font=small,fill=INK)
-    recovery.save(OUT/'right-end-translation.png')
+    d.text((40,710),'End profiles unchanged. Top and bottom reach the available height naturally, without straight cuts.',font=small,fill=INK)
+    recovery.save(OUT/'flowing-height-comparison.png')
 
 # Evidence that concept generation did not rewrite released/proposed CAD.
 cad_paths=list((OUT.parent/'shell-study-v2').glob('*.stl'))+list((OUT.parent/'sample-v3r1').glob('*.stl'))
@@ -283,6 +293,8 @@ audit={'date':'2026-12-06','status':'Concept geometry checks only',
        'right_end_matches_original_B_after_translation':True,
        'right_translation_mm':right_shift_mm,
        'analytic_rightmost_x_mm':max_x(cs[2:6]),
+       'top_bottom_extrema_mm':[-31.85,31.85],
+       'top_bottom_control_points_inside_height_limits':bool(np.all(np.abs(cs[[0,1,6,7],:,1])<=31.85)),
        'nominal_screen_mm':[W,H],
        'cad_sha256':{str(f.relative_to(ROOT)).replace('\\','/'):hashlib.sha256(f.read_bytes()).hexdigest() for f in cad_paths},
        'render_basis':'Unchanged shell-study-v2/shell.stl; planar paper mask overlay, no final CAD',

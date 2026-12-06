@@ -1,0 +1,368 @@
+{
+  "status": "CONCEPT ONLY - B is the preferred direction; this refinement is not physically accepted or implemented",
+  "basis": "Original B end profiles retained; right end translated; top and bottom gently bowed to passed height limits; zero spacers unchanged",
+  "coordinate_system": "Centre of current aperture; x right, y down; notch left; mm",
+  "display_mapping": "Nominal centred panel from Apple 1792 x 828 at 326 ppi; not measured registration",
+  "display_mm": [
+    139.62208588957054,
+    64.51288343558281
+  ],
+  "points_per_mm": 6.417322834645669,
+  "mapping_to_full_screen_points": "u=(x+display_width_mm/2)*points_per_mm; v=(y+display_height_mm/2)*points_per_mm",
+  "software_rule": "Content envelope: componentwise max(hardware_content_insets_pt, actual UIKit safeAreaInsets + 8pt). Do not add both. Full-bleed field stays full screen. Preserve actual tap sizes; no implementation until mask selected.",
+  "centering": "Do not symmetrise the insets or translate the cutout back to the hidden phone centre. Align UI within the usable visible region; centroid_full_screen_pt is an optical reference, not a command to move every control. Placement within the stone can be judged separately at final CAD stage.",
+  "limits": [
+    "No exact Apple notch or optical field-of-view drawing obtained",
+    "2 mm content clearance is a trial margin, not finger validation",
+    "User permits covering front optics; microphone route remains unverified",
+    "Paper trials cannot validate a future enclosed acoustic duct"
+  ],
+  "concepts": {
+    "B": {
+      "name": "Drift pool - flowing top and bottom",
+      "cubic_beziers_mm": [
+        [
+          [
+            -48.00000000000001,
+            -29.999999999999996
+          ],
+          [
+            -38.00000000000001,
+            -31.299999999999997
+          ],
+          [
+            -17.820205466141942,
+            -31.85
+          ],
+          [
+            2.1797945338580575,
+            -31.85
+          ]
+        ],
+        [
+          [
+            2.1797945338580575,
+            -31.85
+          ],
+          [
+            22.179794533858058,
+            -31.85
+          ],
+          [
+            42.02625573438277,
+            -30.799999999999997
+          ],
+          [
+            52.35958906771611,
+            -29.499999999999996
+          ]
+        ],
+        [
+          [
+            52.35958906771611,
+            -29.499999999999996
+          ],
+          [
+            62.692922401049444,
+            -28.199999999999996
+          ],
+          [
+            63.52625573438277,
+            -27.916666666666664
+          ],
+          [
+            66.35958906771612,
+            -22.999999999999996
+          ]
+        ],
+        [
+          [
+            66.35958906771612,
+            -22.999999999999996
+          ],
+          [
+            69.19292240104944,
+            -18.08333333333333
+          ],
+          [
+            69.69292240104944,
+            -7.6666666666666625
+          ],
+          [
+            69.35958906771612,
+            4.853613660924537e-15
+          ]
+        ],
+        [
+          [
+            69.35958906771612,
+            4.853613660924537e-15
+          ],
+          [
+            69.02625573438279,
+            7.666666666666671
+          ],
+          [
+            67.19292240104944,
+            18.000000000000004
+          ],
+          [
+            64.35958906771612,
+            23.000000000000004
+          ]
+        ],
+        [
+          [
+            64.35958906771612,
+            23.000000000000004
+          ],
+          [
+            61.52625573438277,
+            28.000000000000004
+          ],
+          [
+            62.35958906771611,
+            28.700000000000003
+          ],
+          [
+            52.35958906771611,
+            30.000000000000004
+          ]
+        ],
+        [
+          [
+            52.35958906771611,
+            30.000000000000004
+          ],
+          [
+            42.35958906771611,
+            31.300000000000004
+          ],
+          [
+            22.179794533858058,
+            31.85
+          ],
+          [
+            2.1797945338580575,
+            31.85
+          ]
+        ],
+        [
+          [
+            2.1797945338580575,
+            31.85
+          ],
+          [
+            -17.820205466141942,
+            31.85
+          ],
+          [
+            -37.66666666666667,
+            30.800000000000004
+          ],
+          [
+            -48.00000000000001,
+            29.500000000000004
+          ]
+        ],
+        [
+          [
+            -48.00000000000001,
+            29.500000000000004
+          ],
+          [
+            -58.33333333333334,
+            28.200000000000003
+          ],
+          [
+            -59.16666666666667,
+            27.91666666666667
+          ],
+          [
+            -62.00000000000001,
+            23.000000000000004
+          ]
+        ],
+        [
+          [
+            -62.00000000000001,
+            23.000000000000004
+          ],
+          [
+            -64.83333333333333,
+            18.083333333333336
+          ],
+          [
+            -65.33333333333333,
+            7.666666666666671
+          ],
+          [
+            -65.0,
+            4.853613660924537e-15
+          ]
+        ],
+        [
+          [
+            -65.0,
+            4.853613660924537e-15
+          ],
+          [
+            -64.66666666666667,
+            -7.6666666666666625
+          ],
+          [
+            -62.83333333333334,
+            -17.999999999999996
+          ],
+          [
+            -60.00000000000001,
+            -22.999999999999996
+          ]
+        ],
+        [
+          [
+            -60.00000000000001,
+            -22.999999999999996
+          ],
+          [
+            -57.16666666666667,
+            -27.999999999999996
+          ],
+          [
+            -58.00000000000001,
+            -28.699999999999996
+          ],
+          [
+            -48.00000000000001,
+            -29.999999999999996
+          ]
+        ]
+      ],
+      "svg_path_mm": "M -48.0000,-30.0000 C -38.0000,-31.3000 -17.8202,-31.8500 2.1798,-31.8500 C 22.1798,-31.8500 42.0263,-30.8000 52.3596,-29.5000 C 62.6929,-28.2000 63.5263,-27.9167 66.3596,-23.0000 C 69.1929,-18.0833 69.6929,-7.6667 69.3596,0.0000 C 69.0263,7.6667 67.1929,18.0000 64.3596,23.0000 C 61.5263,28.0000 62.3596,28.7000 52.3596,30.0000 C 42.3596,31.3000 22.1798,31.8500 2.1798,31.8500 C -17.8202,31.8500 -37.6667,30.8000 -48.0000,29.5000 C -58.3333,28.2000 -59.1667,27.9167 -62.0000,23.0000 C -64.8333,18.0833 -65.3333,7.6667 -65.0000,0.0000 C -64.6667,-7.6667 -62.8333,-18.0000 -60.0000,-23.0000 C -57.1667,-28.0000 -58.0000,-28.7000 -48.0000,-30.0000 Z",
+      "bounds_mm": [
+        -65.0903805,
+        -31.85,
+        69.44996956771611,
+        31.85
+      ],
+      "area_mm2": 7991.0,
+      "percent_of_current_aperture_area": 90.7,
+      "centroid_mm": [
+        2.179795,
+        0.0
+      ],
+      "centroid_full_screen_pt": [
+        461.99,
+        207.0
+      ],
+      "content_edge_clearance_mm": 2,
+      "hardware_content_insets_pt": {
+        "left": 88,
+        "right": 60,
+        "top": 43,
+        "bottom": 43
+      },
+      "content_bands": {
+        "upper_cap": {
+          "y_interval_mm": [
+            -28,
+            -25.555828220858896
+          ],
+          "y_interval_full_screen_pt": [
+            27.314960629921213,
+            42.99999999999996
+          ],
+          "left_inset_pt": 141,
+          "right_inset_pt": 142
+        },
+        "upper": {
+          "y_interval_mm": [
+            -25.555828220858896,
+            -17
+          ],
+          "y_interval_full_screen_pt": [
+            42.99999999999996,
+            97.90551181102357
+          ],
+          "left_inset_pt": 88,
+          "right_inset_pt": 52
+        },
+        "middle": {
+          "y_interval_mm": [
+            -17,
+            17
+          ],
+          "y_interval_full_screen_pt": [
+            97.90551181102357,
+            316.09448818897636
+          ],
+          "left_inset_pt": 62,
+          "right_inset_pt": 34
+        },
+        "lower": {
+          "y_interval_mm": [
+            17,
+            25.555828220858896
+          ],
+          "y_interval_full_screen_pt": [
+            316.09448818897636,
+            371.0
+          ],
+          "left_inset_pt": 80,
+          "right_inset_pt": 60
+        },
+        "lower_cap": {
+          "y_interval_mm": [
+            25.555828220858896,
+            28
+          ],
+          "y_interval_full_screen_pt": [
+            371.0,
+            386.6850393700787
+          ],
+          "left_inset_pt": 170,
+          "right_inset_pt": 113
+        }
+      },
+      "content_rectangle_method": "Broad safe rectangle retained; centre content can extend into upper/lower cap bands; exact contour governs placement",
+      "right_boundary": "Original v1 B segments 2..5 translated rigidly until outermost x meets 69.45 mm",
+      "right_translation_mm": [
+        4.359589067716115,
+        0.0
+      ],
+      "unchanged_left_segments": [
+        8,
+        9,
+        10,
+        11
+      ],
+      "translated_right_segments": [
+        2,
+        3,
+        4,
+        5
+      ],
+      "flowing_top_bottom_segments": [
+        0,
+        1,
+        6,
+        7
+      ],
+      "top_bottom_extrema_mm": [
+        -31.85,
+        31.85
+      ],
+      "source_boundary": "shoreline-concepts-v1/boundary-contract.json concepts.B",
+      "right_trim_at_mid_height_mm": 0.0904,
+      "screen_pt": [
+        896,
+        414
+      ],
+      "screen_px": [
+        1792,
+        828
+      ],
+      "minimum_left_trim_mm_over_notch_band_y_plus_minus_18": 4.36
+    }
+  }
+}
