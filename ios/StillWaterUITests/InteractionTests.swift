@@ -88,7 +88,14 @@ final class InteractionTests: XCTestCase {
         XCTAssertTrue(search.exists)
         search.coordinate(withNormalizedOffset:CGVector(dx:0.1,dy:0.5)).tap()
         assertKeyboardDismissed(app)
-        XCTAssertTrue(app.buttons["filter-albums"].waitForExistence(timeout:5))
+        let choice = app.buttons["discovery-choice-0"]
+        XCTAssertTrue(choice.waitForExistence(timeout:5)); XCTAssertTrue(choice.isHittable)
+        XCTAssertFalse(app.buttons["filter-albums"].exists)
+        choice.tap()
+        XCTAssertTrue(app.buttons["filter-artists"].waitForExistence(timeout:5))
+        XCTAssertTrue(app.buttons.matching(NSPredicate(format:"identifier BEGINSWITH %@","row-inputs/tidal/artists/")).firstMatch.waitForExistence(timeout:5))
+        app.buttons["back"].tap()
+        XCTAssertTrue(choice.waitForExistence(timeout:5))
         app.buttons["back"].tap()
         expectLabel(record,"Start recording")
         XCTAssertTrue(field.waitForExistence(timeout:5)); field.tap(); field.typeText("Quiet piano\n")
@@ -107,9 +114,31 @@ final class InteractionTests: XCTestCase {
         let ready = XCTNSPredicateExpectation(predicate:NSPredicate(format:"enabled == true"),object:app.buttons["voice-search"])
         XCTAssertEqual(XCTWaiter.wait(for:[ready],timeout:8),.completed)
         app.buttons["voice-search"].tap()
-        XCTAssertTrue(app.buttons["filter-albums"].waitForExistence(timeout:5))
+        let choice = app.buttons["discovery-choice-0"]
+        XCTAssertTrue(choice.waitForExistence(timeout:5)); XCTAssertTrue(choice.isHittable)
+        choice.tap()
+        XCTAssertTrue(app.buttons["filter-artists"].waitForExistence(timeout:5))
+        XCTAssertTrue(app.buttons.matching(NSPredicate(format:"identifier BEGINSWITH %@","row-inputs/tidal/artists/")).firstMatch.waitForExistence(timeout:5))
+        app.buttons["back"].tap(); XCTAssertTrue(choice.waitForExistence(timeout:5))
         app.buttons["back"].tap(); expectLabel(record,"Start recording")
         XCTAssertFalse(app.buttons["voice-search"].exists)
+    }
+    func testDiscoveryViewportKeepsFooterTouchableAndCanExploreLastChoice() {
+        let app = XCUIApplication(); app.launchArguments = ["--fixture","--review-state","discovery-ready"]
+        XCUIDevice.shared.orientation = .landscapeLeft; app.launch()
+        let refine = app.buttons["discovery-refine"]
+        XCTAssertTrue(refine.waitForExistence(timeout:10)); XCTAssertTrue(refine.isHittable)
+        // This footer occupies the old offscreen third-row layout frame.
+        refine.tap()
+        XCTAssertTrue(app.buttons["voice-record"].waitForExistence(timeout:5))
+        app.buttons["back"].tap()
+        let scroll = app.scrollViews["discovery-scroll"]
+        XCTAssertTrue(scroll.waitForExistence(timeout:5)); scroll.swipeUp()
+        let last = app.buttons["discovery-choice-2"]
+        XCTAssertTrue(last.waitForExistence(timeout:5)); XCTAssertTrue(last.isHittable)
+        last.tap()
+        XCTAssertTrue(app.buttons["filter-artists"].waitForExistence(timeout:5))
+        XCTAssertTrue(app.buttons.matching(NSPredicate(format:"identifier BEGINSWITH %@","row-inputs/tidal/artists/")).firstMatch.waitForExistence(timeout:5))
     }
     func testFirstContactRevealsWithoutTransportCommand() {
         let app = XCUIApplication(); app.launchArguments = ["--fixture"]

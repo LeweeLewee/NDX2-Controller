@@ -6,6 +6,8 @@ struct AuditElement: Equatable {
     var id: String, frame: CGRect, fontSize: CGFloat, opacity: Double, tap: Bool, pill: Bool
     var scrollClipped = false, truncates = false
     var text = "", fontName = "ArialMT", maxLines = 1, tracking: CGFloat = 0
+    var viewport: CGRect?
+    var visibleFrame: CGRect { viewport.map { frame.intersection($0) } ?? frame }
 }
 struct CollectionOffsetKey: PreferenceKey {
     static var defaultValue: CGFloat = 0
@@ -272,6 +274,7 @@ struct StillWaterView: View {
     }
     private var discoveryResults: some View {
         ZStack(alignment:.topLeading) {
+            GeometryReader { viewport in
             ScrollView {
                 VStack(alignment:.leading,spacing:16) {
                     if model.context.discoveryPending {
@@ -297,7 +300,17 @@ struct StillWaterView: View {
                             .font(Design.font(18)).opacity(0.6).fixedSize(horizontal:false,vertical:true)
                     }
                 }.frame(maxWidth:.infinity,alignment:.leading).padding(.bottom,12)
-            }.frame(width:952,height:218).clipped().position(x:524,y:303)
+            }.accessibilityIdentifier("discovery-scroll")
+                .transformPreference(AuditKey.self) { elements in
+                    // A scroll row's layout frame may extend behind the fixed footer.
+                    // Record its actual viewport without hiding its intended target size.
+                    let bounds = viewport.frame(in:.named("canvas"))
+                    for index in elements.indices where elements[index].scrollClipped {
+                        elements[index].viewport = elements[index].viewport.map { $0.intersection(bounds) } ?? bounds
+                    }
+                }
+            }.frame(width:952,height:218).clipped().contentShape(Rectangle())
+                .audit("discovery-viewport").position(x:524,y:303)
             button(model.context.discovery == nil ? "Edit request" : "Refine",id:"discovery-refine",x:48,y:424,w:176,h:56,size:18) { model.refineDiscovery() }
             button("Search TIDAL directly",id:"discovery-literal",x:240,y:424,w:256,h:56,enabled:model.context.query.utf8.count <= 256,size:18) { model.search() }
             if model.context.discoveryError != nil {

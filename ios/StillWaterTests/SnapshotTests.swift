@@ -4,6 +4,18 @@ import UIKit
 @testable import StillWater
 
 @MainActor final class SnapshotTests: XCTestCase {
+    func testScrollAuditUsesVisibleIntersectionWithoutChangingTargetGeometry() {
+        let viewport = CGRect(x:48,y:194,width:952,height:218)
+        let target = CGRect(x:48,y:390,width:952,height:80)
+        let element = AuditElement(id:"partially-visible",frame:target,fontSize:26,opacity:1,tap:true,pill:false,scrollClipped:true,viewport:viewport)
+        XCTAssertEqual(element.frame,target)
+        XCTAssertEqual(element.visibleFrame,CGRect(x:48,y:390,width:952,height:22))
+        let outside = AuditElement(id:"outside",frame:CGRect(x:48,y:430,width:952,height:80),fontSize:26,opacity:1,tap:true,pill:false,scrollClipped:true,viewport:viewport)
+        XCTAssertTrue(outside.visibleFrame.isNull)
+        let footer = CGRect(x:48,y:424,width:176,height:56)
+        XCTAssertTrue(element.frame.intersects(footer),"The unclipped row intentionally demonstrates the original false overlap")
+        XCTAssertFalse(element.visibleFrame.insetBy(dx:-3.75,dy:-3.75).intersects(footer.insetBy(dx:-3.75,dy:-3.75)))
+    }
     func testPresenceMotionPhasesForVisualReview() async throws {
         for palette in ["sage","sand","slate"] {
             for phase in [0.0,4.0,8.0,12.0] {
@@ -92,7 +104,7 @@ import UIKit
             }
             XCTAssertEqual(image.cgImage?.width,1510); XCTAssertEqual(image.cgImage?.height,692)
             let attachment = XCTAttachment(image:image); attachment.name = "StillWater-\(state)-1510x692"; attachment.lifetime = .keepAlways; add(attachment)
-            let visible = elements.filter { $0.frame.intersects(CGRect(x:0,y:0,width:1048,height:480)) }
+            let visible = elements.filter { !$0.visibleFrame.isNull && !$0.visibleFrame.isEmpty && $0.visibleFrame.intersects(CGRect(x:0,y:0,width:1048,height:480)) }
             for e in visible {
                 if e.fontSize > 0 { XCTAssertGreaterThanOrEqual(e.fontSize,15,"\(state) \(e.id)") }
                 if !e.text.isEmpty { try assertTextFits(e,state:state) }
@@ -117,9 +129,21 @@ import UIKit
             }
             let taps = visible.filter { $0.tap }
             for i in taps.indices { for j in taps.indices where j > i {
-                XCTAssertFalse(taps[i].frame.insetBy(dx:0.25,dy:0.25).intersects(taps[j].frame.insetBy(dx:0.25,dy:0.25)),"Overlapping \(state): \(taps[i].id) / \(taps[j].id)")
-                XCTAssertFalse(taps[i].frame.insetBy(dx:-3.75,dy:-3.75).intersects(taps[j].frame.insetBy(dx:-3.75,dy:-3.75)),"Less than 8-unit target gap \(state): \(taps[i].id) / \(taps[j].id)")
+                XCTAssertFalse(taps[i].visibleFrame.insetBy(dx:0.25,dy:0.25).intersects(taps[j].visibleFrame.insetBy(dx:0.25,dy:0.25)),"Overlapping \(state): \(taps[i].id) / \(taps[j].id)")
+                XCTAssertFalse(taps[i].visibleFrame.insetBy(dx:-3.75,dy:-3.75).intersects(taps[j].visibleFrame.insetBy(dx:-3.75,dy:-3.75)),"Less than 8-unit target gap \(state): \(taps[i].id) / \(taps[j].id)")
             } }
+            if state == "discovery-ready" {
+                let viewport = try XCTUnwrap(elements.first { $0.id == "discovery-viewport" })
+                XCTAssertEqual(viewport.frame.minX,48,accuracy:0.5); XCTAssertEqual(viewport.frame.minY,194,accuracy:0.5)
+                XCTAssertEqual(viewport.frame.width,952,accuracy:0.5); XCTAssertEqual(viewport.frame.height,218,accuracy:0.5)
+                let choices = elements.filter { $0.id.hasPrefix("discovery-choice-") }
+                XCTAssertEqual(choices.count,3,"All choices keep layout audits, including rows below the viewport")
+                for choice in choices {
+                    XCTAssertEqual(choice.viewport,viewport.frame)
+                    if !choice.visibleFrame.isNull { XCTAssertLessThanOrEqual(choice.visibleFrame.maxY,viewport.frame.maxY) }
+                }
+                XCTAssertTrue(choices.contains { $0.frame.maxY > viewport.frame.maxY },"Exercise a real clipped scroll row")
+            }
             if ["library-albums","library-artists","library-playlists"].contains(state) {
                 let covers = visible.filter { $0.id.hasPrefix("library-cover-") }.sorted { $0.frame.minY == $1.frame.minY ? $0.frame.minX < $1.frame.minX : $0.frame.minY < $1.frame.minY }
                 XCTAssertGreaterThanOrEqual(covers.count,12)
