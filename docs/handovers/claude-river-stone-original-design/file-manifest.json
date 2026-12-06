@@ -1,0 +1,11 @@
+{
+  "purpose": "Original-design-led Claude build handover; no CAD modified",
+  "geometry_checkpoint": "e33118a",
+  "original_image_source": "docs/hardware/river-stone/iphone-mount/shoreline-concepts-v6/river-stone-appearance-concept.png",
+  "files": {
+    "01 - Original River Stone design.png": "200b9fa0ad2bde562a6c27f5dcf6baafaf97da851ac9994b96f3fa13a9b18c19",
+    "PASTE INTO CLAUDE.txt": "2769b7d33b082ebba963fefba79c8221b6abc774addf3140b07fcb36da878203",
+    "START HERE.md": "003da95226e0aafa8de20640ee8ee127da7d4cef85fc8a3e4d88425e3308520a",
+    "TECHNICAL REFERENCES.md": "6993d720e41368187770f7dd7ac044aa03a49f16291ab7776e0ecdfa68f45f13"
+  }
+}

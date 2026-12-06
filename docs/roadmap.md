@@ -238,3 +238,8 @@ Preserved `docs/still-water/` byte-for-byte as supplied. Its iPhone-selection as
 - Retained the v6 aperture and zero-spacer phone fit; checked actual final STL containment, contacts, service poses, acoustic path and wall samples.
 - Prepared the full shell at 45 degrees on the P1S bed, verified actual microphone/bed toolpaths and supplied the cover/keeper plate. Updated printing folder 04; 02/03 withdrawn.
 - Next physical evidence: the complete assembled prototype's form, finish, support cleanup, retention, voice performance, cable/charging behaviour and serviceability. No separate preliminary sample gate.
+
+
+### 6 December 2026 - next build assigned through Claude handover
+
+The next physical-design task is a fresh interpretation of the original River Stone image, with a slimmer surround and strong whole-body likeness. Claude handover: `docs/handovers/claude-river-stone-original-design/START HERE.md`; shared folder `Claude handover - River Stone`. Keep the proven local phone fit and functional aperture/acoustic requirements, while freeing the body and internal packaging from the previous model. Prototype-v3 is retained as an engineering checkpoint; final appearance remains unresolved.

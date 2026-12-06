@@ -354,3 +354,8 @@ The prior v4 exterior was rejected as too boxy; its earlier mesh/clearance passe
 Fresh v5 exports reload as single watertight volumes. Full-frame and front-pocket-band containment checks pass. Community-phone contact and sampled removal/tool checks pass at 0.001 mm3 tolerance. The microphone core and its connection to the opening, battery and cable reservations are clear. A 1,024-ray wall screen finds 1.005 mm at the tapered lower service rim, 1.899 mm next, and 1.996 mm first percentile; this is not a global minimum guarantee. The 45-degree upright 0.16 mm slice fits the P1S bed/excluded corner and has no model/support extrusion in the checked microphone air core. The shell 3MF retains its support blocker.
 
 Evidence: `hardware/river-stone/iphone-mount/shell-study-v5/`, `whole-form-v5/engineered-form-review.png`, and `full-prototype-v3/`. Current delivery: `printing/river-stone-whole-form-prototype-v3`, mirrored to workspace folder 04 with a hash manifest. Full assembly still needs physical finish/support removal, retention, voice and thermal observation. No printer or app was changed.
+
+
+## 6 December 2026 - user review and original-design Claude handover
+
+User describes the whole-body v5/prototype-v3 revision as better but still too bulky around the screen. Its offline engineering passes do not establish visual acceptance. User requests that Claude receive the original design and build from that. The handover supplies the exact approved image, a fresh-build brief, a separate index of mechanical evidence and a copyable prompt. No geometry, new fit claim or physical performance result is introduced. Source and delivered handover files are hash-matched.

@@ -1,0 +1,7 @@
+Build the original River Stone design shown in the handover image into a home-3D-printable iPhone 11 enclosure.
+
+Start here: C:\Users\lewis\OneDrive - Rocket Consulting Ltd\AI and GPT\Codex & Claude CoWork\Naim NDX2 Controller\Claude handover - River Stone\START HERE.md
+
+Treat the original image as the visual authority and build the body from it. Capture its natural curves and slim surround; the previous CAD still has too much bulk around the display. Use the proven phone-fit and hardware references as engineering constraints, while choosing your own modelling approach and internal layout. Preserve the zero-spacer fit, agreed screen opening and effective microphone path.
+
+Work in the repo identified in the handover. Compare actual CAD and the final exported shell with the original, refine until the likeness is strong, then deliver the checked full-prototype files and update the repo and printing folder. Continue until you need my input.
