@@ -219,3 +219,47 @@ These are individual observations, not a statistical speed guarantee. The candid
 Fresh musical requests remained useful: quiet piano produced one verified John Cage work, 1990s female/acoustic produced Lisa Loeb/Jewel/Shawn Colvin recordings with matching catalogue dates, and instrumental jazz produced Kind of Blue and The Sidewinder. No acoustic or vocal-content measurement is claimed. However, mini incorrectly answered a context-free comparative request with artists, and Blue → Joni Mitchell lost Blue for that refinement step. A later “album” answer recovered it, but the intervening wrong intent is a failure. The all-mini candidate is therefore **not accepted** merely for being faster.
 
 The revised candidate uses a narrow deterministic clarification for wholly comparative clauses without a starting brief, while leaving titles such as More Than Words, declared exact targets, named references and ordinary mood requests intact. This preflight response stays on the `ai` search-pipeline route with `model_ms=0`; it makes no provider call. Nonempty refinement context uses full GPT-5.4/low reasoning; fresh descriptions use mini/low, and the cache key uses the effective model. The same catalogue identity/date checks apply to both. Final live reruns are required before accepting that hybrid configuration.
+
+## Final hybrid acceptance and remaining limits
+
+Source `4b2d6a56494bc6290b8cc69cabc8fd1ca9703f4b` passed **228 local Python tests** and was deployed for a fresh matrix. The core 20, actual Bonobo refinement and explicit album/track checks completed under policy `726b1ac75fc3f79c6c9075e1a346208afc2ea219eb5a7a396290ccd9f12a08a5`. All ordinary catalogue resolutions in this final-source run succeeded. A subsequent Blue-context start received a local `URLError/OSError`, Windows error 10051 (network unreachable), after 34 ms and no server response. That start remains **unknown**, not a provider failure or success. It was not replayed; a health snapshot recovered in 322 ms.
+
+The unknown-text clarification contained one Hindi word inside otherwise English prose. The operator then appended only an English-prose instruction, preserving music names in their original language, through the live prompt file without restarting or changing pairing. The resulting policy is `5c96979cfb79f329ef1d04ef5b739c2780b3df94aa6d39fb377fd36082b9681b` (3,216 bytes). After the previous job deadline and retention had elapsed, fresh explicitly authorized Blue/Hello/unknown/Blue→Joni→album and artist/cache probes completed. The unknown clarification is now English; the contextual answer returns **Blue by Joni Mitchell**, not just the artist. This narrow copy-policy change was not represented as another complete 20-case run.
+
+| # | Final observation | Verdict |
+|---|---|---|
+| 1 | Jeff Buckley artist, rank 1; ambiguous tribute-title collision correctly goes through intent interpretation. | Pass |
+| 2 | Grace/Jeff Buckley album, rank 1; bare request assumes album type while exposing it. | Partial ambiguity |
+| 3 | Hallelujah/Jeff Buckley track, rank 1. | Pass |
+| 4 | Lowercase repeat reuses the verified artist plan, no model/catalogue calls. | Pass |
+| 5 | Björk artist, rank 1. | Pass |
+| 6 | Sigur Rós artist, rank 1. | Pass |
+| 7 | Back in Black asks album versus track; explicit track probe resolves rank 1. | Pass clarification |
+| 8 | Radioh asks for confirmation and mentions Radiohead instead of selecting the lower-ranked RadioH artist. | Pass clarification |
+| 9 | Woman/Rhye album, rank 1; bare type assumption remains visible. | Partial ambiguity |
+| 10 | Open/Rhye track, rank 1, catalogue-only route. | Pass |
+| 11 | Blue asks for artist/work detail; fresh full-model Joni answer resolves the Blue album, rank 1. | Pass |
+| 12 | Hello asks for artist/detail but still mentions a possible greeting in this music app. No wrong selection. | Partial wording |
+| 13 | Kind of Blue/Miles Davis, rank 1 edition, catalogue-only route. | Pass |
+| 14 | Teardrop/Massive Attack track, rank 1 with matching credits. | Pass |
+| 15 | Three verified classical piano works by Satie, Debussy and Chopin; all rank 1. Quietness/audio fit not measured. | Partial musical fit |
+| 16 | Verified Tycho, ODESZA and Emancipator artists, all rank 1; useful broad recommendations, less specific than prior full-model recording choices. | Partial musical fit/specificity |
+| 17 | Tigerlily, Fumbling Towards Ecstasy and Little Earthquakes match credited artists and catalogue dates 1995-06-20, 1993-10-22 and 1992-02-21. Acoustic/vocal properties remain unverified; the provider softened acoustic to acoustic-leaning in preferences while original intent remains in the summary. | Partial musical fit; identity/date pass |
+| 18 | Kind of Blue and The Sound of Sonny verified, rank 1; instrumental/quiet fit not audio-measured. | Partial musical fit |
+| 19 | No context gives immediate deterministic clarification with both preferences retained. Actual Bonobo context preserves all five preferences and verifies Glue/Bicep, Midnight/Lane 8 and Sleepless/Flume, all rank 1. | Partial musical fit; context pass |
+| 20 | Unknown text asks for a clearer music request, with no fabricated result. Fresh copy-policy probe is fully English. | Pass after copy correction |
+
+Evidence assessment: **12 pass, 8 partial, 0 blocking identity/date/context failures**. This is a recommendation for the next **TestFlight acceptance build**, not a claim that all musical qualities or wording are perfect. Relative to the grounded full-model baseline, hard identity/date and contextual gates remain intact. Bare-type assumptions, Hello wording, artist-level specificity and subjective musical fit remain explicit limitations. The former all-mini Blue-context failure is corrected by the full-model contextual route. No playback, queue or volume commands were issued, so phone playback acceptance remains separate.
+
+| Same request | Full-model baseline total ms | Final total ms | Final model ms | Final catalogue/exact ms |
+|---|---:|---:|---:|---:|
+| bare Jeff Buckley | 3,606 | 4,848 | 2,711 | 1,187 exact precheck + 348 validation |
+| explicit Grace album | 2,476 | 537 | 0 | 347 exact |
+| explicit Back in Black track | 2,577 | 764 | 0 | 520 exact |
+| quiet piano | 8,858 | 5,888 | 2,955 | 2,024 validation |
+| Bonobo-like, more upbeat | 10,798 | 4,863 | 3,068 | 1,254 validation |
+| contextual refinement | 8,288 | 11,828 | 9,542 | 1,504 validation |
+
+The exact album/track paths and fresh descriptive samples improved materially. Ambiguous bare names can be slower because the conservative precheck precedes AI. Full-model refinement is retained for quality and remains variable; it did **not** improve in this sample. The native polling update can reduce result-pickup delay but cannot remove model time. The explicit artist probe took 736 ms; its case-insensitive warm repeat took 415 ms with **2 ms server provider time** and no model/catalogue work. The remaining warm latency was mostly status pickup, not recomputation.
+
+Across the final source's completed matrix and targeted probes: **30 completed jobs plus one preserved unknown start**, median observed discovery **3,107.5 ms**, maximum **11,828.3 ms**. Eighty-two snapshot probes had median **82.6 ms**, maximum **354.1 ms**. Thirty returned queries were independently searched and their leading details read; zero searches were empty. Bridge scheduling overhead was 0–1 ms. These are PC-observed Pi API timings including polling, not physical-phone rendering measurements. Evidence files: ignored `live-discovery-final-hybrid.json` and `live-discovery-final-english-policy.json`; earlier rejected runs remain separate. No further live request is pending.
