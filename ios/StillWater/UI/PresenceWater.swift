@@ -1,11 +1,12 @@
 import SwiftUI
+import UIKit
+import CoreImage
 
-// Natural mineral detail is bundled once; only translucent reflected light moves.
-// No camera drift, expanding rings, sensors or network work.
+// The approved riverbed is stationary. Only the light already in that image moves.
 struct PresenceWater: View {
     let palette: FieldPalette
     var animated = true
-    // Deterministic phases for native motion-strip review; never set by production UI.
+    // Deterministic phases for native review; never set by production UI.
     var reviewTime: TimeInterval?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var epoch = Date()
@@ -13,68 +14,90 @@ struct PresenceWater: View {
     var body: some View {
         GeometryReader { geometry in
             ZStack {
-                Image("PresenceRiverbed")
-                    .resizable().interpolation(.high).scaledToFill()
-                    .frame(width:geometry.size.width,height:geometry.size.height)
-                    // The approved note preview already includes the sage field treatment.
-                    // Restore its source midtones before applying the selected app palette.
-                    .clipped().saturation(0).brightness(0.06)
-                    .colorMultiply(palette.light.color)
-                palette.mid.color.opacity(0.12).blendMode(.softLight)
                 if animated && !reduceMotion && reviewTime == nil {
                     TimelineView(.periodic(from:epoch,by:1.0/12)) { timeline in
-                        reflectedLight(time:max(0,timeline.date.timeIntervalSince(epoch)))
+                        riverbed(size:geometry.size,time:max(0,timeline.date.timeIntervalSince(epoch)))
                     }
-                } else { reflectedLight(time:reviewTime ?? 3.0) }
+                } else {
+                    riverbed(size:geometry.size,time:reduceMotion ? 0 : reviewTime ?? 0)
+                }
+                palette.mid.color.opacity(0.12).blendMode(.softLight)
                 LinearGradient(colors:[palette.dark.color.opacity(0.12),.clear,palette.dark.color.opacity(0.18)],
                                startPoint:.topLeading,endPoint:.bottomTrailing)
             }.clipped()
         }.allowsHitTesting(false).accessibilityHidden(true)
     }
 
-    private func reflectedLight(time: TimeInterval) -> some View {
-        Canvas { context, size in
-            context.scaleBy(x:size.width/1048,y:size.height/480)
-            reflections(context,time:time)
-        }.blur(radius:12)
+    private func riverbed(size: CGSize, time: TimeInterval) -> some View {
+        let source = Image("PresenceRiverbed")
+            .resizable().interpolation(.high).scaledToFill()
+            .frame(width:size.width,height:size.height).clipped()
+        return Group {
+            if let mask = PresenceLightMask.image {
+                source.colorEffect(ShaderLibrary.presenceRefraction(
+                    .boundingRect, .float(time.truncatingRemainder(dividingBy:24)),
+                    .image(Image(uiImage:mask))))
+            } else {
+                // Preserve the approved still if light-mask construction fails.
+                source
+            }
+        }
+        // Retain the approved selected-palette treatment after light reconstruction.
+        .saturation(0).brightness(0.06).colorMultiply(palette.light.color)
     }
+}
 
-    private func reflections(_ context: GraphicsContext, time: Double) {
-        let bounds = CGRect(x:0,y:0,width:1048,height:480)
-        // Open, asymmetric folds of light. Independent phases avoid a repeated
-        // pulse; wide translucent edges dissolve into the water.
-        for i in 0..<4 {
-            let seed = Double(i)*2.37
-            let drift = sin(time*0.24+seed)*64
-            let origin = -140+Double(i)*155+drift
-            var light = context
-            light.translateBy(x:0,y:origin)
-            light.rotate(by:.degrees(14))
-            var ribbon = Path()
-            ribbon.move(to:CGPoint(x:-160,y:8))
-            ribbon.addCurve(to:CGPoint(x:420,y:20+sin(time*0.21+seed)*48),
-                            control1:CGPoint(x:80,y:-48+cos(time*0.18+seed)*36),
-                            control2:CGPoint(x:260,y:90))
-            ribbon.addCurve(to:CGPoint(x:1200,y:-36),
-                            control1:CGPoint(x:680,y:-65),control2:CGPoint(x:880,y:72+drift))
-            ribbon.addLine(to:CGPoint(x:1200,y:40))
-            ribbon.addCurve(to:CGPoint(x:420,y:58+sin(time*0.21+seed)*48),
-                            control1:CGPoint(x:870,y:122+drift),control2:CGPoint(x:710,y:-18))
-            ribbon.addCurve(to:CGPoint(x:-160,y:76),
-                            control1:CGPoint(x:250,y:132),control2:CGPoint(x:90,y:4))
-            ribbon.closeSubpath()
-            light.fill(ribbon,with:.linearGradient(Gradient(stops:[
-                .init(color:.clear,location:0),
-                .init(color:palette.light.color.opacity(0.38+0.04*sin(time*0.19+seed)),location:0.5),
-                .init(color:.clear,location:1)]),startPoint:CGPoint(x:0,y:-55),endPoint:CGPoint(x:0,y:150)))
+// Built once from the approved asset, not once per frame or on each appearance.
+// A band-pass retains broad bright caustic crests and rejects fine mineral grain.
+// The source asset is neither repainted nor spatially displaced.
+enum PresenceLightMask {
+    static let width = 1024
+    static let height = 469
+    static let image: UIImage? = make()
+
+    private static func make() -> UIImage? {
+        guard let source = UIImage(named:"PresenceRiverbed") else { return nil }
+        let size = CGSize(width:CGFloat(width),height:CGFloat(height))
+        let format = UIGraphicsImageRendererFormat(); format.scale = 1; format.opaque = true
+        let resized = UIGraphicsImageRenderer(size:size,format:format).image { _ in
+            source.draw(in:CGRect(origin:.zero,size:size))
         }
-        for i in 0..<3 {
-            let seed = Double(i)*2.13
-            let center = CGPoint(x:150+Double(i)*360+sin(time*0.18+seed)*135,
-                                 y:170+cos(time*0.21+seed)*125)
-            context.fill(Path(bounds),with:.radialGradient(Gradient(colors:[
-                palette.light.color.opacity(0.17+0.035*sin(time*0.17+seed)),.clear]),
-                center:center,startRadius:0,endRadius:240))
+        guard let cgImage = resized.cgImage else { return nil }
+        let extent = CGRect(origin:.zero,size:size)
+        let input = CIImage(cgImage:cgImage).clampedToExtent()
+        let context = CIContext(options:[.cacheIntermediates:false])
+        let colorSpace = CGColorSpaceCreateDeviceRGB()
+        func blurred(_ radius: Double) -> [UInt8] {
+            var bytes = [UInt8](repeating:0,count:width*height*4)
+            let filtered = input.applyingFilter("CIGaussianBlur",parameters:[kCIInputRadiusKey:radius]).cropped(to:extent)
+            bytes.withUnsafeMutableBytes { buffer in
+                context.render(filtered,toBitmap:buffer.baseAddress!,rowBytes:width*4,
+                               bounds:extent,format:.RGBA8,colorSpace:colorSpace)
+            }
+            return bytes
         }
+        let fine = blurred(2), broad = blurred(11)
+        var pixels = [UInt8](repeating:0,count:width*height*4)
+        for index in stride(from:0,to:pixels.count,by:4) {
+            func luma(_ p: [UInt8]) -> Double {
+                0.2126*Double(p[index])+0.7152*Double(p[index+1])+0.0722*Double(p[index+2])
+            }
+            // The note is geometry, not a caustic. Exclude its bevel with a soft
+            // asset-space guard so it cannot leak into the displaced light mask.
+            let pixel = index/4
+            let dx = (Double(pixel%width)/Double(width)-0.532)/0.022
+            let dy = (Double(pixel/width)/Double(height)-0.785)/0.055
+            let feather = max(0,min(1,(hypot(dx,dy)-1)/0.6))
+            let guardWeight = feather*feather*(3-2*feather)
+            let light = UInt8(max(0,min(255,(luma(fine)-luma(broad)-3)*4))*guardWeight)
+            pixels[index] = light; pixels[index+1] = light; pixels[index+2] = light
+            pixels[index+3] = 255
+        }
+        guard let provider = CGDataProvider(data:Data(pixels) as CFData),
+              let mask = CGImage(width:width,height:height,bitsPerComponent:8,bitsPerPixel:32,
+                bytesPerRow:width*4,space:colorSpace,
+                bitmapInfo:CGBitmapInfo(rawValue:CGImageAlphaInfo.premultipliedLast.rawValue),
+                provider:provider,decode:nil,shouldInterpolate:true,intent:.defaultIntent) else { return nil }
+        return UIImage(cgImage:mask,scale:1,orientation:.up)
     }
 }

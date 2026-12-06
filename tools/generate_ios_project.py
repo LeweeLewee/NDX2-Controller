@@ -38,13 +38,14 @@ def generate(check=False):
             if path.suffix == '.xcassets': filetype = 'folder.assetcatalog'
             elif path.suffix == '.xcprivacy': filetype = 'text.xml'
             elif path.suffix == '.swift': filetype = 'sourcecode.swift'
+            elif path.suffix == '.metal': filetype = 'sourcecode.metal'
             elif path.suffix in ('.ttf', '.otf'): filetype = 'file'
             elif path.suffix in ('.txt', '.json'): filetype = 'text'
             else: continue
             file_id = ref(relative, lastKnownFileType=filetype, path=relative, sourceTree='<group>')
             files.append(file_id)
             build = put(relative + ':build', isa='PBXBuildFile', fileRef=file_id)
-            (source_build if path.suffix == '.swift' else resource_build).append(build)
+            (source_build if path.suffix in ('.swift', '.metal') else resource_build).append(build)
         groups.append(put(name+':group', isa='PBXGroup', children=files, name=name, sourceTree='<group>'))
         sources = put(name+':sources', isa='PBXSourcesBuildPhase', buildActionMask=2147483647, files=source_build, runOnlyForDeploymentPostprocessing=0)
         resources = put(name+':resources', isa='PBXResourcesBuildPhase', buildActionMask=2147483647, files=resource_build, runOnlyForDeploymentPostprocessing=0)

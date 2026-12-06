@@ -174,3 +174,61 @@ no layout defect was observed. Other screens including Dark match build 36 pixel
 Bundled asset is now 2.05 MB compressed, approximately 6.3 MB decoded. Animation
 remains bounded at 12 updates/second and stops in Reduce Motion/static review states.
 Physical motion quality, seated-distance readability and power usage remain open.
+
+## Coherent refraction candidate — 6 December 2026 (not released)
+
+User feedback after build 41: the approved still's caustics look natural, but the
+four moving ribbons and three radial glows suggest additional independent lights.
+This candidate removes those overlays. It keeps the approved riverbed PNG exactly
+unchanged (SHA-256 `3af9fa8a9ed1ebe86c32c93d0b745a5a9b83b733ac1d5ba451fc73714778a111`).
+
+`PresenceLightMask` derives and caches a 1024 × 469 light-only approximation from
+that image: two blurred luminance scales isolate bright caustic crests while
+rejecting fine stone grain. A feathered exclusion protects the engraved note's
+bevel from being mistaken for illumination. The source texture is never displaced.
+`PresenceRefraction.metal` subtracts that lighting at its original position and
+adds the same lighting sampled through a single continuous, directional water
+field. Both harmonics belong to that field; there are no moving light origins,
+new projected patterns, camera drift or stone transforms. Displacement is bounded
+by 7.8 mask pixels and the motion repeats continuously every 24 seconds at 12 fps.
+This is an image-based approximation of refraction, not a recovered 3D scene or
+ray-traced physical simulation.
+
+Palette treatment, tap-to-wake, timeout, idle state transitions and the aperture
+are unchanged. Reduce Motion uses the unanimated approved lighting (phase zero).
+Failure to build the mask falls back to the still. The derived mask is cached for
+the process and never re-extracted per animation frame. The shader performs two
+filtered light-texture samples per pixel; native resource measurements remain due.
+
+Review artifacts in the candidate worktree's ignored folder:
+`local/presence-refraction-review/`:
+
+- `coherent-water-prototype.mp4`: 24-second, 800 × 366 algorithm preview; 604 KB.
+- `index.html`: self-contained interactive WebGL preview, original-light hold
+  comparison, timeline and all three palettes.
+- `phase-contact-sheet.jpg`: inspected phases 0, 4, 8, 12, 18 and 23.9 seconds.
+- `derived-light-mask.png`: inspection of the extracted existing light crests.
+- `coherent-water-prototype.gif`: same loop, much larger; prefer the MP4.
+
+Reproduce using `python tools/preview_presence_refraction.py --gif` (Pillow).
+The preview uses Pillow filtering / browser colour handling, whereas native uses
+Core Image / SwiftUI / Metal. Video palette treatment is approximate. These are
+**prototype artifacts, not native captures**. Browser opening of the local HTML
+was denied by browser URL policy, so interactive browser operation was not tested.
+Representative rendered frames were inspected directly. The 6-second prototype
+mean RGB delta is approximately 0.86/255; the guarded note centre is unchanged,
+and the final-frame-to-first-frame mean difference is 0.03/255.
+
+Validation completed: generated Xcode project consistency, all 11 offline iOS
+project/distribution tests, unchanged approved asset digest, and `git diff --check`.
+The build generator now includes `.metal` files in the Sources phase. Native
+shader compilation, texture alignment/colour-space comparison, all-palette native
+captures, first-use mask timing, GPU/energy use and iPhone aesthetic acceptance
+are **pending**. The existing whole-region UI motion assertion was not weakened;
+its >1/255 mean threshold may reject this deliberately local movement. Inspect
+native captures and use meaningful caustic-region/stationary-note evidence before
+changing that assertion. No TestFlight release or remote branch push was made.
+
+Apple API references:
+[Shader image arguments](https://developer.apple.com/documentation/swiftui/shader/argument/image(_:))
+and [colour effects](https://developer.apple.com/documentation/swiftui/view/coloreffect(_:isenabled:)).
