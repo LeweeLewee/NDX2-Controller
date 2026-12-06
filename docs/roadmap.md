@@ -676,3 +676,24 @@ Blue/Hello ambiguity verified against different native performers. Natural-langu
 constraint/refinement support absent fromactual app flow. No playback/library/account
 mutations, new enrollments or OpenAI requests. Metadata-only TIDAL correction is
 assigned independently while the OpenAI reuse/create choice remains pending.
+
+
+**6 December independent metadata correction integrated:** `be0742b` retains
+credited artists in album/track search results using batched nested TIDAL includes.
+Parent reviewed the diff and reran the five focused tests after integration; the
+isolated full Python suite passed 184 tests after canonical generated-project
+normalisation for Windows line endings. Direct live catalogue comparison populated
+80/80 performer labels (previously 0/80), with identical IDs/rank and no additional
+page-request fanout. See [artist metadata](music-search-artist-metadata.md).
+No Pi deployment or native release yet. This fixes disambiguation, not the missing
+natural-language selector. The OpenAI reuse/create decision is still pending;
+no OpenAI requests or dependent implementation occurred.
+
+**Latest water preview — illumination only:** isolated `bf9d96b` provides
+`local/ios/presence-refraction/local/presence-refraction-review-v4/illumination-only-shimmer.gif`
+and MP4. Fixed source and mask coordinates; scalar illumination changes only on
+selected existing caustic ridges. Source pixels outside the mask and note centre
+are unchanged. Parent inspected crops/difference maps and showed the GIF. User
+perceptibility/aesthetic approval and actual phone at 2–3 m acceptance remain pending.
+ALL earlier spatial candidates are rejected, including native candidate `0217048`:
+do not merge or release it. v4 is preview-only, not a native implementation.
