@@ -1,0 +1,23 @@
+{
+  "status": "Concept geometry only",
+  "right_top_bottom_control_points_identical_to_v5": true,
+  "left_shoulder_endpoints_and_tangents_preserved": true,
+  "all_joins_tangent_continuous": true,
+  "minimum_notch_clearance_mm": 0.8445890755000107,
+  "notch_overlap_mm2": 0.0,
+  "remaining_clearance_after_0p2_registration_plus_0p2_print_allowance_mm": 0.4445890755000107,
+  "allowances_are_design_budget_not_measured": true,
+  "opening_area_lost_vs_v5_mm2": 65.93399560998114,
+  "passage_covers_entire_receiver_port_in_plan": true,
+  "passage_intersects_open_air_at_aperture": true,
+  "cad_sha256": {
+    "docs/hardware/river-stone/iphone-mount/shell-study-v2/cover.stl": "6fb60a2ac380bf99228478bf7c10539ad4df8b8a462f38f351f10c661c9a5477",
+    "docs/hardware/river-stone/iphone-mount/shell-study-v2/keeper--35-print.stl": "275690267bd37e906bb1fe9a5ab4df8a9af0e58ec9bbc0ca38a211250bb9243f",
+    "docs/hardware/river-stone/iphone-mount/shell-study-v2/keeper--35.stl": "6b18464e8c1d9388a933b98b6a24563fe46de9d1222ee641a7ec6115ae1b34c8",
+    "docs/hardware/river-stone/iphone-mount/shell-study-v2/keeper-0-print.stl": "1441ff085ea97cab120cce08dd896528c7e6c06ada5be7f7f0cc97d49e003c82",
+    "docs/hardware/river-stone/iphone-mount/shell-study-v2/keeper-0.stl": "4b48000e3b042f4c1b3d0e66b55bdb9b1ae279703b233ac3678c9b0faf7dbcb2",
+    "docs/hardware/river-stone/iphone-mount/shell-study-v2/shell.stl": "e18c4e510b4f38d89eb71507e6aeb0f6de5c6f3c10fcfb56aa1967a73b1df62e",
+    "docs/hardware/river-stone/iphone-mount/sample-v3r1/snug-frame-0p20-r6p5.stl": "6ec578f5ba631e2227d7e61527c9ff77fe91847ae8806879498b4cd696249199"
+  },
+  "acoustic_performance_verified": false
+}

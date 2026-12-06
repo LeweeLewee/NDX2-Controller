@@ -19,7 +19,7 @@ The earlier R3 paper pass is superseded by the later printed corner observation.
 
 ## Current working shell
 
-**6 December visual-design follow-up:** [B Drift pool v5](shoreline-concepts-v5/README.md) is the active concept: preserve both original end profiles and the right translation, recover top/bottom height with shallow flowing bows. Paper trial and NOW/Library/quiet-water comparisons are updated. No final CAD/app changes; zero spacers remain accepted. Front optics may be covered, voice acoustic performance remains unverified. Exact boundary and independent UI bands go to app-build before implementation.
+**6 December visual-design follow-up:** [B Drift pool v6](shoreline-concepts-v6/README.md) proposes a local left correction with 0.84 mm nominal notch clearance and a 10 x 1.5 mm under-lip acoustic passage. Right/top/bottom are exactly v5; zero spacers unchanged. The left bank needs a local 1.5 mm rise for the acoustic roof. Concept shown before CAD; physical angle/acoustic tests remain open.
 
 [Zero-spacer shell v2](shell-study-v2/README.md) replaces the earlier export-blocked study. Shell/cover/keeper STL round trips pass; actual-phone and sampled removal positions clear within numerical contact tolerance. The keepers preserve a 1.58 mm nominal rear-pad gap without front spacers. Plug, cable-turn and front USB reservations fit within the revised 221.1 × 145.3 × 105 mm exterior. Wall-depth screening and an offline P1S support slice are recorded; full-shell printing remains unreleased.
 

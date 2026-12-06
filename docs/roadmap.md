@@ -219,3 +219,6 @@ Preserved `docs/still-water/` byte-for-byte as supplied. Its iPhone-selection as
 
 
 **6 December - notch/mic correction required:** Actual Apple drawing check shows v5 does not fully conceal the notch and covers the front acoustic inlet. Resolve local left cover with tolerance and an explicit inlet/recess before final CAD/app adoption. Preserve zero spacers, right edge and flowing top/bottom. Acoustic testing still outstanding.
+
+
+**6 December - v6 review before CAD:** Review local left correction and raised-bank acoustic recess in shoreline-concepts-v6. Paper mask checks silhouette/registration only. Next engineering step after concept review is a small local acoustic/roof trial, including seated-angle concealment and actual voice search. Full shell CAD remains unchanged.

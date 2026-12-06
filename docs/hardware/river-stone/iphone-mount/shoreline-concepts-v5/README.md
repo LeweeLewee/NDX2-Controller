@@ -1,3 +1,5 @@
+> **Superseded for concept review:** [v6 local left correction and acoustic passage](../shoreline-concepts-v6/README.md). v5 remains the unchanged right/top/bottom reference.
+
 > **Actual-notch check, 6 December 2026:** [Apple dimensioned review](../notch-microphone-review-v1/README.md) supersedes the illustrative notch below. Current v5 leaves about 0.36 mm maximum black-notch exposure; the front-mic port is covered with no verified exterior acoustic route. Do not treat this boundary as complete.
 
 # B Drift pool: flowing top and bottom

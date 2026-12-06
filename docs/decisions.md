@@ -188,3 +188,6 @@ This resumes physical mounting/interface design under the revised brief, not aut
 
 
 **D030 flowing height correction - 6 December 2026:** User rejects unnecessary top/bottom reduction and clarifies these edges should fit the design naturally, not be dead straight. v5 proposes shallow bows reaching the passed height limits while retaining v4 end profiles. Concept only; exact contour not physically accepted.
+
+
+**D030 local notch/acoustic correction - 6 December 2026:** User authorizes revised concept hiding the notch with tolerance and providing a clear microphone path, with right/top/bottom unchanged and review before CAD. v6 proposes left middle +1.2 mm, minimum 0.84 mm nominal concealment, and 10 x 1.5 mm underside air passage with 1.2 mm roof. Local 1.5 mm left-bank buildup is a proposed implementation consequence, not a physically accepted exterior or acoustic pass.
