@@ -140,4 +140,48 @@ import XCTest
         XCTAssertEqual(m.voiceState,"idle"); XCTAssertTrue(m.transcript.isEmpty)
         _ = c
     }
+    func testRecognitionDiagnosticsDistinguishDictationAssetsAndServiceFailure() {
+        let cases: [(String,Int,String,String)] = [
+            ("kLSRErrorDomain",102,"speech files","L102"),
+            ("kLSRErrorDomain",201,"Enable Dictation","L201"),
+            ("kAFAssistantErrorDomain",1100,"still busy","A1100"),
+            ("kAFAssistantErrorDomain",1101,"service disconnected","A1101"),
+            ("kAFAssistantErrorDomain",1107,"service disconnected","A1107"),
+            ("kAFAssistantErrorDomain",1110,"No speech","A1110"),
+            ("kAFAssistantErrorDomain",1700,"Allow Speech Recognition","A1700")
+        ]
+        for (domain,code,guidance,label) in cases {
+            let failure = SpeechCaptureFailure.recognition(SpeechErrorReference(NSError(domain:domain,code:code)))
+            XCTAssertTrue(failure.message.contains(guidance)); XCTAssertTrue(failure.message.contains(label))
+        }
+        // The same number in an unrelated domain must not give a false diagnosis.
+        let unknown = SpeechErrorReference(NSError(domain:"other",code:201))
+        XCTAssertEqual(unknown.label,"Speech S201"); XCTAssertFalse(unknown.guidance.contains("Dictation"))
+    }
+    func testRecognitionDiagnosticsNeverExposeRawErrorContents() {
+        let secret = "private spoken query and system details"
+        let error = NSError(domain:secret,code:123,userInfo:[
+            NSLocalizedDescriptionKey:secret,NSUnderlyingErrorKey:NSError(domain:secret,code:201)
+        ])
+        let failure = SpeechCaptureFailure.recognition(SpeechErrorReference(error))
+        XCTAssertTrue(failure.message.contains("Speech S123")); XCTAssertFalse(failure.message.contains(secret))
+    }
+    func testAudioStartupFailureReportsStageAndDoesNotRetryOrPlay() async {
+        for stage in [AudioCaptureStage.setup,.activation,.input,.engine] {
+            let (m,c,d,t) = rig(); d.startFailure = .audioStartup(stage,code:-123)
+            m.startVoice(); await settle()
+            XCTAssertEqual(m.voiceState,"unavailable")
+            XCTAssertTrue(m.voiceMessage.contains("\(stage.rawValue) -123"))
+            XCTAssertEqual(d.authorizationCalls,1); XCTAssertEqual(d.starts,0)
+            XCTAssertTrue(t.mutations.isEmpty)
+            m.setTyping(true); XCTAssertTrue(m.voiceMessage.isEmpty); m.deactivate(); _ = c
+        }
+    }
+    func testRecognitionFailureAfterStartIsActionableWithoutAutomaticRetry() async {
+        let (m,c,d,t) = rig(); m.startVoice(); await settle()
+        d.receivers[0](.failed(.recognition(SpeechErrorReference(NSError(domain:"kLSRErrorDomain",code:201)))))
+        XCTAssertEqual(m.voiceState,"unavailable"); XCTAssertTrue(m.voiceMessage.contains("Enable Dictation"))
+        XCTAssertEqual(d.starts,1); XCTAssertTrue(t.mutations.isEmpty)
+        m.setTyping(true); XCTAssertTrue(m.voiceMessage.isEmpty); m.deactivate(); _ = c
+    }
 }

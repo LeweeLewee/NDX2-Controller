@@ -67,3 +67,26 @@ Physical voice acceptance remains pending. Install over the existing app; keep
 the existing pairing. No bridge, firmware, route or Windows fallback changes.
 Build 38 Presence phone acceptance is still open; simulator evidence does not
 establish real microphone accuracy, acoustic performance or phone aesthetic approval.
+
+
+**6 December physical voice failure under investigation:** user granted microphone
+permissions in build 41.1.0; a Stop button appears briefly, followed almost
+immediately by the generic capture error. No successful transcription is confirmed.
+This is a startup failure observation, not evidence of a microphone/hardware cause.
+Phone Dictation availability is being checked. Staged audio-start diagnostics and
+allowlisted Speech error-code guidance are prepared, with no raw system errors or
+transcripts logged. No automatic retries, cloud recognition or bridge changes.
+Eleven local project/distribution checks pass; native validation remains pending.
+
+Diagnostics distinguish microphone setup, activation, invalid input and engine
+startup from speech recognition failures. Recognizer errors preserve only an
+allowlisted family (L: local recognizer, A: assistant service, S: other) and numeric
+code. Apple documents L102 as missing assets, L201 as Siri/Dictation disabled,
+A1100 as busy, A1101/1107 as service disconnection, A1110 as no recognised speech,
+and A1700 as not authorised. Unknown domains cannot borrow a known domain's
+explanation. There is no assumption that A1101 means missing language files.
+Four synthetic tests cover classification, raw-error privacy, startup failures
+and actionable recognition failure without retries or playback. Two review states
+cover Dictation and service-error messages. These diagnostics are not proof of a
+fix for the physical-device failure.
+Reference: [Apple speech task errors](https://developer.apple.com/documentation/speech/sfspeechrecognitiontask/error).

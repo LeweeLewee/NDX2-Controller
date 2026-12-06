@@ -614,3 +614,13 @@ recognition accuracy, permission UX and microphone performance with room music/i
 the case remain open. Build 38 Presence phone acceptance is also still open. Existing
 pairing, automatic trust renewal, Pi bridge and Windows fallback are unchanged.
 No live player commands, bridge/firmware/route changes or credential changes.
+
+
+**6 December physical voice failure under investigation:** user granted microphone
+permissions in build 41.1.0; a Stop button appears briefly, followed almost
+immediately by the generic capture error. No successful transcription is confirmed.
+This is a startup failure observation, not evidence of a microphone/hardware cause.
+Phone Dictation availability is being checked. Staged audio-start diagnostics and
+allowlisted Speech error-code guidance are prepared, with no raw system errors or
+transcripts logged. No automatic retries, cloud recognition or bridge changes.
+Eleven local project/distribution checks pass; native validation remains pending.

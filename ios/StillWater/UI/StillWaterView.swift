@@ -554,7 +554,7 @@ struct StillWaterView: View {
         return ZStack(alignment:.topLeading) {
             header(recording || ready ? "" : "Find")
             if recording || ready || model.voiceState == "unavailable" {
-                label(recording ? "LISTENING · \(seconds) OF 0:30" : ready ? (model.transcript.isEmpty ? "NOTHING HEARD" : "STOPPED · \(seconds)") : "MICROPHONE UNAVAILABLE",id:"voice-state",x:204,y:40,w:632,h:24,size:15,alpha:0.7,caps:true,accent:true,align:.center)
+                label(recording ? "LISTENING · \(seconds) OF 0:30" : ready ? (model.transcript.isEmpty ? "NOTHING HEARD" : "STOPPED · \(seconds)") : "VOICE UNAVAILABLE",id:"voice-state",x:204,y:40,w:632,h:24,size:15,alpha:0.7,caps:true,accent:true,align:.center)
             }
             if recording { Ripples(reduce:reduceMotion || snapshot).frame(width:520,height:520).position(x:524,y:336).id(model.voiceSession).allowsHitTesting(false) }
             if !queryFocused && ((!recording && !ready) || !model.transcript.isEmpty) {

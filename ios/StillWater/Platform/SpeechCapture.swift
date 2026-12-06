@@ -1,8 +1,10 @@
 import AVFoundation
 import Speech
 
-enum SpeechCaptureFailure: Error {
+enum SpeechCaptureFailure: Error, Equatable {
     case speechPermission, microphonePermission, onDeviceUnavailable, interrupted, captureUnavailable
+    case recognition(SpeechErrorReference)
+    case audioStartup(AudioCaptureStage, code: Int?)
     var message: String {
         switch self {
         case .speechPermission: return "Allow Speech Recognition for Still Water in iPhone Settings, or type below."
@@ -10,6 +12,44 @@ enum SpeechCaptureFailure: Error {
         case .onDeviceUnavailable: return "On-device speech is unavailable for this phone’s language. You can type below."
         case .interrupted: return "Recording was interrupted. Tap the microphone to try again, or type below."
         case .captureUnavailable: return "Couldn’t capture speech. Tap the microphone to try again, or type below."
+        case let .audioStartup(stage, code):
+            let reference = code.map { "\(stage.rawValue) \($0)" } ?? stage.rawValue
+            return "Microphone couldn’t start (\(reference)). Tap to retry, or type below."
+        case let .recognition(reference):
+            return "\(reference.guidance) (\(reference.label))"
+        }
+    }
+}
+
+enum AudioCaptureStage: String { case setup, activation, input, engine }
+
+// Only an allowlisted family and numeric code leave the framework boundary.
+// Never display/log localizedDescription, userInfo or a transcript in diagnostics.
+struct SpeechErrorReference: Equatable {
+    enum Family: String { case local = "L", assistant = "A", other = "S" }
+    let family: Family
+    let code: Int
+    init(_ error: Error) {
+        let error = error as NSError
+        switch error.domain {
+        case "kLSRErrorDomain": family = .local
+        case "kAFAssistantErrorDomain": family = .assistant
+        default: family = .other
+        }
+        code = error.code
+    }
+    var label: String { "Speech \(family.rawValue)\(code)" }
+    var guidance: String {
+        switch (family, code) {
+        case (.local, 102): return "This language’s on-device speech files aren’t installed. You can type below."
+        case (.local, 201): return "Check Enable Dictation in Settings → General → Keyboard, or type below."
+        case (.local, 300): return "Speech recognition couldn’t start. Tap to retry, or type below."
+        case (.local, 301): return "Speech recognition was cancelled. Tap to retry, or type below."
+        case (.assistant, 1100): return "Speech recognition is still busy. Wait a moment, then tap to retry."
+        case (.assistant, 1101), (.assistant, 1107): return "The iPhone’s speech service disconnected. Tap to retry, or type below."
+        case (.assistant, 1110): return "No speech was recognised. Tap the microphone and try speaking again."
+        case (.assistant, 1700): return "Allow Speech Recognition for Still Water in iPhone Settings, or type below."
+        default: return "Speech recognition failed. Tap to retry, or type below."
         }
     }
 }
@@ -115,11 +155,13 @@ enum SpeechCaptureEvent {
         self.recognizer = recognizer
         let current = token
         let session = AVAudioSession.sharedInstance()
-        try session.setCategory(.record,mode:.measurement,options:[])
-        try session.setActive(true); sessionActive = true
+        do { try session.setCategory(.record,mode:.measurement,options:[]) }
+        catch { throw SpeechCaptureFailure.audioStartup(.setup,code:(error as NSError).code) }
+        do { try session.setActive(true); sessionActive = true }
+        catch { throw SpeechCaptureFailure.audioStartup(.activation,code:(error as NSError).code) }
         engine = AVAudioEngine()
         let input = engine.inputNode, format = input.outputFormat(forBus:0)
-        guard format.sampleRate > 0, format.channelCount > 0 else { throw SpeechCaptureFailure.captureUnavailable }
+        guard format.sampleRate > 0, format.channelCount > 0 else { throw SpeechCaptureFailure.audioStartup(.input,code:nil) }
         let req = SFSpeechAudioBufferRecognitionRequest()
         req.requiresOnDeviceRecognition = true; req.shouldReportPartialResults = true; req.taskHint = .search
         request = req
@@ -134,10 +176,13 @@ enum SpeechCaptureEvent {
                 }
             }
         }; tapped = true
-        task = recognizer.recognitionTask(with:req) { result,error in
+        task = recognizer.recognitionTask(with:req) { [weak self] result,error in
             Task { @MainActor in
+                guard let self, self.token == current else { return }
                 if let result { receive(.words(result.bestTranscription.formattedString,final:result.isFinal)) }
-                else if error != nil { receive(.failed(.captureUnavailable)) }
+                // A partial result and terminal error can arrive together.
+                // A completed result wins; otherwise surface the actual failure.
+                if let error, result?.isFinal != true { receive(.failed(.recognition(SpeechErrorReference(error)))) }
             }
         }
         for name in [AVAudioSession.interruptionNotification, AVAudioSession.routeChangeNotification,
@@ -156,7 +201,9 @@ enum SpeechCaptureEvent {
                 }
             })
         }
-        engine.prepare(); try engine.start()
+        engine.prepare()
+        do { try engine.start() }
+        catch { throw SpeechCaptureFailure.audioStartup(.engine,code:(error as NSError).code) }
     }
     func cancel() {
         token = UUID()
