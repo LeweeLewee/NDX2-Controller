@@ -665,3 +665,14 @@ Preserve bounded nonblocking reads, original observation expiry/account boundari
 unknown-write handling and no false “unsaved” claims from partial collections.
 Check Albums, Tracks, Artists and Playlists from Library, search and NOW links,
 including expiry and disconnect. No app/bridge code or running host changes yet.
+
+
+**Live selection baseline complete:** see
+[music-selection-api-evaluation-2026-12-06.md](music-selection-api-evaluation-2026-12-06.md).
+20 actual Pi search cases plus20 native metadata detail reads: all 40 HTTP 200/observed;
+intent/usefulness: 13 pass, 5 partial, 2 fail. Search median 519 ms, p95 642 ms, maximum 706 ms
+(desktop-to-Pi, not phone rendering). All 144 album/track result rows omitted artists;
+Blue/Hello ambiguity verified against different native performers. Natural-language
+constraint/refinement support absent fromactual app flow. No playback/library/account
+mutations, new enrollments or OpenAI requests. Metadata-only TIDAL correction is
+assigned independently while the OpenAI reuse/create choice remains pending.

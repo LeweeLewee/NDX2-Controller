@@ -615,3 +615,51 @@ MP4 up to 1/255). Parent inspected phase sheet and decoded GIF frame. User
 visibility/aesthetic acceptance pending; native code is NOT updated to this
 revision, no merge or TestFlight release. Do not infer native/device validation
 from the prototype. The preview generator is in the isolated refraction worktree.
+
+
+**6 December distance-aware water concepts (preview only):** user rejects v2 as
+too subtle on iPhone 11 at 2–3 m and requests a natural wave/current cause. Isolated
+sub-agent commit `e50f758` on `codex/presence-coherent-refraction` adds v3 preview
+generator/evidence only. A gentle river current (12 s) and B broad waves (10 s) move
+broader existing light crests with focusing coupled to the same travelling field.
+Parent showed both GIFs; source note centre unchanged, no source/camera transform.
+Decoded2s artwork change is~7.4–7.7/255 and survives 160 px thumbnail reduction;
+whole-frame mean luminance range<0.75/255. Thumbnail is a perceptibility proxy,
+not proof of actual 2–3 m phone visibility. No native integration/release; user
+choice and physical-distance acceptance pending. Artifacts are ignored under
+`local/ios/presence-refraction/local/presence-refraction-review-v3/`.
+
+**Parallel API evaluation requested:** user explicitly asks a second agent to
+run20 varied music-selection combinations and evaluate results. Agent
+`music_selection_evaluation` owns read-only live evaluation and a separate report;
+no playback/library/queue/volume changes, deployment or trust changes authorised.
+Initial code finding: app voice/typed Find uses literal TIDAL search; earlier
+natural-language recommendation service is not connected to Pi ConnectedBridge.
+Do not present semantic query handling as implemented. Live observations pending.
+
+
+**6 December latest direction supersedes v3 acceptance:** user rejects BOTH A/B
+previews as distorting the entire riverbed/rocks. Required effect is shimmering
+light, with stone geometry/texture/shadows/note fixed. Sub-agent now prepares a
+preview with no spatial image/mask transport: fixed caustic-ridge locations with
+coherent illumination modulation only. Must review difference masks and crops for
+mineral-texture contamination; no perfect baked-light separation is claimed.
+
+**Music selection is central; fix authorised:** user explicitly authorises fixing
+the missing natural-language music-selection flow. Baseline20 actual Pi searches
+completed; evaluation agent is finalising details/report. No implementation or
+live OpenAI requests yet: OpenAI API Key skill's mandatory reuse/create choice is
+pending after safe checks found no key in process, user and machine environment or
+project env/OpenAI-named files. Parent owns that single credential question; avoid
+duplicate requests. Read-only TIDAL evaluation and water preview can continue.
+
+
+**Live selection baseline complete:** see
+[music-selection-api-evaluation-2026-12-06.md](music-selection-api-evaluation-2026-12-06.md).
+20 actual Pi search cases plus20 native metadata detail reads: all 40 HTTP 200/observed;
+intent/usefulness: 13 pass, 5 partial, 2 fail. Search median 519 ms, p95 642 ms, maximum 706 ms
+(desktop-to-Pi, not phone rendering). All 144 album/track result rows omitted artists;
+Blue/Hello ambiguity verified against different native performers. Natural-language
+constraint/refinement support absent fromactual app flow. No playback/library/account
+mutations, new enrollments or OpenAI requests. Metadata-only TIDAL correction is
+assigned independently while the OpenAI reuse/create choice remains pending.
