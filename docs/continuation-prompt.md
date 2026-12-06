@@ -684,3 +684,16 @@ are unchanged. Parent inspected crops/difference maps and showed the GIF. User
 perceptibility/aesthetic approval and actual phone at 2–3 m acceptance remain pending.
 ALL earlier spatial candidates are rejected, including native candidate `0217048`:
 do not merge or release it. v4 is preview-only, not a native implementation.
+
+
+## 6 December 2026: AI search restoration deployment
+
+The user created replacement GitHub Actions secret `NAIM_NDX_CONTROLLER_OPENAI_SECRET_KEY` after the previous POC credential could not be located, then explicitly approved provisioning it on the Pi in `/config/private/openai.env`. It is not the recovered original credential. The one-time provisioning branch is `codex/ai-provision-20261206`; run 47680926317 succeeded. Only a CMS-encrypted configuration and source package were exported. The recipient public key was matched against the Pi certificate through the authenticated Home Assistant terminal. No plaintext API key was printed, stored in source, included in an app, or entered into browser/shell input.
+
+The key was decrypted directly on the Pi into an owner-only (0600) file. The prior local app source was backed up, and the bridge source at `b4aa294` was rebuilt successfully. The bridge reports started, protected and watchdog enabled. Before/after checks match both enrolled-device records and TLS certificate/private-key files. Windows fallback was untouched. No playback or volume commands were issued. This proves provisioning and service restart, not recommendation quality.
+
+The bridge now exposes authenticated, bounded asynchronous `discover`/`discovery_status` jobs. Native typed/voice Find presents a brief, up to three suggestions, explicit refinement and direct TIDAL fallback; selecting a suggestion searches the real catalogue and never starts playback automatically. Provider errors stay local to Find. Source `e6d7df0` includes viewport/hit auditing and updated UI tests after the first native run caught discovery scroll/audit overlap and old literal-search UI expectations. Native run 47680799788 passed 112 tests with zero failures/skips, the unsigned device archive check, and six iOS 26 TLS checks. Discovery ready/error/clarification/refinement screenshots were inspected. The first live 20-case evaluation completed 21 jobs without provider/transport failures, but recommendation quality defects require a prompt correction and targeted rerun. Do not call this released or phone-accepted yet.
+
+The physical shoreline v5 handover remains concept only, with no app boundary changes. Water animation and saved-status issues remain separate; no rejected water prototype was merged.
+
+**Physical handover correction:** main 32b0189, notch-microphone-review-v1, supersedes any claim that v5 fully conceals the notch. The actual Apple drawing exposes a small residual notch area and does not validate the proposed acoustic route. No app boundary or physical mapping changes are authorized by that handover.

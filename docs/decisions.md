@@ -381,3 +381,7 @@ in the existing screen. Preserve pairing, trust renewal, Pi/Windows fallback,
 artwork, Presence and all native playback constraints. No bridge/firmware/routes
 or live player mutations. Simulator lifecycle evidence and actual phone speech
 accuracy, permissions and microphone-in-case acceptance are separate gates.
+
+## D045 — Restore native AI music discovery through the paired bridge
+
+**Authorized 6 December 2026.** The user requested restoration of the original AI search, then created a replacement GitHub Actions secret and approved saving it on the Pi. The original POC key was not recovered. Typed text and reviewed on-device speech transcripts use bounded asynchronous discovery jobs on the existing authenticated bridge endpoint. Native Find presents suggestions, refinement and a literal TIDAL fallback; choosing a suggestion performs catalogue search and does not authorize playback. Provider credentials remain owner-only on the Pi. Existing phone enrollment, trust and Windows fallback remain unchanged. Metadata recommendations are not verified audio measurements. See [contract](music-discovery-contract.md) and [live assessment](music-discovery-live-restoration-2026-12-06.md).
