@@ -170,7 +170,8 @@ class VerificationTests(unittest.TestCase):
         response = {'status': 'completed', 'output': [{'type': 'message', 'content': [{'type': 'output_text', 'text': json.dumps(answer)}]}]}
         opener = Opener(response)
         catalog = Catalog({'Blue Joni Mitchell': page('albums', ('Blue', ['Joni Mitchell'], '1971-06-22'))})
-        result = MusicDiscovery('fixture', opener=opener, verifier=CatalogueVerifier(catalog=catalog)).discover('album Blue by Joni Mitchell')
+        provider = MusicDiscovery('fixture', opener=opener, verifier=CatalogueVerifier(catalog=catalog))
+        result = provider.discover('album Blue by Joni Mitchell')
         body = json.loads(opener.requests[0].data)
         self.assertEqual(body['reasoning'], {'effort': 'low'})
         self.assertEqual(body['max_output_tokens'], 3000)
@@ -182,6 +183,14 @@ class VerificationTests(unittest.TestCase):
         self.assertNotIn('artist', result['suggestions'][0])
         self.assertFalse(body['store']); self.assertNotIn('tools', body)
         self.assertEqual(opener.timeouts, [25])
+        self.assertEqual(provider.last_route, 'ai')
+        self.assertEqual(set(provider.last_timings_ms), {'model_ms', 'catalogue_ms', 'fast_path_ms', 'provider_total_ms'})
+        self.assertTrue(all(isinstance(x, (int, float)) and x >= 0 for x in provider.last_timings_ms.values()))
+        self.assertEqual(provider.last_timings_ms['fast_path_ms'], 0)
+        self.assertGreaterEqual(provider.last_timings_ms['provider_total_ms'] + .05, provider.last_timings_ms['model_ms'] + provider.last_timings_ms['catalogue_ms'])
+        with self.assertRaises(ValueError): provider.discover('')
+        self.assertEqual(provider.last_timings_ms['catalogue_ms'], 0)
+        self.assertEqual(provider.last_timings_ms['model_ms'], 0)
 
     def test_missing_structured_identity_is_rejected_before_catalogue(self):
         answer = plan(choice('Blue', 'Joni Mitchell')); del answer['suggestions'][0]['artist']

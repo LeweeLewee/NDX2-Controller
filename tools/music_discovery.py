@@ -125,6 +125,8 @@ class MusicDiscovery:
         self.prompt_path = pathlib.Path(prompt_path) if prompt_path is not None else None
         self._last_valid_prompt = DEFAULT_SEARCH_PROMPT
         self.opener = opener or urllib.request.build_opener(NoRedirect())
+        self.last_timings_ms = {}
+        self.last_route = 'ai'
 
     def _search_prompt(self):
         """Load operator policy per search; malformed edits preserve the last valid policy.
@@ -173,6 +175,17 @@ class MusicDiscovery:
             raise DiscoveryError('OpenAI returned an unreadable response.', 'DISCOVERY_INVALID_RESPONSE') from None
 
     def discover(self, prompt, context=''):
+        # DiscoveryJobs permits one worker. Expose only bounded stage durations,
+        # never user text, credentials or provider response bodies.
+        started = time.monotonic()
+        self.last_route = 'ai'
+        self.last_timings_ms = {'model_ms': 0.0, 'catalogue_ms': 0.0, 'fast_path_ms': 0.0, 'provider_total_ms': 0.0}
+        try:
+            return self._discover(prompt, context)
+        finally:
+            self.last_timings_ms['provider_total_ms'] = round(max(0, time.monotonic() - started) * 1000, 2)
+
+    def _discover(self, prompt, context=''):
         validate_discovery_input(prompt, context)
         deadline = time.monotonic() + 32
         instructions = self._search_prompt()
@@ -183,7 +196,11 @@ class MusicDiscovery:
                                     'schema': CANDIDATE_SCHEMA if self.verifier else SCHEMA}}}
         if self.model in ('gpt-5.4', 'gpt-5.4-2026-03-05', 'gpt-5.4-mini', 'gpt-5.4-mini-2026-03-17'):
             body['reasoning'] = {'effort': 'low' if self.verifier else 'none'}
-        data = self._post('responses', json.dumps(body).encode(), 'application/json')
+        model_started = time.monotonic()
+        try:
+            data = self._post('responses', json.dumps(body).encode(), 'application/json')
+        finally:
+            self.last_timings_ms['model_ms'] = round(max(0, time.monotonic() - model_started) * 1000, 2)
         if data.get('status') != 'completed':
             raise DiscoveryError('The music suggestion was not completed. Please try a shorter request.')
         try:
@@ -196,7 +213,11 @@ class MusicDiscovery:
                     if not bounded_text(item.get('title'), 256, 1) or not bounded_text(item.get('artist'), 256):
                         raise ValueError()
                     item['title'], item['artist'] = item['title'].strip(), item['artist'].strip()
-                clean = self.verifier.verify(raw, prompt, context, deadline)
+                catalogue_started = time.monotonic()
+                try:
+                    clean = self.verifier.verify(raw, prompt, context, deadline)
+                finally:
+                    self.last_timings_ms['catalogue_ms'] = round(max(0, time.monotonic() - catalogue_started) * 1000, 2)
             return validate_discovery_result(clean)
         except (ValueError, TypeError, KeyError, AttributeError):
             raise DiscoveryError('The AI could not produce usable music suggestions.', 'DISCOVERY_INVALID_RESPONSE') from None
