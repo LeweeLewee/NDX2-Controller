@@ -697,3 +697,60 @@ The bridge now exposes authenticated, bounded asynchronous `discover`/`discovery
 The physical shoreline v5 handover remains concept only, with no app boundary changes. Water animation and saved-status issues remain separate; no rejected water prototype was merged.
 
 **Physical handover correction:** main 32b0189, notch-microphone-review-v1, supersedes any claim that v5 fully conceals the notch. The actual Apple drawing exposes a small residual notch area and does not validate the proposed acoustic route. No app boundary or physical mapping changes are authorized by that handover.
+
+**AI release checkpoint, 18:24 London:** native release tag `ios-preview-live-2026-12-06-ai-search-r1` is source `9c35020`; run 47683696558 (#42) passed 112 native tests, six iOS 26 TLS tests and the unsigned archive check, and is archiving/uploading. Assignment remains gated on final live recommendation checks. Backend source has independently advanced to `1bf8371`: current-model prompt with pinned `gpt-5.4-mini-2026-03-17`, explicit reasoning none, unchanged schema/timeouts/no-auto-retry. This passed 197 offline tests and is deployed on the Pi (module SHA256 `0800ddb445ec9d4303bc7a644f41794852915d30d2ff7280f0cd238947c10656`). Rebuild is started/protected/watchdog enabled. The five live gate probes (quiet piano, Bonobo refinement, instrumental jazz, Blue, Blue-to-Joni clarification) now work; full twenty-case rerun is pending. No new key transfer, phone pairing or Windows change. Keep native build source and separately deployed backend source distinct in the final release record.
+
+**Physical concept v6:** main 6df38b6 supersedes v5 for review only. Local left-shore correction conceals the dimensioned notch in plan; provisional acoustic channel and off-axis/printed/voice acceptance remain unverified. No app-boundary implementation is authorized.
+
+**Editable search prompt — 6 December 2026:** user asks to refine music selection
+without app releases. Backend98247b7 now deployed, started, protected/watchdog on.
+MusicDiscovery loads owner-only /config/private/music-search-prompt.txt on each
+new search. Current full gpt-5.4-2026-03-05 default SHA726b1ac75fc3f79c6c9075e1a346208afc2ea219eb5a7a396290ccd9f12a08a5.
+199 offline tests pass. Source-only package47686769315/artifact16002893288 verified.
+Pairing/TLS unchanged, Windows untouched. Agent running final full-model quality
+gate/matrix. Native42.1.0 (source9c35020) uploaded/Ready to Test; no group yet.
+Latest hardware handover f13d2c4 records approved v6-equivalent shoreline-trial-v1
+hardware direction; no app boundary implementation independently authorized.
+
+**Live policy refinement failed — 6 December,18:48UTC:** default full-model gate
+recommended a 2002 album for the 1990s. A general constraint-audit prefix was hot-swapped
+without restart (SHA3ad8f114832162dbb3e208181120710292f341e0aaf242a8a88019db0a5eac5a),
+but proposed wrong artist/work pairings. Reverted atomically to baseline726b...;
+no release assignment. Agent now implements independent public-catalogue title,
+artist and supported-era validation with low reasoning, preserving native schema
+and serialized player/vault isolation. No audio-property verification claimed.
+
+**Hardware-only status update:** main70aa3c3 adds the full River Stone prototype
+print package and supersedes sample-first holds. Accepted v6 contour/mapping is
+unchanged; assembled-prototype testing is next. No app boundary work authorized
+by that handover and no app layout edits included in AI restoration.
+
+**Catalogue validation deployed — 6 December18:59UTC:** a81d9e5 is running on Pi
+with separate read-only public-catalogue verifier, gpt-5.4 low reasoning/3000output
+cap and unchanged editable726b... prompt. Source-only47688453766/artifact16003108978
+verified. Bridge started, protection/watchdog on; pairing andTLS unchanged.213
+Python tests passed (final clarification-era adjustment: 14 focused tests). Agent running
+grounded livegate thenfull20. Native42.1.0 remainsReady/unassigned pendingquality.
+
+**Quiet-water media handover (no app adoption yet):** user authorized saving and
+handing over Higgsfield lapping-water preview. Media/docs-only commit333b83a on
+codex/presence-coherent-refraction, package docs/still-water/shoreline-water-v5.
+Do not merge branch ancestors (rejected spatial refraction code). Video H.264,
+1420x652,24fps,12.042s,silent; SHA256
+e1a336509946e88aa473a02a1eaf0d8c350f8c05905f383799b1f77fe00c8e11.
+Existing artwork/app unchanged. Full motion/brightness/loop/phone decoding/power
+review needed before any separately authorized adoption; preserve Reduce Motion,
+palette,wake,timeout/lifecycle. Not included in AI-search release42.1.0.
+
+
+**Latency follow-up — 6 December 19:22 UTC:** user explicitly requested stage
+measurements and faster exact-name/AI search without quality loss. Pi baseline
+e5a5f22 now exposes safe integer stage timings/adaptive poll hints with unchanged
+full-5.4-low grounded behaviour. Pairing/TLS/prompt unchanged. Existing evaluation
+agent owns fast-path/backend candidate and before/after live evidence; parent owns
+job timing transport and native timing UI. Native 3f77e71/tag
+ios-preview-live-2026-12-06-ai-search-latency is in release run47690838818 (43).
+42.1.0 remains unassigned; hold release until timing/quality comparison and native
+checks succeed. Eleven local iOS checks passed. Grounded pre-optimization matrix
+completed 25 jobs, original20:14pass/6partial/0fail; audio-fit/ranking limitations
+remain explicit in the agent report.

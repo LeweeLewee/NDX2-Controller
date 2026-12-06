@@ -18,15 +18,15 @@ Normal rejected-envelope errors include `NOT_CONFIGURED`, `DISCOVERY_BUSY`, `DIS
 
 ## Responsiveness and lifecycle
 
-The server remains single-worker and retains its existing authentication, revocation and player-command serialization. Starting or polling discovery only performs bounded in-memory work. A separate single daemon worker calls the text provider without accessing the vault, library session, catalogue adapter or Naim. It never holds the HTTPS, vault or transport lock during an upstream request.
+The server remains single-worker and retains its existing authentication, revocation and player-command serialization. Starting or polling discovery only performs bounded in-memory work. A separate single daemon worker calls the text provider and an independently owned public-catalogue client without accessing the vault, user library session, shared catalogue adapter or Naim. It never holds the HTTPS, vault or transport lock during an upstream request.
 
-The Responses network timeout is 25 seconds; a job stops yielding results after 35 seconds. Native may poll every second using its existing short HTTP timeout, with an overall wait limit above 35 seconds. Discard stale UI responses after navigation/new-input generation changes. Cancellation of UI polling does not start another provider call or cancel the running network operation. If a worker runs past its deadline, a late result is discarded and another worker is not launched until it exits.
+The Responses network timeout is 25 seconds; a job stops yielding results after 35 seconds. Native follows the bounded server hint (250–2000 ms, default 1000 ms), using its existing short HTTP timeout and unchanged 40-second overall limit. The current bridge hints 250 ms for the first two seconds and 750 ms thereafter. Discard stale UI responses after navigation/new-input generation changes. Cancellation of UI polling does not start another provider call or cancel the running network operation. If a worker runs past its deadline, a late result is discarded and another worker is not launched until it exits.
 
 Jobs are volatile, owned by the authenticated device, expire 120 seconds after creation, and are limited to eight retained records and one active request globally. No prompt/context is persisted or logged. Revoked devices cannot poll or start jobs because the normal endpoint authenticates every call. A phone cannot read another phone's job. Restart loses jobs; report this without silently resubmitting. Existing pairing and Windows fallback are unchanged.
 
 ## Pi configuration and fixtures
 
-The Pi entry point optionally reads `OPENAI_API_KEY` from `openai.env` in the existing private state directory. The operator must provision this outside Git/package artifacts with owner-only access. Missing configuration leaves discovery unavailable while ordinary catalogue search and control continue. No key is created, copied, or rotated by this code. The current candidate uses pinned `gpt-5.4-2026-03-05` with reasoning disabled, `store: false`, strict JSON schema, no tools and no automatic retry.
+The Pi entry point optionally reads `OPENAI_API_KEY` from `openai.env` in the existing private state directory. The operator must provision this outside Git/package artifacts with owner-only access. Missing configuration leaves discovery unavailable while ordinary catalogue search and control continue. No key is created, copied, or rotated by this code. The current candidate uses pinned `gpt-5.4-2026-03-05` with low reasoning when catalogue validation is configured, `store: false`, strict JSON schema, no tools and no automatic retry.
 
 FixtureService supplies deterministic completed suggestions, with `fixture: true` in the normal envelope. Fixture results are not evidence of live music relevance. The old desktop transcription helper is not exposed by either new action; microphone audio remains on the iPhone.
 
@@ -34,7 +34,7 @@ FixtureService supplies deterministic completed suggestions, with `fixture: true
 
 Offline tests cover strict result/input bounds, exact-target and refinement instructions, request-id reuse/conflict, ownership, expiry, capacity, timeouts, late-result handling, sanitized failures, optional Pi provider injection, deterministic fixtures and unchanged playback authority. A local synthetic TLS test holds the provider blocked while snapshot and status succeed, then revokes the paired client and verifies polling is denied.
 
-The full offline Python suite passed **199 tests**, including ten discovery job/contract tests and the focused recommendation policy checks. Native validation at e6d7df0 passed 112 simulator tests, six iOS 26 TLS tests and the unsigned device archive check in run 47680799788. Discovery ready, clarification, error and refinement screenshots were inspected. These results do not establish phone acceptance or live model compliance.
+The full offline Python suite passed **213 tests**, including ten discovery job/contract tests and the focused recommendation policy checks. Native validation at e6d7df0 passed 112 simulator tests, six iOS 26 TLS tests and the unsigned device archive check in run 47680799788. Discovery ready, clarification, error and refinement screenshots were inspected. These results do not establish phone acceptance or live model compliance.
 
 Initial implementation was offline-only. On 6 December the user-authorized replacement key was provisioned on the Pi and the service was deployed; live quality evaluation is recorded separately in music-discovery-live-restoration-2026-12-06.md. The [20-query baseline](music-selection-api-evaluation-2026-12-06.md) remains the live acceptance matrix: repeat exact targets and artist qualifiers, punctuation/diacritics, ambiguity, mood/era/acoustic/instrumental constraints, contextual refinements and no-result handling. Evaluate model plans separately from catalogue resolution; returned titles alone cannot prove constraint satisfaction. Phone rendering and usability require the native integration build.
 
@@ -47,7 +47,8 @@ The Pi reads optional `music-search-prompt.txt` from its private state directory
 `/app_configs/local_still_water_bridge/private/music-search-prompt.txt`; inside the
 bridge it is `/config/private/music-search-prompt.txt`. It contains plain UTF-8
 instructions, never credentials. The deployed initial file matches the reviewed
-built-in policy. Editing it requires neither a TestFlight release nor a bridge
+built-in policy. The live prompt-only constraint candidate was rolled back after
+quality evaluation; changing a file safely does not guarantee good recommendations. Editing it requires neither a TestFlight release nor a bridge
 rebuild/restart. A search already running finishes with its original policy.
 
 Keep a dated copy before editing. Write the replacement as `music-search-prompt.txt.next`,
@@ -67,3 +68,47 @@ The response schema, input/output limits, model, credentials, timeouts, authenti
 and playback authority remain application code/configuration. Prompt changes cannot
 add a playback tool or bypass paired-device checks. New UI or protocol capabilities
 may still require an app update; musical wording and recommendation policy do not.
+
+## Catalogue validation before presenting a suggestion
+
+The Pi additionally requests structured work-title and artist fields from the model.
+These internal fields and any model-supplied identifiers are not sent to the phone.
+A separately owned TIDAL client uses application credentials only to resolve at most
+three candidates. It matches normalized title and credited artist; the first nonempty
+search result is not sufficient. Harmless punctuation/diacritics and recognized edition
+suffixes can match, while unrelated works, performers and live/acoustic variants are
+not silently substituted. Accepted search queries derive from observed metadata.
+
+Supported explicit numeric year/decade ranges are checked against catalogue release
+dates. Current user wording takes precedence over inherited preferences; incidental
+dates in an earlier assistant summary are not user constraints. Missing dates do not
+prove era compatibility. Catalogue release dates may describe editions, so the result
+does not claim universal original-release verification. Mood, energy, acoustic character
+and vocal content remain suggestions without audio verification.
+
+Validation has an eight-second budget within the existing overall job lifetime, with
+short capped catalogue reads and no retries. The model has a bounded 3,000-token budget
+for reasoning and its internal plan. Rejected or unavailable candidates are omitted
+with a concise explanation. Clarification questions retain their context. Neither the
+model nor this metadata verifier can issue playback, collection or queue commands.
+
+Verified AI recommendations currently support artists, albums and tracks. Playlist
+Library browsing and literal playlist catalogue search remain available; the model
+is told to direct playlist requests there rather than invent a verified playlist.
+
+
+## Search-stage diagnostics
+
+Completed job status may include integer `timings_ms`: `model_ms`, `catalogue_ms`,
+`fast_path_ms`, `provider_total_ms`, `job_total_ms`, `bridge_overhead_ms`, and
+`ready_wait_ms`. The last measures completion-to-status-pickup delay, not time
+spent polling while the provider was still working. Route is bounded to `ai`,
+`catalogue` or `cache`. No request text or credentials are included. Older clients
+may ignore these additive fields.
+
+The native Connection page records the last completed search's elapsed time and
+stages. Its client/connection remainder subtracts job duration and completed-result
+pickup from elapsed time; overlapping poll sleeps must not be added to model time.
+These are diagnostics, not a claim of independently synchronized distributed clocks.
+Desktop test timings and native simulator checks do not establish physical-phone
+latency. Failed/cancelled jobs do not replace the last completed diagnostic.

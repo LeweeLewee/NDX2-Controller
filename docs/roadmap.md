@@ -708,3 +708,11 @@ The key was decrypted directly on the Pi into an owner-only (0600) file. The pri
 The bridge now exposes authenticated, bounded asynchronous `discover`/`discovery_status` jobs. Native typed/voice Find presents a brief, up to three suggestions, explicit refinement and direct TIDAL fallback; selecting a suggestion searches the real catalogue and never starts playback automatically. Provider errors stay local to Find. Source `e6d7df0` includes viewport/hit auditing and updated UI tests after the first native run caught discovery scroll/audit overlap and old literal-search UI expectations. Native run 47680799788 and the live 20-case AI/catalogue evaluation are pending at this checkpoint. Do not call this released or phone-accepted yet.
 
 The physical shoreline v5 handover remains concept only, with no app boundary changes. Water animation and saved-status issues remain separate; no rejected water prototype was merged.
+
+### Editable music-search policy, 6 December 2026
+
+Implemented and deployed a private operator-editable prompt, reloaded per search
+without app release or bridge restart. Offline reload/fallback checks pass within
+199-test regression. Dated rollback copies, atomic replacement and the 20-query
+quality matrix are the refinement workflow. Full-model live gate and native42.1.0
+group assignment remain pending; no phone acceptance claimed.

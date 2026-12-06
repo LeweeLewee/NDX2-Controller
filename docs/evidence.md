@@ -1002,3 +1002,41 @@ The key was decrypted directly on the Pi into an owner-only (0600) file. The pri
 The bridge now exposes authenticated, bounded asynchronous `discover`/`discovery_status` jobs. Native typed/voice Find presents a brief, up to three suggestions, explicit refinement and direct TIDAL fallback; selecting a suggestion searches the real catalogue and never starts playback automatically. Provider errors stay local to Find. Source `e6d7df0` includes viewport/hit auditing and updated UI tests after the first native run caught discovery scroll/audit overlap and old literal-search UI expectations. Native run 47680799788 and the live 20-case AI/catalogue evaluation are pending at this checkpoint. Do not call this released or phone-accepted yet.
 
 The physical shoreline v5 handover remains concept only, with no app boundary changes. Water animation and saved-status issues remain separate; no rejected water prototype was merged.
+
+## Editable Pi discovery policy — 6 December 2026
+
+Backend 98247b7 passes all 199 offline Python tests. Valid policy replacements are
+read on the next request; missing/malformed/oversized/unreadable files retain the
+last valid in-memory policy or startup default. Protocol, model, key and playback
+authority remain unchanged by policy edits. The extracted 3,083-byte full-model
+default is byte-identical to a967603; SHA256
+`726b1ac75fc3f79c6c9075e1a346208afc2ea219eb5a7a396290ccd9f12a08a5`.
+
+Source-only package run 47686769315 was checksummed and deployed to the Pi. Rebuild
+completed; bridge started with protection/watchdog enabled. Prompt mode 0600 and
+hash verified; TLS files and enrolled-device records match pre-update evidence.
+Windows fallback untouched. Full-model live quality rerun remains separate/pending.
+
+### Catalogue-grounded recommendation candidate
+
+Backend a81d9e5 adds an independent public-catalogue verifier. All 213 Python tests
+passed; the final clarification-era retention adjustment passed 14 focused tests.
+Wrong title/artist, unsupported editions, explicit-era contradictions, missing dates,
+rate limits, time budgets, context retention and request-schema compatibility are
+covered. A live manually supplied candidate check rejected a 2002 album for the 1990s
+and retained catalogue-dated 1995 and 1998 recordings in 2.09s, including track album
+metadata without per-item detail fanout. This proves the verifier on these cases,
+not model quality; the combined provider/verifier live gate remains pending.
+
+
+### Search timing baseline — 6 December 2026
+
+Instrumented baseline e5a5f22 was deployed from source-only run 47690316056,
+artifact 16004428227 (ZIP SHA256 bf68545d60bb531457a3938395692696c35e59dec3ebc858517f8dae31e9826e).
+Archive and all seven entries verified; bridge rebuilt and started with protection
+and watchdog enabled. TLS key/chain and device-record fingerprints unchanged;
+editable policy remains 726b1ac75fc3f79c6c9075e1a346208afc2ea219eb5a7a396290ccd9f12a08a5.
+No player commands or Windows fallback changes. Eleven local iOS project/distribution
+checks passed. Native timing/polling source 3f77e71 was tagged
+ios-preview-live-2026-12-06-ai-search-latency; release run 47690838818 is validating.
+No TestFlight assignment or phone performance acceptance is claimed here.
