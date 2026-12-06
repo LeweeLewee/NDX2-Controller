@@ -343,3 +343,63 @@ proxy, **not calibrated evidence of an iPhone at 2–3 metres**. User judgement 
 these motion concepts and an eventual physical-device distance check are still
 required. No implementation selection, native validation, merge, push or beta
 release is implied. Native tests were not rerun for this standalone preview work.
+
+### Illumination-only shimmer — 6 December 2026 (supersedes spatial candidates)
+
+The user rejected **both v3 concepts** because they appeared to distort the
+riverbed/rocks. Keeping the base raster stationary was insufficient: the moved
+photographic light estimate still carried surface features and shape shading.
+**All spatial-transport candidates are rejected. In particular, the unmerged
+native candidate in commit `0217048` must not be merged or released.** No native
+replacement is approved by the following preview work.
+
+`tools/preview_presence_refraction_v4.py` uses a materially different rule: every
+source pixel and every mask coordinate remains fixed. Only scalar illumination
+changes on a fixed, conservative set of existing bright caustic ridges. There is
+no image displacement, mesh deformation, light-mask translation, camera movement
+or new glow pattern. A single low-frequency travelling focus field brightens and
+dims groups of the fixed crests coherently over an eight-second cycle. Brightening
+is stronger than dimming to avoid introducing black troughs. The original source
+PNG remains unchanged.
+
+Ridge selection uses smoothed local brightness maxima with a fall on both sides,
+along-ridge continuity, and elongated connected components. Compact mineral
+speckles are rejected. Additional feathered exclusions protect ambiguous pale
+veins in the left stone/foreground core and the engraved note. These exclusions
+are deliberately conservative and asset-specific. Some mineral highlights and
+water highlights are inherently ambiguous in a single photograph; this is not a
+claim of perfect light/reflectance separation or physically recovered lighting.
+Mask and difference-image review remain essential.
+
+Review artifacts in `local/presence-refraction-review-v4/`:
+
+- `illumination-only-shimmer.gif`: 720 × 394, 48 frames, exactly eight seconds,
+  infinite loop, approximately 0.78 MB, fixed palette and no dithering.
+- `illumination-only-shimmer.mp4`: 1024 × 534, 96 frames at 12 fps, eight seconds,
+  approximately 0.57 MB; CRF 10 encoding directly from source RGB frames.
+- `illumination-only-shimmer-160px-proxy.gif`: small visual proxy, approximately
+  76 KB. This is **not actual iPhone acceptance at 2–3 metres**.
+- `shimmer-fixed-ridge-mask.png`, `shimmer-proof.jpg`, and
+  `shimmer-light-difference-2s-x3.png`: exactly where illumination may change.
+- `shimmer-rock-crops-0-1-2s.jpg`: identical crop coordinates across time, showing
+  stationary stone boundaries/note and illumination confined to selected crests.
+- `shimmer-source-evidence.json`, `shimmer-decoded-evidence.json`, and
+  `shimmer-global-luminance.json`: source/encoding checks excluding timer/caption.
+
+Parent and child inspected the early mask/difference/crop proof before animation.
+The stronger version excludes remaining ambiguous left-stone speckles. Source
+pixels outside the final fixed mask have **exactly zero difference**, as does the
+note centre, across the measured phases. Decoded selected-caustic peak changes
+are 26, 45 and 56 levels out of 255 after one, two and three seconds; the 160-pixel
+proxy retains peaks of 25, 41 and 51. Whole-image averages are intentionally small
+because broad stone surfaces and shadows do not animate. Global mean luminance
+range across the entire cycle is only 0.55/255. MP4 compression introduces at most
+2/255 blue-channel variation in the sampled note patch; the source note does not
+change. Playback/decoded frame counts and durations were verified.
+
+The preview must still be judged by eye for natural shimmer and useful viewing
+distance. These regional contrast measurements are not a perceptual pass. Only
+the standalone preview generator and this evidence record changed; no native
+app/shader/project, bridge, pairing, approved raster, release or TestFlight build
+was modified. Syntax and whitespace checks pass; native suites do not establish
+anything about this unimplemented preview and were not rerun.
