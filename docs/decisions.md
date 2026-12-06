@@ -176,3 +176,6 @@ This resumes physical mounting/interface design under the revised brief, not aut
 
 
 **D030 optical requirement clarification - 6 December 2026:** User confirms voice search is the only required front function while docked; optics may be covered. A separate optical/sensor window is no longer required. Preserve microphone access and serviceability; no final CAD change is authorized by this concept-stage answer. Do not rely on covered ambient-light sensing for automatic brightness.
+
+
+**D030 aperture balance correction - 6 December 2026:** User challenges cropping the right side to mirror the notch cover: the concealed phone need not be centred within the aperture. Adopt this correction for concepts: preserve the passed right edge/corners, shape the left shore, and judge UI/aperture balance within the stone. Withdraw v1 symmetrical-inset guidance. v2 proposes three left-only boundaries; no final silhouette, phone relocation, CAD or app implementation is selected.

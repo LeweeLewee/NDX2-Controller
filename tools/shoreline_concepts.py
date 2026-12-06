@@ -16,39 +16,52 @@ sys.path.insert(0, a.deps)
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT.parents[1] / 'output/crescent-mockup-v1/.deps'))
 import numpy as np
-from shapely.geometry import Polygon, box
+from shapely.geometry import Polygon, box, LineString
 from PIL import Image, ImageOps, ImageDraw, ImageFont
 from reportlab.pdfgen import canvas
 from reportlab.lib.units import mm
 from reportlab.lib.pagesizes import A4
 
-OUT = ROOT / 'docs/hardware/river-stone/iphone-mount/shoreline-concepts-v1'
+OUT = ROOT / 'docs/hardware/river-stone/iphone-mount/shoreline-concepts-v2'
 OUT.mkdir(exist_ok=True)
-TMP = ROOT / 'local/shoreline-concepts-v1'
+TMP = ROOT / 'local/shoreline-concepts-v2'
 TMP.mkdir(parents=True, exist_ok=True)
 SCREEN = Path(a.screens)
 W, H, PPM = 1792*25.4/326, 828*25.4/326, 326/50.8
 INK, PAPER = '#263735', '#f3f0e9'
 
-anchors = {
- 'A': [(-50,-30.5),(0,-31),(50,-30.5),(63,-23),(65,0),(63,23),
-       (50,30.5),(0,31),(-50,30.5),(-63,23),(-65,0),(-63,-23)],
- 'B': [(-48,-30),(0,-30.8),(48,-29.5),(62,-23),(65,0),(60,23),
-       (48,30),(0,30.8),(-48,29.5),(-62,23),(-65,0),(-60,-23)],
- 'C': [(0,-30.8),(45,-28),(61,-18),(65,0),(61,18),(45,28),
-       (0,30.8),(-45,28),(-61,18),(-65,0),(-61,-18),(-45,-28)]}
-names = {'A':'Quiet shore', 'B':'Drift pool', 'C':'Long pool'}
+names = {'A':'Quiet left shore', 'B':'Drifting left shore', 'C':'Fuller left shore'}
 descriptions = {
- 'A':'Most display retained; the gentlest change.',
- 'B':'Recommended trial: diagonal flow, balanced centre.',
- 'C':'Softest ends; more loss at the outer Library columns.'}
+ 'A':'Minimal left concealment; passed right edge retained.',
+ 'B':'One flowing left sweep; no matching crop on the right.',
+ 'C':'Rounder left shoulder; the right remains fully open.'}
 
-def curves(points):
-    pts = np.array(points, float); n=len(pts); out=[]
-    for i in range(n):
-        p0,p1,p2,p3 = (pts[j%n] for j in (i-1,i,i+1,i+2))
-        out.append([p1,p1+(p2-p0)/6,p2-(p3-p1)/6,p2])
-    return np.array(out)
+def straight(p0,p1):
+    p0,p1=np.array(p0,float),np.array(p1,float)
+    return [p0,p0+(p1-p0)/3,p0+2*(p1-p0)/3,p1]
+
+def circular_corner(cx,cy,angle0):
+    # Four cubic arcs per quarter: sub-micron deviation from the passed R6.5.
+    curves=[]
+    for i in range(4):
+        t0=math.radians(angle0+i*22.5);t1=math.radians(angle0+(i+1)*22.5)
+        k=4/3*math.tan((t1-t0)/4);r=6.5
+        p0=np.array([cx+r*math.cos(t0),cy+r*math.sin(t0)])
+        p1=np.array([cx+r*math.cos(t1),cy+r*math.sin(t1)])
+        curves.append([p0,p0+k*r*np.array([-math.sin(t0),math.cos(t0)]),
+                       p1-k*r*np.array([-math.sin(t1),math.cos(t1)]),p1])
+    return curves
+
+left_curves={
+ 'A': [[[-56,31.85],[-62,31.85],[-64.7,28],[-65,22]],
+       [[-65,22],[-65.3,16],[-65.3,-16],[-65,-22]],
+       [[-65,-22],[-64.7,-28],[-62,-31.85],[-56,-31.85]]],
+ 'B': [[[-53,31.85],[-61,31.85],[-64,27],[-65,19]],
+       [[-65,19],[-66,11],[-65.5,-9],[-62.8,-19]],
+       [[-62.8,-19],[-60.1,-29],[-56,-31.85],[-43,-31.85]]],
+ 'C': [[[-43,31.85],[-56,31.85],[-64,25],[-65,14]],
+       [[-65,14],[-66,3],[-65,-8],[-62,-17]],
+       [[-62,-17],[-59,-26],[-55,-31.85],[-43,-31.85]]]}
 
 def sample(cs):
     t=np.linspace(0,1,101)[:-1,None]
@@ -63,41 +76,59 @@ def pdf_path(c,cs):
     for q in cs:path.curveTo(*q[1],*q[2],*q[3])
     path.close();return path
 
-# Current opening, with true straight sections and circular R6.5 corners.
-baseline=box(-69.45+6.5,-31.85+6.5,69.45-6.5,31.85-6.5).buffer(6.5,quad_segs=100)
+# Use a densely sampled reference. A 0.00001 mm numerical tolerance covers
+# the cubic-arc approximation only; no print/CAD geometry is expanded.
+baseline=box(-69.45+6.5,-31.85+6.5,69.45-6.5,31.85-6.5).buffer(6.5,quad_segs=1000)
 model={}
-for key, pts in anchors.items():
-    cs=curves(pts); poly=Polygon(sample(cs)); centre=np.array([poly.centroid.x,poly.centroid.y]);cs-=centre
+for key, left_cs in left_curves.items():
+    start=left_cs[-1][-1]; bottom=left_cs[0][0]
+    cs=np.array([straight(start,[62.95,-31.85]),*circular_corner(62.95,-25.35,-90),
+                 straight([69.45,-25.35],[69.45,25.35]),
+                 *circular_corner(62.95,25.35,0),straight([62.95,31.85],bottom),*left_cs])
     poly=Polygon(sample(cs))
-    assert poly.is_valid and baseline.covers(poly), (key,'outside passed aperture')
-    # Largest centred 1048:480 content rectangle wholly 2 mm inside the edge.
-    inset=poly.buffer(-2.0); best=0
-    for halfw in np.arange(40,68,.01):
-        halfh=halfw*480/1048
-        if inset.covers(box(-halfw,-halfh,halfw,halfh)):best=halfw
-    halfh=best*480/1048
-    insets={'left':math.ceil((W/2-best)*PPM),'right':math.ceil((W/2-best)*PPM),
+    assert poly.is_valid and baseline.buffer(.00001).covers(poly), (key,'outside passed aperture')
+    # Do not translate the outline to the phone centre or mirror a left crop.
+    # Inscribe a useful 55 mm-high rectangle with independent left/right margins.
+    inset=poly.buffer(-2.0); halfh=27.5; left_limit=-100;right_limit=100
+    for y in np.linspace(-halfh,halfh,1101):
+        row=inset.intersection(LineString([(-100,y),(100,y)]))
+        left_limit=max(left_limit,row.bounds[0]);right_limit=min(right_limit,row.bounds[2])
+    insets={'left':math.ceil((W/2+left_limit)*PPM),'right':math.ceil((W/2-right_limit)*PPM),
             'top':math.ceil((H/2-halfh)*PPM),'bottom':math.ceil((H/2-halfh)*PPM)}
     rounded_rect=box(-W/2+insets['left']/PPM,-H/2+insets['top']/PPM,
                      W/2-insets['right']/PPM,H/2-insets['bottom']/PPM)
     assert inset.covers(rounded_rect), (key,'rounded software inset violates edge margin')
+    centroid=[poly.centroid.x,poly.centroid.y]
+    bands={}
+    for band,y0,y1 in [('upper',-27.5,-17),('middle',-17,17),('lower',17,27.5)]:
+        rows=[inset.intersection(LineString([(-100,y),(100,y)])).bounds
+              for y in np.linspace(y0,y1,501)]
+        l=math.ceil((W/2+max(r[0] for r in rows))*PPM)
+        r=math.ceil((W/2-min(r[2] for r in rows))*PPM)
+        assert inset.buffer(.00001).covers(box(-W/2+l/PPM,y0,W/2-r/PPM,y1))
+        bands[band]={'y_interval_mm':[y0,y1],'y_interval_full_screen_pt':[(y0+H/2)*PPM,(y1+H/2)*PPM],
+                     'left_inset_pt':l,'right_inset_pt':r}
     model[key]={'name':names[key],'cubic_beziers_mm':cs.tolist(),'svg_path_mm':svg_path(cs),
         'bounds_mm':list(poly.bounds),'area_mm2':round(poly.area,2),
         'percent_of_current_aperture_area':round(100*poly.area/baseline.area,1),
-        'centroid_mm':[round(poly.centroid.x,6),round(poly.centroid.y,6)],
+        'centroid_mm':[round(v,6) for v in centroid],
+        'centroid_full_screen_pt':[round((centroid[0]+W/2)*PPM,2),round((centroid[1]+H/2)*PPM,2)],
         'content_edge_clearance_mm':2,'hardware_content_insets_pt':insets,
+        'content_bands':bands,
+        'content_rectangle_method':'55 mm height, independent left and right extents; no symmetry or forced canvas aspect',
+        'right_boundary':'Passed x=69.45 mm edge and R6.5 corners retained; cubic arc error below 0.000001 mm',
         'screen_pt':[896,414],'screen_px':[1792,828],
         'minimum_left_trim_mm_over_notch_band_y_plus_minus_18':round(min(x+69.45 for x,y in sample(cs) if x<0 and abs(y)<18),3)}
     (OUT/f'{key.lower()}-boundary.svg').write_text(f'<svg xmlns="http://www.w3.org/2000/svg" width="150.9mm" height="75.7mm" viewBox="-75.45 -37.85 150.9 75.7"><path d="{svg_path(cs)}" fill="none" stroke="black" stroke-width="0.15"/></svg>',encoding='utf-8')
 
 contract={'status':'CONCEPT ONLY - no selected boundary, final CAD or app implementation',
- 'basis':'User-passed 138.9 x 63.7 mm R6.5 aperture; zero spacers',
+ 'basis':'User-passed 138.9 x 63.7 mm R6.5 aperture; zero spacers; right edge/corners retained; left-only concealment',
  'coordinate_system':'Centre of current aperture; x right, y down; notch left; mm',
  'display_mapping':'Nominal centred panel from Apple 1792 x 828 at 326 ppi; not measured registration',
  'display_mm':[W,H],'points_per_mm':PPM,
  'mapping_to_full_screen_points':'u=(x+display_width_mm/2)*points_per_mm; v=(y+display_height_mm/2)*points_per_mm',
  'software_rule':'Content envelope: componentwise max(hardware_content_insets_pt, actual UIKit safeAreaInsets + 8pt). Do not add both. Full-bleed field stays full screen. Preserve actual tap sizes; no implementation until mask selected.',
- 'centering':'All candidate area centroids are the existing aperture centre. For a balanced content rectangle use max(left,right) on both sides and max(top,bottom) on both sides after combining constraints.',
+ 'centering':'Do not symmetrise the insets or translate the cutout back to the hidden phone centre. Align UI within the usable visible region; centroid_full_screen_pt is an optical reference, not a command to move every control. Placement within the stone can be judged separately at final CAD stage.',
  'limits':['No exact Apple notch or optical field-of-view drawing obtained','2 mm content clearance is a trial margin, not finger validation','User permits covering front optics; microphone route remains unverified','Paper trials cannot validate a future enclosed acoustic duct'],
  'concepts':model}
 (OUT/'boundary-contract.json').write_text(json.dumps(contract,indent=2)+'\n',encoding='utf-8')
@@ -133,7 +164,7 @@ for key in model:
       '',
       'Try NOW, Library and quiet water at your normal seated viewing angle.',
       'Check all four corners, left notch concealment, readable titles, Back and edge touches.',
-      'Compare A / B / C without changing app scale or brightness. Record your preference.',
+      'These supersede v1: compare left shapes, retaining the original right edge in every option.',
       'Stop if the paper catches a gesture or contacts the display. Lift away; do not press it down.',
     ]
     for i,line in enumerate(lines):pdf.drawString(18*mm,(145-i*5.1)*mm,line)
@@ -168,8 +199,10 @@ if a.render:
     left,top=(896-cw)/2,(414-21-ch)/2
     # A fixture-sized screenshot is a content canvas, not the full LCD.
     # Outer background is a representative extension; it carries no controls.
-    libfull=Image.new('RGB',(1792,828),(17,24,23))
-    libfull.paste(library.resize((round(cw*2),round(ch*2))), (round(left*2),round(top*2)))
+    libcanvas=library.resize((round(cw*2),round(ch*2)))
+    px,py=round(left*2),round(top*2)
+    libfull=Image.fromarray(np.pad(np.asarray(libcanvas),
+        ((py,828-py-libcanvas.height),(px,1792-px-libcanvas.width),(0,0)),mode='edge'))
     screens={'NOW':now,'Library':libfull,'Quiet water':water}
     for name,im in screens.items():im.save(TMP/(name.replace(' ','-')+'.png'))
 
@@ -198,11 +231,11 @@ if a.render:
         tex=vtk.vtkTexture();tex.SetInputData(data);tex.InterpolateOn()
         actor=actor_poly(plane.GetOutput(),(1,1,1),ren);actor.SetTexture(tex);actor.GetProperty().LightingOff()
 
-    def render(key,state,angle=False,frame=False):
+    def render(key,state,angle=False,frame=False,outline=None):
         ren=vtk.vtkRenderer();ren.SetBackground(.953,.941,.914)
         color=(.91,.91,.88) if frame else (.74,.70,.62)
         actor_poly(tf.GetOutput() if frame else shell.GetOutput(),color,ren)
-        display(screens[state],ren);ring(np.array(model[key]['cubic_beziers_mm']),ren,color)
+        display(screens[state],ren);ring(np.array(model[key]['cubic_beziers_mm'] if outline is None else outline),ren,color)
         cam=ren.GetActiveCamera();normal=np.array([0,-s,c]);up=np.array([0,c,s]);focus=origin+up*(0 if frame else 4)
         cam.SetPosition(*(focus+normal*500+(np.array([150,0,50]) if angle else 0)));cam.SetFocalPoint(*focus);cam.SetViewUp(*up);cam.ParallelProjectionOn();cam.SetParallelScale(49 if frame else 84 if angle else 81)
         win=vtk.vtkRenderWindow();win.SetOffScreenRendering(1);win.AddRenderer(ren);win.SetSize(980,540 if frame else 700);win.SetMultiSamples(4);win.Render()
@@ -214,12 +247,12 @@ if a.render:
     font=ImageFont.truetype('C:/Windows/Fonts/segoeui.ttf',25)
     small=ImageFont.truetype('C:/Windows/Fonts/segoeui.ttf',21)
     board=Image.new('RGB',(2940,2410),PAPER);d=ImageDraw.Draw(board)
-    d.text((45,25),'STILL WATER / shoreline aperture studies',font=titlefont,fill=INK)
-    d.text((45,82),'Same shell v2, same phone seating. Mask overlays only. Left cover shown closed for visual comparison.',font=font,fill=INK)
+    d.text((45,25),'STILL WATER / left shoreline, full right opening',font=titlefont,fill=INK)
+    d.text((45,82),'Same shell and phone seating. Left-only mask overlays; the passed right edge and R6.5 corners are retained.',font=font,fill=INK)
     for j,key in enumerate(model):
         d.text((j*980+40,140),f'{key}   {names[key]}',font=titlefont,fill=INK)
         d.text((j*980+40,195),descriptions[key],font=small,fill=INK)
-        d.text((j*980+40,226),f'{model[key]["percent_of_current_aperture_area"]}% of existing aperture area; centred boundary',font=small,fill=INK)
+        d.text((j*980+40,226),f'{model[key]["percent_of_current_aperture_area"]}% of existing aperture area; no mirrored right crop',font=small,fill=INK)
         for i,state in enumerate(screens):
             im=render(key,state);board.paste(im,(j*980,275+i*680))
             d.text((j*980+40,285+i*680),state,font=font,fill=INK)
@@ -227,7 +260,7 @@ if a.render:
     board.save(OUT/'concept-comparison.png')
     render('B','NOW',True).save(OUT/'drift-pool-on-current-shell.png')
     board=Image.new('RGB',(2940,1990),PAPER);d=ImageDraw.Draw(board)
-    d.text((45,25),'STILL WATER / masks on the passed printed frame',font=titlefont,fill=INK)
+    d.text((45,25),'STILL WATER / revised masks - keep the right edge',font=titlefont,fill=INK)
     d.text((45,82),'Actual v3r1 frame geometry. Current app scale retained to expose clipping; no software layout changes shown.',font=font,fill=INK)
     for j,key in enumerate(model):
         d.text((j*980+40,145),f'{key}   {names[key]}',font=titlefont,fill=INK)
@@ -237,13 +270,24 @@ if a.render:
             d.text((j*980+40,275+i*540),state,font=font,fill=INK)
     d.text((45,1920),'Optics may be covered. Left shore lifts away for audio comparison; closed-channel voice performance and notch concealment need physical checks.',font=small,fill=INK)
     board.save(OUT/'printed-frame-comparison.png')
+    previous=json.loads((OUT.parent/'shoreline-concepts-v1/boundary-contract.json').read_text(encoding='utf-8'))['concepts']['B']
+    recovery=Image.new('RGB',(1960,760),PAPER);d=ImageDraw.Draw(recovery)
+    d.text((40,20),'The right edge does not need to mirror the notch cover',font=titlefont,fill=INK)
+    for col,label,outline in [(0,'Previous B / 86.3% retained',previous['cubic_beziers_mm']),
+                              (1,'Revised B / 95.7% retained',None)]:
+        recovery.paste(render('B','NOW',frame=True,outline=outline),(980*col,150))
+        d.text((980*col+40,102),label,font=font,fill=INK)
+    d.text((40,710),'Same frame, phone position and app scale. Revised left sweep; passed right edge and R6.5 corners retained.',font=small,fill=INK)
+    recovery.save(OUT/'right-edge-recovery.png')
 
 # Evidence that concept generation did not rewrite released/proposed CAD.
 cad_paths=list((OUT.parent/'shell-study-v2').glob('*.stl'))+list((OUT.parent/'sample-v3r1').glob('*.stl'))
 audit={'date':'2026-12-06','status':'Concept geometry checks only',
        'baseline_aperture_area_mm2':baseline.area,
        'all_contours_simple_and_inside_passed_opening':True,
-       'sampled_points_per_contour':1200,
+       'sampled_points_per_contour':len(cs)*100,
+       'containment_numerical_tolerance_mm':0.00001,
+       'right_corner_cubic_error_bound_mm':0.000001,
        'nominal_screen_mm':[W,H],
        'cad_sha256':{str(f.relative_to(ROOT)).replace('\\','/'):hashlib.sha256(f.read_bytes()).hexdigest() for f in cad_paths},
        'render_basis':'Unchanged shell-study-v2/shell.stl; planar paper mask overlay, no final CAD',

@@ -307,3 +307,6 @@ User-proposed 6.5 mm overlap on each outer phone edge gives a 137.9 × 62.7 mm n
 
 
 **6 December - optical requirement resolved:** User explicitly permits front optics to be covered; voice search is the only required front function. This is a requirement decision, not evidence of microphone performance. Candidate artwork/masks and handover updated; front inlet and closed-channel acoustic path remain unverified.
+
+
+**6 December - shoreline v2:** Following the user challenge, left-only candidates A/B/C retain 96.7/95.7/94.7% of the original R6.5 aperture area, preserving the passed right edge and corner radii. Independent hardware content insets and upper/middle/lower band envelopes are checked at 2 mm geometric clearance. Same frame/shell and app fixture scale used for comparisons. No physical notch, touch, voice or optical result inferred; front optics may be covered by the prior user decision. See hardware/river-stone/iphone-mount/shoreline-concepts-v2/README.md.

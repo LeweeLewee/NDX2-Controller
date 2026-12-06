@@ -1,3 +1,5 @@
+> **Superseded by [v2: preserve the right opening](../shoreline-concepts-v2/README.md).** The user challenged the mirrored right crop. Do not use the v1 masks, insets or instruction to symmetrise the UI; retained here as design history. Microphone research and the accepted optical-cover permission remain applicable.
+
 # Still Water shoreline concepts
 
 6 December 2026. **Concepts and removable paper masks only. No aperture selected, final CAD changed, or app implementation authorized.** The user reports the visible left notch and visual imbalance after the fit print. The accepted zero-spacer body fit remains valid; this is a new visual boundary study, not a repeat fit test.
