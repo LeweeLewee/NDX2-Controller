@@ -134,7 +134,9 @@ from the same last contact; polling and artwork refresh do not reset either time
 | Waking | consumed first contact or foreground resume | existing field reveal; no command from wake contact | reveal controls after0.4s for an in-app NOW wake; restore secondary context |
 
 Presence uses an original bundled riverbed artwork with irregular natural stone
-forms and open, soft moving reflections; no geometric ripple rings. It retains the
+forms and open, soft moving reflections; no geometric ripple rings. Movement must
+be perceptible over several seconds at normal viewing distance, not only detectable
+in isolated still-frame differences. Native review includes timed motion captures. It retains the
 configured app brightness (no additional dimming). It uses the selected app palette
 while fresh state reports playing; paused,
 stopped or stale state uses the quiet neutral reference. It runs at at most12fps,

@@ -352,3 +352,12 @@ and configured brightness; strengthen slow, asymmetric travelling reflections.
 Use explicit bounded periodic updates while active. Reduce Motion and static
 review states remain still. Validate elapsed-time rendering as well as still
 composition before release; phone motion acceptance remains a separate check.
+### D043 amendment - approved engraved-note clue, 6 December 2026
+
+User approves the first engraved-note concept with gentle edge softening and
+explicitly authorizes combining it with gentle water movement in the next beta.
+Use the exact selected generated artwork recorded in presence-artwork.md. Keep the
+small readable eighth note integrated into the foreground stone; do not use the
+rejected faint or deeply weathered variants. Reflections pass over the stationary
+note and riverbed. The clue is decorative, with no separate hit target or playback
+action: existing consumed-first-touch wake remains. Pairing and both hosts remain.

@@ -144,6 +144,7 @@ final class InteractionTests: XCTestCase {
         let delta = waterDifference(firstWater.image,laterWater.image)
         print("PRESENCE_MOTION mean_channel_delta=\(delta.mean) changed_fraction=\(delta.fraction)")
         XCTAssertGreaterThan(delta.mean,1.0,"Quiet water must visibly evolve while idle")
+        XCTAssertLessThan(delta.mean,30.0,"A transition to black must not count as gentle water movement")
         XCTAssertGreaterThan(delta.fraction,0.12,"Movement must cover more than isolated pixels or system chrome")
         wake.tap(); XCTAssertTrue(app.buttons["play-pause"].waitForExistence(timeout:5))
         expectLabel(app.buttons["play-pause"],"Pause")

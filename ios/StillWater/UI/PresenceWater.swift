@@ -16,7 +16,9 @@ struct PresenceWater: View {
                 Image("PresenceRiverbed")
                     .resizable().interpolation(.high).scaledToFill()
                     .frame(width:geometry.size.width,height:geometry.size.height)
-                    .clipped().saturation(0)
+                    // The approved note preview already includes the sage field treatment.
+                    // Restore its source midtones before applying the selected app palette.
+                    .clipped().saturation(0).brightness(0.06)
                     .colorMultiply(palette.light.color)
                 palette.mid.color.opacity(0.12).blendMode(.softLight)
                 if animated && !reduceMotion && reviewTime == nil {

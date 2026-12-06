@@ -127,3 +127,21 @@ and a periodic 12 fps clock drives them only while active and motion is allowed.
 Native validation now includes a six-second foreground frame-difference check and
 four timed phases in each palette. Native results, visual review and next TestFlight
 assignment are pending. No bridge, pairing, trust, Windows fallback or live commands.
+### Motion correction acceptance
+
+Preserve the phone's build 36 wake and dark-timeout passes. For the motion revision,
+watch one recognisable stone for 10-15 seconds: the stone stays fixed while soft
+light moves across it. There should be no abrupt brightness pulse, sharp light
+edge or whole-image pan. Check again after waking and letting NOW idle a second
+time. Reduce Motion ON intentionally freezes Presence; OFF permits movement.
+The native elapsed-frame test samples only central water, excluding system chrome.
+Its numerical threshold establishes changing rendered pixels, not the subjective
+quality or visibility of motion at seated distance. Timed palette frames support
+visual review; physical motion acceptance remains open until the user reports it.
+**6 December approved musical clue:** user selected the first engraved-note
+preview with only gentle edge softening, then authorized using it with gentle
+water movement and releasing the next TestFlight build. The exact selected PNG
+is bundled; heavier weathered alternatives are rejected. Build 37 is motion-only
+and is not the requested combined release; keep it unassigned. Candidate motion
+source 31f9530 passed 89 native tests and six trust tests, including the live
+six-second frame check; final combined native visual and motion evidence pending.
