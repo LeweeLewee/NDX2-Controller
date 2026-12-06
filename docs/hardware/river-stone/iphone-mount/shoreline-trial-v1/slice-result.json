@@ -1,0 +1,43 @@
+{
+  "status": "offline trial slice, not printed",
+  "input_sha256": "a3f94d599aebe7b25d6fef294e46df63a5132c6053fea3fce5f2c7311a63ab55",
+  "gcode_sha256": "e45f4b5268a3f6181dde781836b6baaeffb9e60ad1aa3a382f79980ba594f8f9",
+  "profile_sha256": {
+    "docs\\hardware\\river-stone\\iphone-mount\\shoreline-trial-v1\\process.json": "8d3f91256880bcb9e3e79a95395e0ff6c0a3b0bfeab9156634715d45a19e8500",
+    "docs\\hardware\\river-stone\\slice-v1\\machine.json": "8abcc786f19decaaabee6604a92c8b4f966952be8a352bb7df3e4a6b493c2ea0",
+    "docs\\hardware\\river-stone\\slice-v1\\filament.json": "941ec2ee3b64ed906004338c921690ebf373f2feba1f8194a93a1f449684e09f"
+  },
+  "summary": [
+    "; model printing time: 1h 41m 0s; total estimated time: 1h 47m 20s",
+    "; total layer number: 127",
+    "; max_z_height: 12.60",
+    "; filament used [mm] = 10152.74",
+    "; filament used [cm3] = 24.42",
+    "; filament used [g] = 30.28"
+  ],
+  "embedded_warnings": [
+    {
+      "msg": "bed_temperature_too_high_than_filament",
+      "level": "3",
+      "error_code": "1000C001"
+    }
+  ],
+  "plate_metadata": {
+    "index": "1",
+    "extruder_type": "0",
+    "nozzle_volume_type": "0",
+    "printer_model_id": "",
+    "nozzle_diameters": "0.4",
+    "timelapse_type": "0",
+    "prediction": "6440",
+    "weight": "30.28",
+    "first_layer_time": "0.000000",
+    "outside": "false",
+    "support_used": "true",
+    "label_object_enabled": "true",
+    "enable_filament_dynamic_map": "false",
+    "has_filament_switcher": "false",
+    "filament_maps": "1",
+    "limit_filament_maps": "0"
+  }
+}

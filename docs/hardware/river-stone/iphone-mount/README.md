@@ -9,8 +9,8 @@ Updated 6 December 2026 with the user’s fresh fit result: perfect fit, no spac
 | Item | Current state |
 |---|---|
 | Body fit | **snug-frame-0p20 physically passed**, 0.20 mm per side |
-| Aperture bounds | **138.9 × 63.7 mm**, 6 mm overlap, straight edges passed |
-| Aperture corners | **R6.5 current trial**, user reports perfect fit; preserve tested opening |
+| Aperture | **Approved v6 Drift pool** within the passed 138.9 × 63.7 mm envelope; physical shoreline trial pending |
+| Earlier aperture | R6.5 frame physically fit-passed; retained as source/history for the new organic opening |
 | Bank | **UGREEN 25683**, 147 × 72 × 28 mm; model confirmed by supplied handover |
 | Recess | **Zero spacers selected**, nominal 1.2 mm lip recess; actual depth not measured |
 | Microphones | Must remain unobstructed; mounted acoustic performance untested |
@@ -19,11 +19,9 @@ The earlier R3 paper pass is superseded by the later printed corner observation.
 
 ## Current working shell
 
-**6 December visual-design follow-up:** [B Drift pool v6](shoreline-concepts-v6/README.md) proposes a local left correction with 0.84 mm nominal notch clearance and a 10 x 1.5 mm under-lip acoustic passage. Right/top/bottom are exactly v5; zero spacers unchanged. The left bank needs a local 1.5 mm rise for the acoustic roof. Concept shown before CAD; physical angle/acoustic tests remain open.
+**6 December approved shoreline:** The user approved the original River Stone appearance concept and instructed proceeding. [Shell v3](shell-study-v3/README.md) now implements the v6 Drift pool boundary and blended raised left bank. Right/top/bottom curves and zero-spacer seating are preserved. The 10 x 1.5 mm passage and 1.2 mm roof pass geometric checks; exported meshes and phone/service positions pass. The prior [shell v2](shell-study-v2/README.md) and old fit samples remain intact as history.
 
-[Zero-spacer shell v2](shell-study-v2/README.md) replaces the earlier export-blocked study. Shell/cover/keeper STL round trips pass; actual-phone and sampled removal positions clear within numerical contact tolerance. The keepers preserve a 1.58 mm nominal rear-pad gap without front spacers. Plug, cable-turn and front USB reservations fit within the revised 221.1 × 145.3 × 105 mm exterior. Wall-depth screening and an offline P1S support slice are recorded; full-shell printing remains unreleased.
-
-**Next physical step: [rear-retainer trial](retainer-trial-v1/README.md)** — one open frame and two keeper bars, approximately 52 minutes / 22.25 g. This checks screws/nuts, soft rear-pad pressure and removal, without repeating a spacer comparison. No further input measurements are needed to run that trial.
+**Next physical step: [combined shoreline/retainer trial](shoreline-trial-v1/README.md).** One frame and two reusable keeper bars; approximately 1 h 47 min / 30.28 g with exterior support. Check notch concealment at seated angles, the rise/inlet appearance, NOW/Library/quiet-water touch and readability, voice comparison and keeper pressure. No new measurements or spacer comparison is needed. The full shell is not yet released for printing.
 
 ## Files and provenance
 

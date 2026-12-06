@@ -1,13 +1,13 @@
 """Check actual community phone mesh against the enclosure; not physical proof."""
 from pathlib import Path
 import argparse,sys,json,math,hashlib
-p=argparse.ArgumentParser();p.add_argument('--deps',required=True);p.add_argument('--mesh-deps',required=True);p.add_argument('--phone-step',required=True);a=p.parse_args()
+p=argparse.ArgumentParser();p.add_argument('--deps',required=True);p.add_argument('--mesh-deps',required=True);p.add_argument('--phone-step',required=True);p.add_argument('--study',default='shell-study-v2');p.add_argument('--fixture',default='retainer-trial-v1/retainer-frame.stl');a=p.parse_args()
 sys.path.insert(0,a.deps);sys.path.insert(0,a.mesh_deps)
 import cadquery as cq
 import trimesh
 import numpy as np
 from iphone_mesh_ops import boolean
-out=Path(__file__).resolve().parents[1]/'docs/hardware/river-stone/iphone-mount/shell-study-v2'
+out=Path(__file__).resolve().parents[1]/'docs/hardware/river-stone/iphone-mount'/a.study
 raw=cq.importers.importStep(a.phone_step).val()
 phone=raw.rotate((0,0,0),(1,0,0),180).rotate((0,0,0),(0,0,1),90).translate((75.456,-37.86,5.36))
 s,c=math.sin(math.radians(50)),math.cos(math.radians(50))
@@ -32,7 +32,7 @@ shell=trimesh.load_mesh(out/'shell.stl',process=True)
 # A long straight driver cannot be assumed to clear the rear wall. Check an L-key
 # pose with 16 mm short arm and 110 mm long arm, 3 mm conservative round envelope.
 T=trimesh.transformations.translation_matrix((0,-55+37.85*c-1.6*s,36+37.85*s+1.6*c)) @ trimesh.transformations.rotation_matrix(math.radians(50),(1,0,0)) @ trimesh.transformations.rotation_matrix(math.pi,(0,1,0))
-fixture_path=out.parent/'retainer-trial-v1/retainer-frame.stl'
+fixture_path=out.parent/a.fixture
 fixture=trimesh.load_mesh(fixture_path,process=True);fixture.apply_transform(T)
 report['retainer_trial_phone_overlap_mm3']=abs(float(boolean(pm,fixture,'intersection').volume))
 report['rear_pad_gap_samples']=[]

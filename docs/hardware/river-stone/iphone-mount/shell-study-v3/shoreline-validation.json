@@ -1,0 +1,78 @@
+{
+  "status": "approved direction implemented for physical trial; full shell not released",
+  "date": "2026-12-06",
+  "source_sha256": {
+    "docs/hardware/river-stone/iphone-mount/sample-v3r1/snug-frame-0p20-r6p5.stl": "6ec578f5ba631e2227d7e61527c9ff77fe91847ae8806879498b4cd696249199",
+    "docs/hardware/river-stone/iphone-mount/retainer-trial-v1/retainer-frame.stl": "8ce3d984d6e55c21b12d0a33ddc07e7ef3fdb8e54928e3538b18b7f3d10e4674",
+    "docs/hardware/river-stone/iphone-mount/shell-study-v2/cover.stl": "6fb60a2ac380bf99228478bf7c10539ad4df8b8a462f38f351f10c661c9a5477",
+    "docs/hardware/river-stone/iphone-mount/shell-study-v2/keeper--35-print.stl": "275690267bd37e906bb1fe9a5ab4df8a9af0e58ec9bbc0ca38a211250bb9243f",
+    "docs/hardware/river-stone/iphone-mount/shell-study-v2/keeper--35.stl": "6b18464e8c1d9388a933b98b6a24563fe46de9d1222ee641a7ec6115ae1b34c8",
+    "docs/hardware/river-stone/iphone-mount/shell-study-v2/keeper-0-print.stl": "1441ff085ea97cab120cce08dd896528c7e6c06ada5be7f7f0cc97d49e003c82",
+    "docs/hardware/river-stone/iphone-mount/shell-study-v2/keeper-0.stl": "4b48000e3b042f4c1b3d0e66b55bdb9b1ae279703b233ac3678c9b0faf7dbcb2",
+    "docs/hardware/river-stone/iphone-mount/shell-study-v2/shell.stl": "e18c4e510b4f38d89eb71507e6aeb0f6de5c6f3c10fcfb56aa1967a73b1df62e"
+  },
+  "boundary_contract_sha256": "3a507e50474265f0f1bd46ad9ad0424146d04a6b3b1d8fe7da71bf83ba98eaa1",
+  "spacer_mm": 0,
+  "glass_local_z_mm": 1.2,
+  "local_rise_mm": 1.5,
+  "duct_clear_mm": [
+    6.9,
+    10,
+    1.5
+  ],
+  "roof_mm": 1.2,
+  "screen_to_fit_mapping": "(-x,-y,z); front z0, glass z1.2",
+  "top_right_bottom_control_points_exactly_v5": true,
+  "bezier_tessellation_tolerance_mm": 0.008,
+  "height_field_pitch_mm": 0.25,
+  "mesh_simplification_bound_mm": 0.001,
+  "parts": {
+    "shoreline-frame": {
+      "volume_mm3": 16435.53778177608,
+      "bounds_mm": [
+        [
+          -77.90386199951172,
+          -58.0,
+          -1.5
+        ],
+        [
+          78.8499984741211,
+          58.0,
+          11.100000381469727
+        ]
+      ],
+      "watertight": true,
+      "components": 1
+    },
+    "shell": {
+      "volume_mm3": 246727.35698265536,
+      "bounds_mm": [
+        [
+          -111.03392028808594,
+          -72.38327026367188,
+          0.0
+        ],
+        [
+          110.1080322265625,
+          72.87605285644531,
+          105.0
+        ]
+      ],
+      "watertight": true,
+      "components": 1
+    }
+  },
+  "limits": [
+    "No new physical fit, retention, notch-angle or acoustic pass",
+    "Trial exterior blend clipped at fixture outline; shell receives full blend",
+    "Mesh shell revision, not a fused final STEP; exact Bezier cutter supplied",
+    "Full shell slicing/support, thermal and closed-assembly acoustics still required"
+  ],
+  "frame_duct_obstruction_mm3": 0.0,
+  "shell_duct_obstruction_mm3": 0.0,
+  "roof_missing_mm3": 3.6885088547933265e-06,
+  "frame_added_behind_glass_mm3": 0.0,
+  "shell_added_behind_glass_mm3": 0.04345308355622871,
+  "designed_addition_behind_glass_mm3": 0.0,
+  "source_assets_unchanged": true
+}

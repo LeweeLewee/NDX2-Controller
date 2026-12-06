@@ -222,3 +222,6 @@ Preserved `docs/still-water/` byte-for-byte as supplied. Its iPhone-selection as
 
 
 **6 December - v6 review before CAD:** Review local left correction and raised-bank acoustic recess in shoreline-concepts-v6. Paper mask checks silhouette/registration only. Next engineering step after concept review is a small local acoustic/roof trial, including seated-angle concealment and actual voice search. Full shell CAD remains unchanged.
+
+
+**6 December - approved design ready for combined trial:** V6 appearance approved; physical CAD hold lifted. Shell v3 and combined shoreline/retainer trial generated, export/phone/service/air-passage checks passed, P1S trial sliced and critical toolpaths reviewed. Next user action: print the combined trial (or frame only if keepers exist), fit with zero spacers, check notch hiding/rise/inlet/touch in NOW/Library/quiet-water, compare voice/audio and report retention. Full-shell print remains pending that physical evidence plus v3 full support/wall review and subsequent closed acoustic/thermal/stability tests. Do not ask for another paper-mask selection or spacer trial.

@@ -1,0 +1,37 @@
+{
+  "gcode_sha256": "e45f4b5268a3f6181dde781836b6baaeffb9e60ad1aa3a382f79980ba594f8f9",
+  "mapping": "G-code registration from both known keeper rectangles; verified 3MF has no rotation",
+  "gcode_xy_origin_mm": [
+    128.0,
+    126.0
+  ],
+  "extrusion_filament_mm_by_feature": {
+    "Brim": 110.21005000000005,
+    "Support interface": 1221.6517300000266,
+    "Support": 834.1975700000016,
+    "Outer wall": 1372.0132400000416,
+    "Inner wall": 2358.795489999921,
+    "Gap infill": 388.488179999996,
+    "Bottom surface": 136.55027000000018,
+    "Internal solid infill": 2423.1079800001717,
+    "Overhang wall": 55.26956000000046,
+    "Sparse infill": 466.3513099999939,
+    "Top surface": 298.57963000000194,
+    "Internal Bridge": 292.8854100000001,
+    "Bridge": 163.24133000000117
+  },
+  "critical_air_core_local_xy_mm": [
+    63.6,
+    -4.7,
+    69.9,
+    4.7
+  ],
+  "checked_layer_tops_mm": [
+    1.3,
+    2.6
+  ],
+  "assumed_bead_half_width_mm": 0.225,
+  "model_or_support_paths_in_air_core": [],
+  "pass": true,
+  "limits": "Toolpath clearance only; extrusion spread, roughness and actual acoustic performance require the physical print"
+}

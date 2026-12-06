@@ -1,0 +1,396 @@
+{
+  "status": "User-approved design direction, 2026-12-06; implemented in trial CAD; physical trial pending",
+  "basis": "v5 right/top/bottom exact; only left middle shifted inward, shoulder tangents preserved; zero spacers",
+  "coordinate_system": "Centre of current aperture; x right, y down; notch left; mm",
+  "display_mapping": "Nominal centred panel from Apple 1792 x 828 at 326 ppi; not measured registration",
+  "display_mm": [
+    139.62208588957054,
+    64.51288343558281
+  ],
+  "points_per_mm": 6.417322834645669,
+  "mapping_to_full_screen_points": "u=(x+display_width_mm/2)*points_per_mm; v=(y+display_height_mm/2)*points_per_mm",
+  "software_rule": "Content envelope: componentwise max(hardware_content_insets_pt, actual UIKit safeAreaInsets + 8pt). Do not add both. Full-bleed field stays full screen. Preserve actual tap sizes; coordinate any implementation with the app-build brief; physical review pending.",
+  "centering": "Do not symmetrise the insets or translate the cutout back to the hidden phone centre. Align UI within the usable visible region; centroid_full_screen_pt is an optical reference, not a command to move every control. Placement within the stone can be judged separately at final CAD stage.",
+  "limits": [
+    "Nominal Apple reference registration; physical concealment and viewing-angle test pending",
+    "Open trial does not prove final closed-shell acoustic performance",
+    "Software mapping remains identical to v6; no app implementation performed by this CAD work"
+  ],
+  "concepts": {
+    "B": {
+      "name": "Drift pool - concealed notch and acoustic lip",
+      "cubic_beziers_mm": [
+        [
+          [
+            -48.00000000000001,
+            -29.999999999999996
+          ],
+          [
+            -38.00000000000001,
+            -31.299999999999997
+          ],
+          [
+            -17.820205466141942,
+            -31.85
+          ],
+          [
+            2.1797945338580575,
+            -31.85
+          ]
+        ],
+        [
+          [
+            2.1797945338580575,
+            -31.85
+          ],
+          [
+            22.179794533858058,
+            -31.85
+          ],
+          [
+            42.02625573438277,
+            -30.799999999999997
+          ],
+          [
+            52.35958906771611,
+            -29.499999999999996
+          ]
+        ],
+        [
+          [
+            52.35958906771611,
+            -29.499999999999996
+          ],
+          [
+            62.692922401049444,
+            -28.199999999999996
+          ],
+          [
+            63.52625573438277,
+            -27.916666666666664
+          ],
+          [
+            66.35958906771612,
+            -22.999999999999996
+          ]
+        ],
+        [
+          [
+            66.35958906771612,
+            -22.999999999999996
+          ],
+          [
+            69.19292240104944,
+            -18.08333333333333
+          ],
+          [
+            69.69292240104944,
+            -7.6666666666666625
+          ],
+          [
+            69.35958906771612,
+            4.853613660924537e-15
+          ]
+        ],
+        [
+          [
+            69.35958906771612,
+            4.853613660924537e-15
+          ],
+          [
+            69.02625573438279,
+            7.666666666666671
+          ],
+          [
+            67.19292240104944,
+            18.000000000000004
+          ],
+          [
+            64.35958906771612,
+            23.000000000000004
+          ]
+        ],
+        [
+          [
+            64.35958906771612,
+            23.000000000000004
+          ],
+          [
+            61.52625573438277,
+            28.000000000000004
+          ],
+          [
+            62.35958906771611,
+            28.700000000000003
+          ],
+          [
+            52.35958906771611,
+            30.000000000000004
+          ]
+        ],
+        [
+          [
+            52.35958906771611,
+            30.000000000000004
+          ],
+          [
+            42.35958906771611,
+            31.300000000000004
+          ],
+          [
+            22.179794533858058,
+            31.85
+          ],
+          [
+            2.1797945338580575,
+            31.85
+          ]
+        ],
+        [
+          [
+            2.1797945338580575,
+            31.85
+          ],
+          [
+            -17.820205466141942,
+            31.85
+          ],
+          [
+            -37.66666666666667,
+            30.800000000000004
+          ],
+          [
+            -48.00000000000001,
+            29.500000000000004
+          ]
+        ],
+        [
+          [
+            -48.00000000000001,
+            29.500000000000004
+          ],
+          [
+            -58.33333333333334,
+            28.200000000000003
+          ],
+          [
+            -57.96666666666667,
+            27.91666666666667
+          ],
+          [
+            -60.800000000000004,
+            23.000000000000004
+          ]
+        ],
+        [
+          [
+            -60.800000000000004,
+            23.000000000000004
+          ],
+          [
+            -63.633333333333326,
+            18.083333333333336
+          ],
+          [
+            -64.13333333333333,
+            7.666666666666671
+          ],
+          [
+            -63.8,
+            4.853613660924537e-15
+          ]
+        ],
+        [
+          [
+            -63.8,
+            4.853613660924537e-15
+          ],
+          [
+            -63.46666666666667,
+            -7.6666666666666625
+          ],
+          [
+            -61.63333333333334,
+            -17.999999999999996
+          ],
+          [
+            -58.800000000000004,
+            -22.999999999999996
+          ]
+        ],
+        [
+          [
+            -58.800000000000004,
+            -22.999999999999996
+          ],
+          [
+            -55.96666666666667,
+            -27.999999999999996
+          ],
+          [
+            -58.00000000000001,
+            -28.699999999999996
+          ],
+          [
+            -48.00000000000001,
+            -29.999999999999996
+          ]
+        ]
+      ],
+      "svg_path_mm": "M -48.00000,-30.00000 C -38.00000,-31.30000 -17.82021,-31.85000 2.17979,-31.85000 C 22.17979,-31.85000 42.02626,-30.80000 52.35959,-29.50000 C 62.69292,-28.20000 63.52626,-27.91667 66.35959,-23.00000 C 69.19292,-18.08333 69.69292,-7.66667 69.35959,0.00000 C 69.02626,7.66667 67.19292,18.00000 64.35959,23.00000 C 61.52626,28.00000 62.35959,28.70000 52.35959,30.00000 C 42.35959,31.30000 22.17979,31.85000 2.17979,31.85000 C -17.82021,31.85000 -37.66667,30.80000 -48.00000,29.50000 C -58.33333,28.20000 -57.96667,27.91667 -60.80000,23.00000 C -63.63333,18.08333 -64.13333,7.66667 -63.80000,0.00000 C -63.46667,-7.66667 -61.63333,-18.00000 -58.80000,-23.00000 C -55.96667,-28.00000 -58.00000,-28.70000 -48.00000,-30.00000 Z",
+      "bounds_mm": [
+        -63.89041092449999,
+        -31.85,
+        69.4499999922161,
+        31.85
+      ],
+      "area_mm2": 7925.09,
+      "percent_of_current_aperture_area": 89.9,
+      "centroid_mm": [
+        2.718056754118815,
+        0.0011717102349963011
+      ],
+      "centroid_full_screen_pt": [
+        465.44,
+        207.01
+      ],
+      "content_edge_clearance_mm": 2,
+      "hardware_content_insets_pt": {
+        "left": 93,
+        "right": 60,
+        "top": 43,
+        "bottom": 43
+      },
+      "content_bands": {
+        "upper_cap": {
+          "y_interval_mm": [
+            -28,
+            -25.555828220858896
+          ],
+          "y_interval_full_screen_pt": [
+            27.314960629921213,
+            42.99999999999996
+          ],
+          "left_inset_pt": 141,
+          "right_inset_pt": 142
+        },
+        "upper": {
+          "y_interval_mm": [
+            -25.555828220858896,
+            -17
+          ],
+          "y_interval_full_screen_pt": [
+            42.99999999999996,
+            97.90551181102357
+          ],
+          "left_inset_pt": 93,
+          "right_inset_pt": 52
+        },
+        "middle": {
+          "y_interval_mm": [
+            -17,
+            17
+          ],
+          "y_interval_full_screen_pt": [
+            97.90551181102357,
+            316.09448818897636
+          ],
+          "left_inset_pt": 69,
+          "right_inset_pt": 34
+        },
+        "lower": {
+          "y_interval_mm": [
+            17,
+            25.555828220858896
+          ],
+          "y_interval_full_screen_pt": [
+            316.09448818897636,
+            371.0
+          ],
+          "left_inset_pt": 85,
+          "right_inset_pt": 60
+        },
+        "lower_cap": {
+          "y_interval_mm": [
+            25.555828220858896,
+            28
+          ],
+          "y_interval_full_screen_pt": [
+            371.0,
+            386.6850393700787
+          ],
+          "left_inset_pt": 170,
+          "right_inset_pt": 113
+        }
+      },
+      "content_rectangle_method": "Broad safe rectangle retained; centre content can extend into upper/lower cap bands; exact contour governs placement",
+      "right_boundary": "Original v1 B segments 2..5 translated rigidly until outermost x meets 69.45 mm",
+      "right_translation_mm": [
+        4.359589067716115,
+        0.0
+      ],
+      "flowing_top_bottom_segments": [
+        0,
+        1,
+        6,
+        7
+      ],
+      "top_bottom_extrema_mm": [
+        -31.85,
+        31.85
+      ],
+      "right_trim_at_mid_height_mm": 0.0904,
+      "screen_pt": [
+        896,
+        414
+      ],
+      "screen_px": [
+        1792,
+        828
+      ],
+      "source_boundary": "shoreline-concepts-v5, original B profiles",
+      "unchanged_segments": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "modified_segments": [
+        8,
+        9,
+        10,
+        11
+      ],
+      "minimum_notch_clearance_mm": 0.8445890755000107,
+      "left_middle_shift_mm": 1.2
+    }
+  },
+  "hardware_reference": "../notch-microphone-review-v1/apple-reference.json",
+  "acoustic_concept": {
+    "status": "Implemented in shoreline-trial-v1 and shell-study-v3; physical acoustic performance unverified",
+    "plan_footprint_mm": [
+      -70.2,
+      -5,
+      -63.3,
+      5
+    ],
+    "clear_width_mm": 10,
+    "clear_height_mm": 1.5,
+    "roof_thickness_mm": 1.2,
+    "local_glass_to_bank_top_mm": 2.7,
+    "existing_glass_to_face_mm": 1.2,
+    "local_bank_rise_mm": 1.5,
+    "entry": "Inner vertical lip face, across y=-5..5, below the opaque rim",
+    "receiver_to_aperture_shortest_plan_distance_mm": 4.3090860124069295,
+    "mouth_cross_section_mm2": 15,
+    "receiver_port_area_mm2": 10.410450754431531,
+    "seating": "Zero spacers unchanged",
+    "route": "Room -> shaded inner-lip mouth -> open underside recess -> original receiver/front-mic inlet",
+    "manufacturing": "Local bank needs 1.5 mm buildup; open underside recess, roof bridge about 7 mm in preferred orientation; verify overhangs and slice before print",
+    "physical_validation": "Compare front voice pickup and actual app voice search with/without cover; preserve other mic paths"
+  }
+}

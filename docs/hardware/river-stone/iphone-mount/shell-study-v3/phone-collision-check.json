@@ -1,0 +1,343 @@
+{
+  "spacer_mm": 0.0,
+  "status": "community CAD collision check only; not physical or acoustic proof",
+  "phone_tessellation_tolerance_mm": 0.025,
+  "checks": {
+    "shell": {
+      "phone_overlap_mm3": 0.0005498349155583362,
+      "watertight": true,
+      "components": 1,
+      "bounds_mm": [
+        221.14195251464844,
+        145.2593231201172,
+        105.0
+      ]
+    },
+    "keeper--35": {
+      "phone_overlap_mm3": 0.0,
+      "watertight": true,
+      "components": 1,
+      "bounds_mm": [
+        12.0,
+        65.29131889343262,
+        77.00071716308594
+      ]
+    },
+    "keeper-0": {
+      "phone_overlap_mm3": 0.0,
+      "watertight": true,
+      "components": 1,
+      "bounds_mm": [
+        12.0,
+        65.29131889343262,
+        77.00071716308594
+      ]
+    },
+    "cover": {
+      "phone_overlap_mm3": 0.0,
+      "watertight": true,
+      "components": 1,
+      "bounds_mm": [
+        189.39999389648438,
+        119.4000015258789,
+        7.5
+      ]
+    }
+  },
+  "retainer_trial_phone_overlap_mm3": 6.399378071821997e-05,
+  "rear_pad_gap_samples": [
+    {
+      "x": -35,
+      "y": -34,
+      "gap_mm": [
+        1.921296810808148,
+        1.603915755365443,
+        1.5800000000000067,
+        1.9216360580224925,
+        1.6042191039948575,
+        1.580000000000008,
+        1.9219753052368376,
+        1.6045224526242714,
+        1.5800000000000078
+      ],
+      "min_mm": 1.5800000000000067,
+      "max_mm": 1.9219753052368376
+    },
+    {
+      "x": -35,
+      "y": 34,
+      "gap_mm": [
+        1.5800000000000176,
+        1.6028982625468653,
+        1.9220129160346477,
+        1.5800000000000187,
+        1.6031684858296125,
+        1.9222450036096501,
+        1.580000000000019,
+        1.6034387091123599,
+        1.9227705147199075
+      ],
+      "min_mm": 1.5800000000000176,
+      "max_mm": 1.9227705147199075
+    },
+    {
+      "x": 0,
+      "y": -34,
+      "gap_mm": [
+        1.9247659968352098,
+        1.6058032985576367,
+        1.5800000000000056,
+        1.9254101963414076,
+        1.6055330750240973,
+        1.5800000000000127,
+        1.9260543958476055,
+        1.6052628514905578,
+        1.5800000000000114
+      ],
+      "min_mm": 1.5800000000000056,
+      "max_mm": 1.9260543958476055
+    },
+    {
+      "x": 0,
+      "y": 34,
+      "gap_mm": [
+        1.580000000000014,
+        1.6052627162709063,
+        1.9260547180000038,
+        1.5800000000000012,
+        1.6055329395536533,
+        1.9254105184931096,
+        1.5800000000000072,
+        1.6058031628364005,
+        1.924766318986215
+      ],
+      "min_mm": 1.5800000000000012,
+      "max_mm": 1.9260547180000038
+    }
+  ],
+  "keeper_tool_access": {
+    "tool": "L-key, 16 mm short arm / 110 mm long arm / 3 mm diameter envelope",
+    "pose_only_not_insertion_sweep": true,
+    "checks": [
+      {
+        "station_x": -35,
+        "station_y": -44,
+        "orientation": "long end into lower screw",
+        "short_arm_shell_overlap_mm3": 0.0,
+        "long_arm_shell_overlap_mm3": 0.0,
+        "tool_phone_overlap_mm3": 0.0
+      },
+      {
+        "station_x": -35,
+        "station_y": 44,
+        "orientation": "short end into upper screw",
+        "short_arm_shell_overlap_mm3": 0.0,
+        "long_arm_shell_overlap_mm3": 0.0,
+        "tool_phone_overlap_mm3": 0.0
+      },
+      {
+        "station_x": 0,
+        "station_y": -44,
+        "orientation": "long end into lower screw",
+        "short_arm_shell_overlap_mm3": 0.0,
+        "long_arm_shell_overlap_mm3": 0.0,
+        "tool_phone_overlap_mm3": 0.0
+      },
+      {
+        "station_x": 0,
+        "station_y": 44,
+        "orientation": "short end into upper screw",
+        "short_arm_shell_overlap_mm3": 0.0,
+        "long_arm_shell_overlap_mm3": 0.0,
+        "tool_phone_overlap_mm3": 0.0
+      }
+    ]
+  },
+  "sampled_removal": {
+    "bank_cover_and_keepers_removed": true,
+    "rear_travel_mm": 8,
+    "then_vertical_down_mm": 125,
+    "samples": [
+      {
+        "stage": "rear",
+        "travel_mm": 0,
+        "overlap_mm3": 0.0005498349148163197
+      },
+      {
+        "stage": "rear",
+        "travel_mm": 1,
+        "overlap_mm3": 0.0
+      },
+      {
+        "stage": "rear",
+        "travel_mm": 2,
+        "overlap_mm3": 0.0
+      },
+      {
+        "stage": "rear",
+        "travel_mm": 3,
+        "overlap_mm3": 0.0
+      },
+      {
+        "stage": "rear",
+        "travel_mm": 4,
+        "overlap_mm3": 0.0
+      },
+      {
+        "stage": "rear",
+        "travel_mm": 5,
+        "overlap_mm3": 0.0
+      },
+      {
+        "stage": "rear",
+        "travel_mm": 6,
+        "overlap_mm3": 0.0
+      },
+      {
+        "stage": "rear",
+        "travel_mm": 7,
+        "overlap_mm3": 0.0
+      },
+      {
+        "stage": "rear",
+        "travel_mm": 8,
+        "overlap_mm3": 0.0
+      },
+      {
+        "stage": "down",
+        "travel_mm": 5,
+        "overlap_mm3": 0.0
+      },
+      {
+        "stage": "down",
+        "travel_mm": 10,
+        "overlap_mm3": 0.0
+      },
+      {
+        "stage": "down",
+        "travel_mm": 15,
+        "overlap_mm3": 0.0
+      },
+      {
+        "stage": "down",
+        "travel_mm": 20,
+        "overlap_mm3": 0.0
+      },
+      {
+        "stage": "down",
+        "travel_mm": 25,
+        "overlap_mm3": 0.0
+      },
+      {
+        "stage": "down",
+        "travel_mm": 30,
+        "overlap_mm3": 0.0
+      },
+      {
+        "stage": "down",
+        "travel_mm": 35,
+        "overlap_mm3": 0.0
+      },
+      {
+        "stage": "down",
+        "travel_mm": 40,
+        "overlap_mm3": 0.0
+      },
+      {
+        "stage": "down",
+        "travel_mm": 45,
+        "overlap_mm3": 0.0
+      },
+      {
+        "stage": "down",
+        "travel_mm": 50,
+        "overlap_mm3": 0.0
+      },
+      {
+        "stage": "down",
+        "travel_mm": 55,
+        "overlap_mm3": 0.0
+      },
+      {
+        "stage": "down",
+        "travel_mm": 60,
+        "overlap_mm3": 0.0
+      },
+      {
+        "stage": "down",
+        "travel_mm": 65,
+        "overlap_mm3": 0.0
+      },
+      {
+        "stage": "down",
+        "travel_mm": 70,
+        "overlap_mm3": 0.0
+      },
+      {
+        "stage": "down",
+        "travel_mm": 75,
+        "overlap_mm3": 0.0
+      },
+      {
+        "stage": "down",
+        "travel_mm": 80,
+        "overlap_mm3": 0.0
+      },
+      {
+        "stage": "down",
+        "travel_mm": 85,
+        "overlap_mm3": 0.0
+      },
+      {
+        "stage": "down",
+        "travel_mm": 90,
+        "overlap_mm3": 0.0
+      },
+      {
+        "stage": "down",
+        "travel_mm": 95,
+        "overlap_mm3": 0.0
+      },
+      {
+        "stage": "down",
+        "travel_mm": 100,
+        "overlap_mm3": 0.0
+      },
+      {
+        "stage": "down",
+        "travel_mm": 105,
+        "overlap_mm3": 0.0
+      },
+      {
+        "stage": "down",
+        "travel_mm": 110,
+        "overlap_mm3": 0.0
+      },
+      {
+        "stage": "down",
+        "travel_mm": 115,
+        "overlap_mm3": 0.0
+      },
+      {
+        "stage": "down",
+        "travel_mm": 120,
+        "overlap_mm3": 0.0
+      },
+      {
+        "stage": "down",
+        "travel_mm": 125,
+        "overlap_mm3": 0.0
+      }
+    ],
+    "continuous_sweep_proven": false,
+    "max_overlap_mm3": 0.0005498349148163197
+  },
+  "input_sha256": {
+    "shell": "3d4b4839559718d202ce369ef5d17c4badc20fc03ffe13f38f1495cb48a2c7c2",
+    "cover": "6fb60a2ac380bf99228478bf7c10539ad4df8b8a462f38f351f10c661c9a5477",
+    "keeper--35": "6b18464e8c1d9388a933b98b6a24563fe46de9d1222ee641a7ec6115ae1b34c8",
+    "keeper-0": "4b48000e3b042f4c1b3d0e66b55bdb9b1ae279703b233ac3678c9b0faf7dbcb2"
+  },
+  "collision_tolerance_mm3": 0.001,
+  "checked_positions_pass": true
+}
