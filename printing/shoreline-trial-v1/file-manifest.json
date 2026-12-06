@@ -1,0 +1,26 @@
+{
+  "purpose": "Current approved shoreline physical trial; not a full-shell print release",
+  "source_directory": "docs/hardware/river-stone/iphone-mount/shoreline-trial-v1",
+  "files": {
+    "01 - Complete trial plate.stl": {
+      "source": "shoreline-trial-plate.stl",
+      "sha256": "a3f94d599aebe7b25d6fef294e46df63a5132c6053fea3fce5f2c7311a63ab55"
+    },
+    "02 - Frame only.stl": {
+      "source": "shoreline-frame-print.stl",
+      "sha256": "2159cb0785d05d85c9ecd6f05b49db0cac2ccabaa4fa6924ce373a3943ea33fc"
+    },
+    "03 - Keeper bar - print two if needed.stl": {
+      "source": "keeper-bar.stl",
+      "sha256": "a294244bf9fb51d3b954782ce1ba552bfd03f2f2672f9c6982ae2cb42982c8ae"
+    },
+    "REFERENCE - select your filament and reslice.3mf": {
+      "source": "shoreline-trial.3mf",
+      "sha256": "66de451ace9e77875460486e81862a14c075a1c249f0a4e9f705c2978091543c"
+    },
+    "Design and microphone detail.png": {
+      "source": "cad-review.png",
+      "sha256": "08baf0cec8879336d345222c8f479f7ee55d530cbc151af6732011ad5a91e73c"
+    }
+  }
+}

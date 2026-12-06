@@ -6,6 +6,8 @@
 
 ## Print this trial next
 
+**Easy-to-find print pack:** open the shared project folder `3D Printing/01 - Shoreline and retainer trial/START HERE.md`. The same pack is tracked at [printing/shoreline-trial-v1](../../../../../printing/shoreline-trial-v1/START%20HERE.md), with clearly named complete-plate/frame-only options and matching file hashes.
+
 Use [the combined plate STL](shoreline-trial-plate.stl), containing one frame and two identical keeper bars. It replaces the older rear-retainer trial for the next print. If the bars are already printed, reuse them and print only [the frame STL](shoreline-frame-print.stl). Do not print the full shell yet.
 
 - Bambu P1S, 0.4 mm nozzle; use the same PLA as the passed fit sample.

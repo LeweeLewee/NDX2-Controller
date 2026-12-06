@@ -58,3 +58,6 @@ python tools/naim_native_probe.py NDX_IP --output local/naim-inventory.json
 Replace `NDX_IP` with the streamer's private IPv4 address. The probe is read-only and saves a filtered interface inventory. It does not prove native playback by itself. See [development notes](docs/development.md) before using it.
 
 Live reports and device-specific configuration belong in ignored `local/`. No credentials or raw network captures belong in Git. `tools/naim_client.py` is an experimental native control client; `tools/check_transition.py` is an explicit live playback test. Neither is production firmware. See the development notes for authorized live use.
+
+
+Current physical print pack: [River Stone shoreline and retainer trial](printing/shoreline-trial-v1/START%20HERE.md). A matching copy is in the shared project top-level `3D Printing` folder.
