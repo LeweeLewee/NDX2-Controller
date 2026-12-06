@@ -1,0 +1,112 @@
+{
+  "status": "offline full-prototype preparation; no physical print",
+  "microphone_support_blocker": null,
+  "orientation": "parts",
+  "stl_encoding": "binary",
+  "phone_pose": [
+    [
+      -1.0,
+      0.0,
+      1.2246467991473532e-16,
+      0.0
+    ],
+    [
+      9.381338752702731e-17,
+      0.6427876096865394,
+      0.766044443118978,
+      -15.89616008235485
+    ],
+    [
+      -7.871877887341986e-17,
+      0.766044443118978,
+      -0.6427876096865394,
+      52.023242347551786
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "source_sha256": {
+    "cover.stl": "d47c0eba55614589415e199c4e3efd323afd382019df258100d442d2df6fe652",
+    "keeper--35-print.stl": "725dae5505b810fea4a3f5515edbc356c6c9c9884c562baa310583bbd3b59b16",
+    "keeper-0-print.stl": "df4db95edce2326f5221255352b3848e15a87b42c6931aa40cbf8b06eb201f54"
+  },
+  "plate_sha256": "2985aec752aee43a13b730a562c13166409af04c65282cde081abd5eb37bfc23",
+  "gcode_sha256": "59da730eac44584d4df650291016ba31b7984d4e4061c66bad533a430428d10a",
+  "bounds_mm": [
+    [
+      -115.0,
+      -54.69133758544922,
+      0.0
+    ],
+    [
+      115.0,
+      54.69133758544922,
+      7.5
+    ]
+  ],
+  "size_mm": [
+    230.0,
+    109.38267517089844,
+    7.5
+  ],
+  "single_solid_components": 3,
+  "assembly_to_print_transform": null,
+  "process": {
+    "layer_height_mm": 0.16,
+    "first_layer_mm": 0.2,
+    "walls": 3,
+    "infill_percent": 15,
+    "support": "none"
+  },
+  "profile_sha256": {
+    "docs/hardware/river-stone/iphone-mount/full-prototype-v3/parts/process.json": "afa40be1100924dd4b2dbb254cbc8391912cf855705f641d2a00b570762ae11d",
+    "docs/hardware/river-stone/slice-v1/machine.json": "8abcc786f19decaaabee6604a92c8b4f966952be8a352bb7df3e4a6b493c2ea0",
+    "docs/hardware/river-stone/slice-v1/filament.json": "941ec2ee3b64ed906004338c921690ebf373f2feba1f8194a93a1f449684e09f"
+  },
+  "summary": [
+    "; model printing time: 1h 20m 44s; total estimated time: 1h 27m 10s",
+    "; total layer number: 47",
+    "; max_z_height: 7.56",
+    "; filament used [mm] = 15678.08",
+    "; filament used [cm3] = 37.71",
+    "; filament used [g] = 46.76"
+  ],
+  "embedded_warnings": [
+    {
+      "msg": "bed_temperature_too_high_than_filament",
+      "level": "3",
+      "error_code": "1000C001"
+    }
+  ],
+  "plate_metadata": {
+    "index": "1",
+    "extruder_type": "0",
+    "nozzle_volume_type": "0",
+    "printer_model_id": "",
+    "nozzle_diameters": "0.4",
+    "timelapse_type": "0",
+    "prediction": "5230",
+    "weight": "46.76",
+    "first_layer_time": "0.000000",
+    "outside": "false",
+    "support_used": "false",
+    "label_object_enabled": "true",
+    "enable_filament_dynamic_map": "false",
+    "has_filament_switcher": "false",
+    "filament_maps": "1",
+    "limit_filament_maps": "0"
+  },
+  "profile_line_ending_normalization": {
+    "meaning": "Only CRLF to LF; parsed JSON settings unchanged. Hashes below identify both byte representations.",
+    "files": {
+      "docs/hardware/river-stone/iphone-mount/full-prototype-v3/parts/process.json": {
+        "slice_input_sha256": "178b11afb92e7344613dddce4ccafd016ab68fe9b4f963a9b965aa8c7e36ca28",
+        "lf_equivalent_sha256": "afa40be1100924dd4b2dbb254cbc8391912cf855705f641d2a00b570762ae11d"
+      }
+    }
+  }
+}

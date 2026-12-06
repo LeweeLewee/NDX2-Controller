@@ -1,3 +1,5 @@
+> **WITHDRAWN - overall form rejected:** The user finds this body too boxy. Do not print this revision. A new whole-body River Stone form is in development.
+
 # Organic River Stone prototype v2 / print and assembly
 
 **Current replacement, 6 December 2026.** The flat-front v1 is withdrawn. This enclosure has a genuinely curved front bank and rounded shoulders, rebuilt from the approved River Stone appearance. The v6 opening, zero-spacer phone seating, rear keepers and cover remain the functional baseline.

@@ -8,9 +8,9 @@ import trimesh,numpy as np
 from shapely.geometry import LineString,box
 from shapely.ops import polygonize,unary_union
 from PIL import Image,ImageDraw,ImageFont
-parser=argparse.ArgumentParser();parser.add_argument('--revision',choices=['v1','v2'],default='v1');parser.add_argument('--orientation',choices=['front-down','base-down'],default='front-down');args=parser.parse_args()
+parser=argparse.ArgumentParser();parser.add_argument('--revision',choices=['v1','v2','v3'],default='v1');parser.add_argument('--orientation',choices=['front-down','base-down'],default='front-down');args=parser.parse_args()
 BASE=ROOT/'docs/hardware/river-stone/iphone-mount'/('full-prototype-'+args.revision)
-OUT=BASE/args.orientation;WORK=ROOT/'local'/('iphone-full-prototype-v2' if args.revision=='v2' else 'iphone-full-prototype')/args.orientation
+OUT=BASE/args.orientation;WORK=ROOT/'local'/('iphone-full-prototype-'+args.revision if args.revision!='v1' else 'iphone-full-prototype')/args.orientation
 report=json.loads((OUT/'slice-result.json').read_text())
 path=WORK/'plate_1.gcode'
 assert hashlib.sha256(path.read_bytes()).hexdigest()==report['gcode_sha256']
@@ -67,6 +67,7 @@ segs[:,[0,2]]-=delta[0];segs[:,[1,3]]-=delta[1]
 # Map local phone coordinates into this exact supplied print orientation.
 s,c=math.sin(math.radians(50)),math.cos(math.radians(50))
 pose=trimesh.transformations.translation_matrix((0,-55+37.85*c-1.6*s,36+37.85*s+1.6*c)) @ trimesh.transformations.rotation_matrix(math.radians(50),(1,0,0)) @ trimesh.transformations.rotation_matrix(math.pi,(0,1,0))
+if report.get('phone_pose') is not None:pose=np.array(report['phone_pose'])
 local_to_print=np.array(report['assembly_to_print_transform'])@pose
 off=local_to_print[:3,3]
 inv=np.linalg.inv(local_to_print)

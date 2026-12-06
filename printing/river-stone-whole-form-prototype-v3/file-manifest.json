@@ -1,0 +1,38 @@
+{
+  "purpose": "Whole-body replacement for rejected boxy prototype v2",
+  "source_directory": "docs/hardware/river-stone/iphone-mount/full-prototype-v3",
+  "source_shell_sha256": "78c33c962b0ec7822cda00f650782bd16711aecf513d634415682c1770bbcc96",
+  "files": {
+    "01 - Organic River Stone shell.stl": {
+      "source": "docs/hardware/river-stone/iphone-mount/full-prototype-v3/base-down/plate.stl",
+      "sha256": "1df1012cb96e538eea72ee0429e35ba9cff74a890595cd331a9c4836a0e4164c"
+    },
+    "02 - Underside cover and two keepers.stl": {
+      "source": "docs/hardware/river-stone/iphone-mount/full-prototype-v3/parts/plate.stl",
+      "sha256": "2985aec752aee43a13b730a562c13166409af04c65282cde081abd5eb37bfc23"
+    },
+    "01 - Shell project - includes microphone support blocker.3mf": {
+      "source": "docs/hardware/river-stone/iphone-mount/full-prototype-v3/base-down/reference.3mf",
+      "sha256": "1a3a9bf272bbff75748f14d643be5350f7983a0b9426138bb2fc482f781f2459"
+    },
+    "02 - Cover and keepers project.3mf": {
+      "source": "docs/hardware/river-stone/iphone-mount/full-prototype-v3/parts/reference.3mf",
+      "sha256": "0966f6df123b49037ac739515902553b7ff9a12d6cc0ed9edf82dec9efc202c0"
+    },
+    "Actual STL - reference and three views.png": {
+      "source": "docs/hardware/river-stone/iphone-mount/whole-form-v5/engineered-form-review.png",
+      "sha256": "c9c58ba89064b2b205f9df43da4925eaf51eb8c967a5647ec5fa93db572ad041"
+    },
+    "Assembly and print orientation.png": {
+      "source": "docs/hardware/river-stone/iphone-mount/full-prototype-v3/prototype-build-guide.png",
+      "sha256": "0ff133ba00e7d8248790b483a37006daee4cf74bc3ca7e5e3cc00a973ce59bb6"
+    },
+    "Support layer review.png": {
+      "source": "docs/hardware/river-stone/iphone-mount/full-prototype-v3/base-down/support-and-layer-review.png",
+      "sha256": "2f74d19a11aa6c22c0b14b0b8cc066be19ad98d38cbd751546d68024c787935e"
+    },
+    "START HERE.md": {
+      "sha256": "dab305170ccf4b2dd98cc656c84d7149e5346381ed52582e0ba56766d3630de7"
+    }
+  }
+}

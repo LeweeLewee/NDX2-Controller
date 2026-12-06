@@ -6,7 +6,7 @@ The subsequent slice must independently pass the actual-toolpath air check.
 import math,zipfile,xml.etree.ElementTree as ET
 import numpy as np,trimesh
 
-def add_blocker(source,target,assembly_to_print):
+def add_blocker(source,target,assembly_to_print,phone_pose=None):
     ns='http://schemas.microsoft.com/3dmanufacturing/core/2015/02'
     prod='http://schemas.microsoft.com/3dmanufacturing/production/2015/06'
     ET.register_namespace('',ns);ET.register_namespace('p',prod)
@@ -19,6 +19,7 @@ def add_blocker(source,target,assembly_to_print):
         'transform':'1 0 0 0 1 0 0 0 1 0 0 0'})
     s,c=math.sin(math.radians(50)),math.cos(math.radians(50))
     pose=trimesh.transformations.translation_matrix((0,-55+37.85*c-1.6*s,36+37.85*s+1.6*c)) @ trimesh.transformations.rotation_matrix(math.radians(50),(1,0,0)) @ trimesh.transformations.rotation_matrix(math.pi,(0,1,0))
+    if phone_pose is not None:pose=np.array(phone_pose)
     lo=np.array([61.8,-6.5,-2.5]);hi=np.array([72.,6.5,3.])
     box=trimesh.creation.box(hi-lo);box.apply_translation((lo+hi)/2);box.apply_transform(np.array(assembly_to_print)@pose)
     model=ET.Element('{'+ns+'}model',{'unit':'millimeter'})

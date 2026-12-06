@@ -230,3 +230,11 @@ Preserved `docs/still-water/` byte-for-byte as supplied. Its iPhone-selection as
 
 
 **6 December - full prototype ready, separate trial skipped:** User directs full assembly instead of another retention/microphone-position sample. Current print pack is `printing/full-river-stone-prototype-v1` and workspace `3D Printing/02 - Full River Stone prototype`. Print the shell screen-face-down and the cover/keeper plate, then assemble with zero spacers. Next evidence is the full prototype's support cleanup, appearance, voice/touch, charging warmth, cable fit, stability and serviceability. Prior sample-first/full-shell hold is superseded; retain historical samples without making them prerequisites.
+
+
+### 6 December 2026 - whole-body prototype v3
+
+- Replaced the rejected boxy v4 body with the whole-form-v5 oval reconstruction, including a new oval cover and revised internal placement.
+- Retained the v6 aperture and zero-spacer phone fit; checked actual final STL containment, contacts, service poses, acoustic path and wall samples.
+- Prepared the full shell at 45 degrees on the P1S bed, verified actual microphone/bed toolpaths and supplied the cover/keeper plate. Updated printing folder 04; 02/03 withdrawn.
+- Next physical evidence: the complete assembled prototype's form, finish, support cleanup, retention, voice performance, cable/charging behaviour and serviceability. No separate preliminary sample gate.

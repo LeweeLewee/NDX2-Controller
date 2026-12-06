@@ -1,0 +1,149 @@
+{
+  "status": "offline full-prototype preparation; no physical print",
+  "microphone_support_blocker": {
+    "local_phone_bounds_mm": [
+      [
+        61.8,
+        -6.5,
+        -2.5
+      ],
+      [
+        72.0,
+        6.5,
+        3.0
+      ]
+    ],
+    "purpose": "Exclude support from the acoustic passage; roof still requires actual print observation"
+  },
+  "orientation": "base-down",
+  "stl_encoding": "binary",
+  "phone_pose": [
+    [
+      -1.0,
+      0.0,
+      1.2246467991473532e-16,
+      0.0
+    ],
+    [
+      9.381338752702731e-17,
+      0.6427876096865394,
+      0.766044443118978,
+      -15.89616008235485
+    ],
+    [
+      -7.871877887341986e-17,
+      0.766044443118978,
+      -0.6427876096865394,
+      52.023242347551786
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "source_sha256": {
+    "shell.stl": "78c33c962b0ec7822cda00f650782bd16711aecf513d634415682c1770bbcc96"
+  },
+  "plate_sha256": "1df1012cb96e538eea72ee0429e35ba9cff74a890595cd331a9c4836a0e4164c",
+  "gcode_sha256": "9691087fca5651107aac00bbf1c513036b5f451c66f125fcd2204120b3a2172c",
+  "bounds_mm": [
+    [
+      -99.3206787109375,
+      -100.00543975830078,
+      0.0
+    ],
+    [
+      99.3206787109375,
+      100.00543975830078,
+      98.85044860839844
+    ]
+  ],
+  "size_mm": [
+    198.641357421875,
+    200.01087951660156,
+    98.85044860839844
+  ],
+  "single_solid_components": 1,
+  "assembly_to_print_transform": [
+    [
+      0.7071067811865476,
+      -0.7071067811865476,
+      0.0,
+      10.752100731052742
+    ],
+    [
+      0.7071067811865476,
+      0.7071067811865476,
+      0.0,
+      -8.507633365290445
+    ],
+    [
+      0.0,
+      0.0,
+      1.0,
+      -0.004000000189989805
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "process": {
+    "layer_height_mm": 0.16,
+    "first_layer_mm": 0.2,
+    "walls": 3,
+    "infill_percent": 15,
+    "support": "normal automatic, including internal"
+  },
+  "profile_sha256": {
+    "docs/hardware/river-stone/iphone-mount/full-prototype-v3/base-down/process.json": "748be258b52c1d45b24a7d1975acb7637fc48bf622e70072e693df1afd10aec5",
+    "docs/hardware/river-stone/slice-v1/machine.json": "8abcc786f19decaaabee6604a92c8b4f966952be8a352bb7df3e4a6b493c2ea0",
+    "docs/hardware/river-stone/slice-v1/filament.json": "941ec2ee3b64ed906004338c921690ebf373f2feba1f8194a93a1f449684e09f"
+  },
+  "summary": [
+    "; model printing time: 12h 45m 28s; total estimated time: 12h 51m 53s",
+    "; total layer number: 1074",
+    "; max_z_height: 98.92",
+    "; filament used [mm] = 132103.87",
+    "; filament used [cm3] = 317.75",
+    "; filament used [g] = 394.01"
+  ],
+  "embedded_warnings": [
+    {
+      "msg": "bed_temperature_too_high_than_filament",
+      "level": "3",
+      "error_code": "1000C001"
+    }
+  ],
+  "plate_metadata": {
+    "index": "1",
+    "extruder_type": "0",
+    "nozzle_volume_type": "0",
+    "printer_model_id": "",
+    "nozzle_diameters": "0.4",
+    "timelapse_type": "0",
+    "prediction": "46313",
+    "weight": "394.01",
+    "first_layer_time": "0.000000",
+    "outside": "false",
+    "support_used": "true",
+    "label_object_enabled": "true",
+    "enable_filament_dynamic_map": "false",
+    "has_filament_switcher": "false",
+    "filament_maps": "1",
+    "limit_filament_maps": "0"
+  },
+  "profile_line_ending_normalization": {
+    "meaning": "Only CRLF to LF; parsed JSON settings unchanged. Hashes below identify both byte representations.",
+    "files": {
+      "docs/hardware/river-stone/iphone-mount/full-prototype-v3/base-down/process.json": {
+        "slice_input_sha256": "e32683839677a0d466d3988a970e9d4d6a399863f066bb3cbd321ed75cfe460d",
+        "lf_equivalent_sha256": "748be258b52c1d45b24a7d1975acb7637fc48bf622e70072e693df1afd10aec5"
+      }
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "source_sha256": "78c33c962b0ec7822cda00f650782bd16711aecf513d634415682c1770bbcc96",
+  "checks": {
+    "duct_core_overlap_mm3": 0.0,
+    "connection_to_screen_opening_overlap_mm3": 0.0,
+    "passed_frame_outside_exterior_mm3": 0.0,
+    "front_pocket_band_outside_exterior_mm3": 0.0,
+    "bank_shell_overlap": 0.0,
+    "plug_shell_overlap": 0.0,
+    "cable_turn_shell_overlap": 0.0,
+    "bank_front_port_shell_overlap": 0.0,
+    "cover_shell_overlap": 1.8745814787640546e-13,
+    "camera_shell_overlap": 0.0
+  },
+  "passed": true,
+  "tolerance_mm3": 0.001,
+  "meaning": "Geometric evidence only. Acoustic response, physical assembly and finish remain untested."
+}

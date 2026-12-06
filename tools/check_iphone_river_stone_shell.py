@@ -1,7 +1,7 @@
 """Check actual community phone mesh against the enclosure; not physical proof."""
 from pathlib import Path
 import argparse,sys,json,math,hashlib
-p=argparse.ArgumentParser();p.add_argument('--deps',required=True);p.add_argument('--mesh-deps',required=True);p.add_argument('--phone-step',required=True);p.add_argument('--study',default='shell-study-v2');p.add_argument('--fixture',default='retainer-trial-v1/retainer-frame.stl');a=p.parse_args()
+p=argparse.ArgumentParser();p.add_argument('--deps',required=True);p.add_argument('--phone-bottom',type=float,default=36);p.add_argument('--phone-rear',type=float,default=0);p.add_argument('--rear-shift',type=float,default=0);p.add_argument('--mesh-deps',required=True);p.add_argument('--phone-step',required=True);p.add_argument('--study',default='shell-study-v2');p.add_argument('--fixture',default='retainer-trial-v1/retainer-frame.stl');a=p.parse_args()
 sys.path.insert(0,a.deps);sys.path.insert(0,a.mesh_deps)
 import cadquery as cq
 import trimesh
@@ -11,7 +11,7 @@ out=Path(__file__).resolve().parents[1]/'docs/hardware/river-stone/iphone-mount'
 raw=cq.importers.importStep(a.phone_step).val()
 phone=raw.rotate((0,0,0),(1,0,0),180).rotate((0,0,0),(0,0,1),90).translate((75.456,-37.86,5.36))
 s,c=math.sin(math.radians(50)),math.cos(math.radians(50))
-phone=phone.rotate((0,0,0),(0,1,0),180).rotate((0,0,0),(1,0,0),50).translate((0,-55+37.85*c-1.6*s,36+37.85*s+1.6*c))
+phone=phone.rotate((0,0,0),(0,1,0),180).rotate((0,0,0),(1,0,0),50).translate((0,a.phone_rear-55+37.85*c-1.6*s,a.phone_bottom+37.85*s+1.6*c))
 v,f=phone.tessellate(.025,.08);pm=trimesh.Trimesh(vertices=[[q.x,q.y,q.z] for q in v],faces=f,process=True);pm.merge_vertices(digits_vertex=4);pm.update_faces(pm.nondegenerate_faces());pm.remove_unreferenced_vertices();pm.fix_normals(multibody=True)
 print('Phone mesh',pm.is_watertight,pm.is_winding_consistent,pm.is_volume,pm.volume,flush=True)
 report={'spacer_mm':0.0,'status':'community CAD collision check only; not physical or acoustic proof','phone_tessellation_tolerance_mm':.025,'checks':{}}
@@ -31,7 +31,7 @@ shell=trimesh.load_mesh(out/'shell.stl',process=True)
 
 # A long straight driver cannot be assumed to clear the rear wall. Check an L-key
 # pose with 16 mm short arm and 110 mm long arm, 3 mm conservative round envelope.
-T=trimesh.transformations.translation_matrix((0,-55+37.85*c-1.6*s,36+37.85*s+1.6*c)) @ trimesh.transformations.rotation_matrix(math.radians(50),(1,0,0)) @ trimesh.transformations.rotation_matrix(math.pi,(0,1,0))
+T=trimesh.transformations.translation_matrix((0,a.phone_rear-55+37.85*c-1.6*s,a.phone_bottom+37.85*s+1.6*c)) @ trimesh.transformations.rotation_matrix(math.radians(50),(1,0,0)) @ trimesh.transformations.rotation_matrix(math.pi,(0,1,0))
 fixture_path=out.parent/a.fixture
 fixture=trimesh.load_mesh(fixture_path,process=True);fixture.apply_transform(T)
 report['retainer_trial_phone_overlap_mm3']=abs(float(boolean(pm,fixture,'intersection').volume))
@@ -62,8 +62,9 @@ for x in (-35,0):
 
 path=[]
 for i in range(9):path.append(('rear',i,(0,i*s,-i*c)))
-for i in range(5,126,5):path.append(('down',i,(0,8*s,-8*c-i)))
-report['sampled_removal']={'bank_cover_and_keepers_removed':True,'rear_travel_mm':8,'then_vertical_down_mm':125,'samples':[],'continuous_sweep_proven':False}
+for i in (np.linspace(0,a.rear_shift,16)[1:] if a.rear_shift>0 else []):path.append(('rearward',float(i),(0,8*s+i,-8*c-i/7)))
+for i in range(5,126,5):path.append(('down',i,(0,8*s+a.rear_shift,-8*c-a.rear_shift/7-i)))
+report['sampled_removal']={'bank_cover_and_keepers_removed':True,'rear_travel_mm':8,'extra_world_y_shift_mm':a.rear_shift,'then_vertical_down_mm':125,'samples':[],'continuous_sweep_proven':False}
 for stage,travel,shift in path:
  moved=pm.copy();moved.apply_translation(shift)
  hit=boolean(shell,moved,'intersection')

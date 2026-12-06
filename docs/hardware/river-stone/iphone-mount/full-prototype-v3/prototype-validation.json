@@ -1,0 +1,44 @@
+{
+  "status": "Rebuilt organic exterior, prepared for full prototype printing",
+  "geometry_changed": true,
+  "spacers_mm": 0,
+  "physical_print_completed": false,
+  "source_shell_sha256": "78c33c962b0ec7822cda00f650782bd16711aecf513d634415682c1770bbcc96",
+  "selected_orientation": "base-down",
+  "phone_and_sampled_service_checks_pass": true,
+  "microphone_air_core_path_check_pass": true,
+  "selected_slices": {
+    "base-down": {
+      "plate_sha256": "1df1012cb96e538eea72ee0429e35ba9cff74a890595cd331a9c4836a0e4164c",
+      "size_mm": [
+        198.641357421875,
+        200.01087951660156,
+        98.85044860839844
+      ],
+      "summary": [
+        "; model printing time: 12h 45m 28s; total estimated time: 12h 51m 53s",
+        "; total layer number: 1074",
+        "; max_z_height: 98.92",
+        "; filament used [mm] = 132103.87",
+        "; filament used [cm3] = 317.75",
+        "; filament used [g] = 394.01"
+      ]
+    },
+    "parts": {
+      "plate_sha256": "2985aec752aee43a13b730a562c13166409af04c65282cde081abd5eb37bfc23",
+      "size_mm": [
+        230.0,
+        109.38267517089844,
+        7.5
+      ],
+      "summary": [
+        "; model printing time: 1h 20m 44s; total estimated time: 1h 27m 10s",
+        "; total layer number: 47",
+        "; max_z_height: 7.56",
+        "; filament used [mm] = 15678.08",
+        "; filament used [cm3] = 37.71",
+        "; filament used [g] = 46.76"
+      ]
+    }
+  }
+}
