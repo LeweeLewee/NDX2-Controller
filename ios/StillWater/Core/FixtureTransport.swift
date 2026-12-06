@@ -22,6 +22,16 @@ import Foundation
     func sample(_ name: String) -> JSONValue { samples[name]?["reply"] ?? .null }
     func send(_ request: BridgeRequest) async throws -> BridgeReply {
         guard !fail else { throw BridgeFailure.unavailable }
+        if ["discover","discovery_status"].contains(request.action) {
+            let names = ["River Stone Ensemble","Quiet Shore","Still Current"]
+            let result: JSONValue = .object([
+                "summary":.string("Quiet instrumental music for a still room."),
+                "suggestions":.array(names.map { .object(["query":.string($0),"kind":.string("artists"),"reason":.string("Gentle piano and instrumental textures to explore.")]) }),
+                "constraints":.array([.string("Quiet"),.string("Instrumental")]),
+                "warnings":.array([.string("Silent fixture suggestions.")])])
+            return BridgeReply(version:1,request_id:request.request_id,boot_id:String(repeating:"1",count:32),outcome:"observed",fixture:true,
+                               data:.object(["job_id":.string(String(repeating:"d",count:32)),"status":.string("completed"),"result":result]),error:.null)
+        }
         var name: String
         switch request.action {
         case "snapshot": name = "snapshot-" + state

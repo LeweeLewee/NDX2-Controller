@@ -261,13 +261,48 @@ struct StillWaterView: View {
         ZStack(alignment:.topLeading) {
             header("Find")
             TextField("Search",text:$model.context.query).font(Design.font(26,serif:true))
-                .focused($queryFocused).submitLabel(.search).onSubmit { queryFocused = false; model.search() }
+                .focused($queryFocused).submitLabel(.search).onSubmit { queryFocused = false; model.submitFindQuery() }
                 .accessibilityIdentifier("results-query").frame(width:744,height:64).audit("results-query",font:26,tap:true).position(x:420,y:146)
-            icon(.search,id:"edit-search",label:"Search",x:816,y:114) { queryFocused = false; model.search() }
+            icon(.search,id:"edit-search",label:"Search",x:816,y:114,enabled:!model.context.discoveryPending) { queryFocused = false; model.submitFindQuery() }
             icon(.mic,id:"results-mic",label:"Start voice search",x:928,y:114,accent:true) { model.navigate(.ask); model.startVoice() }
             Rectangle().fill(Design.ink.opacity(0.35)).frame(width:744,height:1).position(x:420,y:178)
-            filters(y:186); rows(y:250,height:230,width:704)
-            connectionLine()
+            if model.context.discoveryMode { discoveryResults }
+            else { filters(y:186); rows(y:250,height:230,width:704); connectionLine() }
+        }
+    }
+    private var discoveryResults: some View {
+        ZStack(alignment:.topLeading) {
+            ScrollView {
+                VStack(alignment:.leading,spacing:16) {
+                    if model.context.discoveryPending {
+                        HStack(spacing:16) { ProgressView().tint(Design.ink); Text("Finding music for you…").font(Design.font(26,serif:true,italic:true)) }
+                    } else if let error = model.context.discoveryError {
+                        Text(error).font(Design.font(26,serif:true)).fixedSize(horizontal:false,vertical:true)
+                    } else if let result = model.context.discovery {
+                        Text(result.summary).font(Design.font(26,serif:true)).fixedSize(horizontal:false,vertical:true)
+                        ForEach(Array(result.choices.enumerated()),id:\.offset) { index,choice in
+                            Button { model.exploreDiscovery(choice) } label: {
+                                HStack(spacing:20) {
+                                    VStack(alignment:.leading,spacing:5) {
+                                        Text(choice.query).font(Design.font(26,serif:true)).fixedSize(horizontal:false,vertical:true)
+                                        Text(choice.reason).font(Design.font(18)).opacity(0.7).fixedSize(horizontal:false,vertical:true)
+                                    }.frame(maxWidth:.infinity,alignment:.leading)
+                                    Text("Explore ›").font(Design.font(18)).frame(width:110,alignment:.trailing)
+                                }.padding(.vertical,12).frame(minHeight:72).contentShape(Rectangle())
+                            }.buttonStyle(.plain).accessibilityIdentifier("discovery-choice-\(index)")
+                                .audit("discovery-choice-\(index)",tap:true,scroll:true)
+                                .overlay(alignment:.bottom) { Rectangle().fill(Design.ink.opacity(0.18)).frame(height:1) }
+                        }
+                        Text((["Suggestions to explore on TIDAL."] + result.warnings).joined(separator:" "))
+                            .font(Design.font(18)).opacity(0.6).fixedSize(horizontal:false,vertical:true)
+                    }
+                }.frame(maxWidth:.infinity,alignment:.leading).padding(.bottom,12)
+            }.frame(width:952,height:218).clipped().position(x:524,y:303)
+            button(model.context.discovery == nil ? "Edit request" : "Refine",id:"discovery-refine",x:48,y:424,w:176,h:56,size:18) { model.refineDiscovery() }
+            button("Search TIDAL directly",id:"discovery-literal",x:240,y:424,w:256,h:56,enabled:model.context.query.utf8.count <= 256,size:18) { model.search() }
+            if model.context.discoveryError != nil {
+                button("Try again",id:"discovery-retry",x:512,y:424,w:176,h:56,size:18) { model.submitFindQuery() }
+            }
         }
     }
     private var library: some View {
@@ -558,7 +593,7 @@ struct StillWaterView: View {
             }
             if recording { Ripples(reduce:reduceMotion || snapshot).frame(width:520,height:520).position(x:524,y:336).id(model.voiceSession).allowsHitTesting(false) }
             if !queryFocused && ((!recording && !ready) || !model.transcript.isEmpty) {
-                label(model.transcript.isEmpty ? "Say an artist, an album or\nthe kind of music you want" : "“\(model.transcript)”",id:"transcript",x:184,y:124,w:680,h:116,size:model.transcript.isEmpty ? 32 : 44,alpha:model.transcript.isEmpty ? 0.7 : 1,serif:true,italic:true,lines:2,align:.center)
+                label(model.transcript.isEmpty ? (model.context.discoveryContext.isEmpty ? "Say an artist, an album or\nthe kind of music you want" : "What would you like\nto change?") : "“\(model.transcript)”",id:"transcript",x:184,y:124,w:680,h:116,size:model.transcript.isEmpty ? 32 : 44,alpha:model.transcript.isEmpty ? 0.7 : 1,serif:true,italic:true,lines:2,align:.center)
             }
             if !queryFocused { icon(recording ? .stop : ready ? .submit : .mic,id:ready ? "voice-search" : "voice-record",label:recording ? "Stop recording" : ready ? "Search transcript" : "Start recording",x:488,y:recording || ready ? 300 : 232,w:72,h:72,ring:true,accent:true,enabled:!authorizing && (!ready || !model.transcript.isEmpty),glyph:28) {
                 queryFocused = false; model.context.typing = false
@@ -574,7 +609,7 @@ struct StillWaterView: View {
                     .accessibilityIdentifier("typed-query").onSubmit { queryFocused = false; model.submitTypedSearch() }
                     .frame(width:864,height:64).audit("query",font:26,tap:true).position(x:480,y:queryFocused ? 146 : 412)
                 Rectangle().fill(Design.ink.opacity(0.35)).frame(width:864,height:1).position(x:480,y:queryFocused ? 178 : 444)
-                icon(.search,id:"search",label:"Search",x:928,y:queryFocused ? 114 : 380,enabled:!model.context.query.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty && model.context.query.utf8.count <= 256) { queryFocused = false; model.submitTypedSearch() }
+                icon(.search,id:"search",label:"Search",x:928,y:queryFocused ? 114 : 380,enabled:!model.context.query.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty && model.context.query.utf8.count <= 1000) { queryFocused = false; model.submitTypedSearch() }
             }
         }
     }

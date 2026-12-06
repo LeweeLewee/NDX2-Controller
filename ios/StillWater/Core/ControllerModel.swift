@@ -13,6 +13,35 @@ struct BrowseContext {
     var artistTab = "albums", artistScroll: [String:String] = [:]
     var typing = false, biographyExpanded = false
     var selected = MusicItem(), playable = false, membership = "unknown", queueSelection = 1
+    var discoveryMode = false, discoveryPending = false
+    var discovery: MusicDiscoveryResult?, discoveryError: String?
+    var discoveryContext = ""
+}
+
+struct MusicDiscoveryChoice: Equatable {
+    let query: String, kind: String, reason: String
+}
+struct MusicDiscoveryResult: Equatable {
+    let summary: String, choices: [MusicDiscoveryChoice], constraints: [String], warnings: [String]
+    init?(_ value: JSONValue) {
+        guard let summary = value["summary"].text, !summary.isEmpty, summary.utf8.count <= 1000,
+              case .array(let suggestions) = value["suggestions"], suggestions.count <= 3,
+              case .array(let constraints) = value["constraints"], constraints.count <= 8,
+              case .array(let warnings) = value["warnings"], warnings.count <= 4 else { return nil }
+        var choices: [MusicDiscoveryChoice] = []
+        for item in suggestions {
+            guard let query = item["query"].text, !query.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty, query.utf8.count <= 256,
+                  let kind = item["kind"].text, ["artists","albums","tracks","playlists"].contains(kind),
+                  let reason = item["reason"].text, !reason.isEmpty, reason.utf8.count <= 600,
+                  !choices.contains(where: { $0.query.lowercased() == query.lowercased() && $0.kind == kind }) else { return nil }
+            choices.append(MusicDiscoveryChoice(query:query,kind:kind,reason:reason))
+        }
+        guard constraints.allSatisfy({ $0.text != nil && !($0.text ?? "").isEmpty && ($0.text ?? "").utf8.count <= 128 }),
+              warnings.allSatisfy({ $0.text != nil && !($0.text ?? "").isEmpty && ($0.text ?? "").utf8.count <= 256 }) else { return nil }
+        self.summary = summary; self.choices = choices
+        self.constraints = constraints.compactMap(\.text); self.warnings = warnings.compactMap(\.text)
+    }
+    var refinementContext: String { summary + "\nKeep these preferences: " + constraints.joined(separator:"; ") }
 }
 struct DisplayPreferences: Codable {
     var palette = "sage", brightness = 0.35, timeout = 120, presenceDelay = 45
@@ -109,6 +138,7 @@ struct Preview {
     private(set) var generation = 0
     private var transport: BridgeTransport
     private var timer: Task<Void, Never>?, readTask: Task<Void, Never>?, artTask: Task<Void, Never>?
+    private var discoveryTask: Task<Void, Never>?
     @Published private(set) var inFlight: UUID?
     private var flightDeadline = 0.0, flightMutation = false
     @Published var voiceSession = 0
@@ -168,6 +198,7 @@ struct Preview {
         invalidate(clearArtwork:false, preserveVoiceAuthorization:preserveVoiceAuthorization); online = false; freshUntil = 0; applyIdlePolicy?(false); applyBrightness?(nil)
     }
     func invalidate(clearArtwork: Bool = true, preserveVoiceAuthorization: Bool = false) {
+        cancelDiscovery()
         generation += 1; consumeContact = true
         if loading { loading = false; pageError = "Library unavailable. Select the Library tab to retry."; nextLibraryRecovery = clock() + 3 }
         if flightMutation { markUnknown() }
@@ -292,7 +323,7 @@ struct Preview {
                 if r.outcome == "unknown" { markUnknown() }
                 else if unknownAction == nil { UserDefaults.standard.removeObject(forKey: "uncertain-command") }
             }
-            if r.outcome == "rejected" { status = "Request not sent: " + (r.error["code"].text ?? "unavailable") }
+            if r.outcome == "rejected", !["discover","discovery_status"].contains(request.action) { status = "Request not sent: " + (r.error["code"].text ?? "unavailable") }
             if r.outcome == "unknown" { status = "Command outcome unknown. Check the player before acknowledging in Connection." }
             return r
         } catch {
@@ -333,6 +364,7 @@ struct Preview {
         colorPreview = artwork
     }
     func navigate(_ screen: Screen) {
+        cancelDiscovery()
         rememberArtwork()
         noteContact(); cancelVoice(); generation += 1; transport.cancel(); inFlight = nil
         readTask?.cancel(); artTask?.cancel(); artTask = nil; artwork = nil; colorPreview = nil; nextArtAttempt = 0; loading = false
@@ -343,6 +375,7 @@ struct Preview {
         if [.library, .queue].contains(screen) { loadPage() }
     }
     func back(toNow: Bool = false) {
+        cancelDiscovery()
         rememberArtwork()
         cancelVoice(); generation += 1; transport.cancel(); inFlight = nil
         if pendingAction != nil { if flightMutation { markUnknown() }; pendingAction = nil; flightMutation = false; preparingCommand = false }
@@ -353,7 +386,7 @@ struct Preview {
         if context.screen == .ask { context.query = ""; context.typing = false }
         noteContact()
     }
-    func search() { noteContact(); keyboardVisible = false; context.cursor = nil; context.pageCursor = nil; context.nextOffset = nil; context.resultID = nil; loadPage() }
+    func search() { cancelDiscovery(); context.discoveryMode = false; noteContact(); keyboardVisible = false; context.cursor = nil; context.pageCursor = nil; context.nextOffset = nil; context.resultID = nil; loadPage() }
     func filter(_ kind: String) {
         context.kind = kind
         if context.screen == .library { context.items = []; context.scrollID = nil }
@@ -773,6 +806,77 @@ struct Preview {
         let query = context.query, kind = context.kind
         navigate(.ask); context.query = query; context.kind = kind
     }
+    func refineDiscovery() {
+        let brief = context.discovery?.refinementContext ?? context.discoveryContext
+        let editQuery = context.discovery == nil ? context.query : ""
+        navigate(.ask); context.discoveryContext = brief; context.query = editQuery
+        context.typing = !editQuery.isEmpty
+    }
+    func exploreDiscovery(_ choice: MusicDiscoveryChoice) {
+        guard context.discovery?.choices.contains(choice) == true else { return }
+        navigate(.find); context.query = choice.query; context.kind = choice.kind; search()
+    }
+    func submitFindQuery() {
+        let query = context.query
+        if context.discoveryMode { beginDiscovery(query) } else { search() }
+    }
+    private func cancelDiscovery() {
+        discoveryTask?.cancel(); discoveryTask = nil
+        if context.discoveryPending {
+            context.discoveryPending = false
+            context.discoveryError = "Search interrupted. Try again or search TIDAL directly."
+        }
+    }
+    private func discoveryFailure(_ code: String) -> String {
+        switch code {
+        case "NOT_CONFIGURED", "INVALID_ACTION": return "AI search is not available on this bridge yet. You can search TIDAL directly."
+        case "DISCOVERY_BUSY", "BUSY": return "Another music request is still finishing. Please try again shortly."
+        case "DISCOVERY_TIMEOUT": return "Finding suggestions took too long. Try again or search TIDAL directly."
+        case "DISCOVERY_NOT_FOUND": return "This search has expired. Please start it again."
+        default: return "Couldn't find music suggestions. Try again or search TIDAL directly."
+        }
+    }
+    private func beginDiscovery(_ text: String) {
+        let query = text.trimmingCharacters(in:.whitespacesAndNewlines)
+        guard !query.isEmpty, query.utf8.count <= 1000, context.discoveryContext.utf8.count <= 3000 else {
+            context.discoveryError = "Please use a shorter music request."; return
+        }
+        guard cancelReadForInteraction() else { return }
+        cancelDiscovery(); context.query = query; context.discoveryMode = true; context.discoveryPending = true
+        context.discovery = nil; context.discoveryError = nil; loading = false; keyboardVisible = false
+        let gen = generation, brief = context.discoveryContext, start = clock()
+        discoveryTask = Task {
+            defer { if self.generation == gen { self.context.discoveryPending = false; self.discoveryTask = nil } }
+            var request = BridgeRequest("discover",["prompt":.string(query),"context":.string(brief)])
+            var jobID: String?
+            for _ in 0..<45 {
+                guard !Task.isCancelled, self.generation == gen, self.context.discoveryMode else { return }
+                if self.clock() - start >= 40 { break }
+                // Share the short transport fairly with snapshots. Never replay a start request.
+                while self.inFlight != nil && !Task.isCancelled && self.generation == gen && self.clock() - start < 40 {
+                    try? await Task.sleep(nanoseconds:100_000_000)
+                }
+                guard !Task.isCancelled, self.generation == gen, self.clock() - start < 40 else { break }
+                let reply = await self.perform(request)
+                guard !Task.isCancelled, self.generation == gen else { return }
+                guard let reply else { self.context.discoveryError = self.discoveryFailure("DISCOVERY_UNAVAILABLE"); return }
+                guard reply.outcome == "observed" else { self.context.discoveryError = self.discoveryFailure(reply.error["code"].text ?? ""); return }
+                guard let id = reply.data["job_id"].text, id.range(of:"^[0-9a-f]{32}$",options:.regularExpression) != nil,
+                      jobID == nil || jobID == id else { self.context.discoveryError = self.discoveryFailure("DISCOVERY_INVALID_RESPONSE"); return }
+                jobID = id
+                switch reply.data["status"].text {
+                case "completed":
+                    guard let result = MusicDiscoveryResult(reply.data["result"]) else { self.context.discoveryError = self.discoveryFailure("DISCOVERY_INVALID_RESPONSE"); return }
+                    self.context.discovery = result; self.status = ""; return
+                case "failed": self.context.discoveryError = self.discoveryFailure(reply.data["error_code"].text ?? ""); return
+                case "pending": request = BridgeRequest("discovery_status",["job_id":.string(id)])
+                default: self.context.discoveryError = self.discoveryFailure("DISCOVERY_INVALID_RESPONSE"); return
+                }
+                try? await Task.sleep(nanoseconds:1_000_000_000)
+            }
+            if self.generation == gen && !Task.isCancelled { self.context.discoveryError = self.discoveryFailure("DISCOVERY_TIMEOUT") }
+        }
+    }
     func submitTypedSearch() {
         guard context.screen == .ask, voiceState != "recording", voiceState != "authorizing" else { return }
         submitSearch(context.query)
@@ -783,10 +887,10 @@ struct Preview {
     }
     private func submitSearch(_ text: String) {
         let query = text.trimmingCharacters(in:.whitespacesAndNewlines)
-        guard !query.isEmpty, query.utf8.count <= 256 else { status = "Enter a shorter search, with at least one word."; return }
-        let kind = context.kind
+        guard !query.isEmpty, query.utf8.count <= 1000 else { status = "Enter a shorter search, with at least one word."; return }
+        let kind = context.kind, brief = context.discoveryContext
         context.query = query; keyboardVisible = false
-        navigate(.find); context.query = query; context.kind = kind
-        search() // Explicit read only: never resolves or plays.
+        navigate(.find); context.query = query; context.kind = kind; context.discoveryContext = brief
+        beginDiscovery(query) // Text only; selecting a suggestion still cannot play.
     }
 }

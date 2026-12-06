@@ -6,6 +6,10 @@ import XCTest
         let fixture: FixtureTransport
         init(seedCollection: Bool = false) { fixture = FixtureTransport(seedCollection:seedCollection) }
         var requests: [String] = []
+        var discoveryRequests: [BridgeRequest] = []
+        var searchRequests: [BridgeRequest] = []
+        var discoveryReplies: [JSONValue] = []
+        var discoveryError: String?
         var artworkSides: [Int] = []
         var libraryKinds: [String] = []
         var failLibraryKind: String?
@@ -19,6 +23,13 @@ import XCTest
         func cancel() {}
         func send(_ request: BridgeRequest) async throws -> BridgeReply {
             requests.append(request.action)
+            if ["discover","discovery_status"].contains(request.action) {
+                discoveryRequests.append(request)
+                if let error = discoveryError {
+                    return BridgeReply(version:1,request_id:request.request_id,boot_id:String(repeating:"1",count:32),outcome:"rejected",fixture:true,data:.null,error:.object(["code":.string(error)]))
+                }
+            }
+            if request.action == "search" { searchRequests.append(request) }
             if request.action == "library_page" {
                 libraryKinds.append(request.args["kind"]?.text ?? "albums")
                 if request.args["kind"]?.text == failLibraryKind { throw BridgeFailure.unavailable }
@@ -26,6 +37,10 @@ import XCTest
             if failRead == request.action { throw BridgeFailure.unavailable }
             if request.action == "artwork" { artworkSides.append(request.args["side"]?.number ?? 80) }
             var reply = try await fixture.send(request)
+            if ["discover","discovery_status"].contains(request.action), !discoveryReplies.isEmpty {
+                reply = BridgeReply(version:reply.version,request_id:reply.request_id,boot_id:reply.boot_id,outcome:"observed",fixture:true,
+                                    data:discoveryReplies.removeFirst(),error:.null)
+            }
             if omitFirstPlaylistCover, request.action == "library_page", request.args["kind"]?.text == "playlists", case .object(var data) = reply.data {
                 var items = data["items"]!.values
                 if !items.isEmpty, case .object(var item) = items[0] { item["artwork"] = .null; items[0] = .object(item) }
@@ -764,11 +779,11 @@ import XCTest
         XCTAssertEqual(m.voiceState,"idle"); XCTAssertEqual(m.transcript,"")
         m.startVoice(); XCTAssertEqual(starts,1)
         m.context.query = "   "; m.submitTypedSearch(); XCTAssertEqual(m.context.screen,.ask)
-        m.context.query = String(repeating:"x",count:257); m.submitTypedSearch(); XCTAssertEqual(m.context.screen,.ask)
+        m.context.query = String(repeating:"x",count:1001); m.submitTypedSearch(); XCTAssertEqual(m.context.screen,.ask)
         XCTAssertFalse(t.requests.contains("search"))
         m.context.query = "  Evening listening  "; m.submitTypedSearch(); await settle()
         XCTAssertEqual(m.context.screen,.find); XCTAssertEqual(m.context.query,"Evening listening")
-        XCTAssertTrue(t.requests.contains("search")); XCTAssertEqual(t.fixture.mutations,[])
+        XCTAssertTrue(t.requests.contains("discover")); XCTAssertFalse(t.requests.contains("search")); XCTAssertEqual(t.fixture.mutations,[])
         m.back(); XCTAssertEqual(m.context.screen,.ask); XCTAssertFalse(m.context.typing)
         XCTAssertEqual(m.context.query,""); XCTAssertEqual(starts,1)
         m.setTyping(false); XCTAssertEqual(m.voiceState,"idle"); XCTAssertEqual(starts,1)
@@ -780,6 +795,94 @@ import XCTest
         m.startVoice(); m.back(); XCTAssertEqual(m.context.screen,.find)
         XCTAssertEqual(m.voiceState,"idle"); XCTAssertEqual(m.transcript,"")
         XCTAssertEqual(t.fixture.mutations,[]); m.deactivate()
+    }
+    func testDiscoveryChoiceSearchesCatalogueWithoutPlayingAndBackRetainsBrief() async throws {
+        let t = FaultTransport(), m = ControllerModel(transport:FaultTransport(),clock:{100},restore:false)
+        m.replaceTransport(t); await settle(); m.snapshotMode = true; await m.refresh(); m.contactEnded()
+        m.navigate(.ask); m.setTyping(true); m.context.query = "Quiet instrumental music"
+        m.submitTypedSearch(); await settle()
+        let result = try XCTUnwrap(m.context.discovery)
+        XCTAssertEqual(t.discoveryRequests.count,1); XCTAssertTrue(t.searchRequests.isEmpty)
+        XCTAssertEqual(t.discoveryRequests.first?.args["prompt"]?.text,"Quiet instrumental music")
+        let choice = try XCTUnwrap(result.choices.first)
+        m.exploreDiscovery(choice); await settle()
+        XCTAssertFalse(m.context.discoveryMode)
+        XCTAssertEqual(t.searchRequests.last?.args["query"]?.text,choice.query)
+        XCTAssertEqual(t.searchRequests.last?.args["kind"]?.text,choice.kind)
+        XCTAssertFalse(m.context.items.isEmpty)
+        m.back()
+        XCTAssertTrue(m.context.discoveryMode); XCTAssertEqual(m.context.discovery,result)
+        XCTAssertTrue(t.fixture.mutations.isEmpty); m.deactivate()
+    }
+    func testDiscoveryRefinementCarriesPriorBriefAndConstraintsThroughVoice() async throws {
+        let t = FaultTransport(), m = ControllerModel(transport:FaultTransport(),clock:{100},restore:false)
+        m.replaceTransport(t); await settle(); m.snapshotMode = true; await m.refresh(); m.contactEnded()
+        m.navigate(.ask); m.context.query = "Quiet instrumental music"; m.submitTypedSearch(); await settle()
+        let first = try XCTUnwrap(m.context.discovery)
+        m.refineDiscovery()
+        XCTAssertEqual(m.context.screen,.ask); XCTAssertEqual(m.context.discoveryContext,first.refinementContext)
+        XCTAssertTrue(m.context.query.isEmpty)
+        m.startVoice(); m.transcript = "More rhythmic"; m.stopVoice(); m.submitVoice(); await settle()
+        XCTAssertEqual(t.discoveryRequests.count,2)
+        XCTAssertEqual(t.discoveryRequests.last?.args["prompt"]?.text,"More rhythmic")
+        XCTAssertEqual(t.discoveryRequests.last?.args["context"]?.text,first.refinementContext)
+        XCTAssertTrue(t.searchRequests.isEmpty); XCTAssertTrue(t.fixture.mutations.isEmpty); m.deactivate()
+    }
+    func testDiscoveryRejectionKeepsConnectionAndOffersLiteralSearch() async {
+        let t = FaultTransport(), m = ControllerModel(transport:FaultTransport(),clock:{100},restore:false)
+        m.replaceTransport(t); await settle(); m.snapshotMode = true; await m.refresh(); m.contactEnded()
+        t.discoveryError = "NOT_CONFIGURED"
+        m.navigate(.ask); m.context.query = "Jeff Buckley"; m.submitTypedSearch(); await settle()
+        XCTAssertTrue(m.online); XCTAssertFalse(m.context.discoveryPending)
+        XCTAssertNotNil(m.context.discoveryError); XCTAssertNil(m.context.discovery)
+        XCTAssertFalse(m.status.hasPrefix("Request not sent:"),"Discovery errors must not become persistent NOW status")
+        m.search(); await settle()
+        XCTAssertFalse(m.context.discoveryMode); XCTAssertFalse(m.context.items.isEmpty)
+        XCTAssertEqual(t.searchRequests.last?.args["query"]?.text,"Jeff Buckley")
+        XCTAssertTrue(m.online); XCTAssertTrue(t.fixture.mutations.isEmpty); m.deactivate()
+    }
+    func testDiscoveryPollsJobWithoutReplayingStartOrBlockingSnapshots() async throws {
+        let t = FaultTransport(), m = ControllerModel(transport:FaultTransport(),clock:{100},restore:false)
+        m.replaceTransport(t); await settle(); m.snapshotMode = true; await m.refresh(); m.contactEnded()
+        let id = String(repeating:"d",count:32)
+        t.discoveryReplies = [.object(["job_id":.string(id),"status":.string("pending"),"retry_after_ms":.int(1000)])]
+        m.navigate(.ask); m.context.query = "Gentle jazz"; m.submitTypedSearch(); await settle()
+        XCTAssertTrue(m.context.discoveryPending)
+        await m.refresh()
+        XCTAssertTrue(m.online); XCTAssertTrue(m.context.discoveryPending)
+        for _ in 0..<15 where m.context.discoveryPending { try await Task.sleep(nanoseconds:200_000_000) }
+        XCTAssertEqual(t.discoveryRequests.map(\.action),["discover","discovery_status"])
+        XCTAssertEqual(t.discoveryRequests.last?.args["job_id"]?.text,id)
+        XCTAssertNotNil(m.context.discovery); XCTAssertFalse(m.context.discoveryPending)
+        XCTAssertTrue(t.fixture.mutations.isEmpty); m.deactivate()
+    }
+    func testLateDiscoveryCompletionCannotReplaceNavigatedScreen() async {
+        let t = FaultTransport(), m = ControllerModel(transport:FaultTransport(),clock:{100},restore:false)
+        m.replaceTransport(t); await settle(); m.snapshotMode = true; await m.refresh(); m.contactEnded()
+        t.holdNextAction = "discover"
+        m.navigate(.ask); m.context.query = "Acoustic music"; m.submitTypedSearch(); await settle()
+        XCTAssertNotNil(t.held); XCTAssertTrue(m.context.discoveryPending)
+        m.navigate(.now); t.release(); await settle()
+        XCTAssertEqual(m.context.screen,.now); XCTAssertNil(m.context.discovery)
+        XCTAssertFalse(m.context.discoveryPending); XCTAssertEqual(t.discoveryRequests.count,1)
+        XCTAssertTrue(t.fixture.mutations.isEmpty); m.deactivate()
+    }
+    func testDiscoveryParserAndWireRespectUTF8BoundsAndClarification() throws {
+        func result(query: String = "Björk", reason: String = "Try these recordings", kind: String = "artists", count: Int = 1) -> JSONValue {
+            .object(["summary":.string("Quiet music"),"suggestions":.array((0..<count).map { _ in
+                .object(["query":.string(query),"kind":.string(kind),"reason":.string(reason)]) }),
+                "constraints":.array([.string("Instrumental")]),"warnings":.array([])])
+        }
+        XCTAssertNotNil(MusicDiscoveryResult(result()))
+        XCTAssertNotNil(MusicDiscoveryResult(result(count:0)))
+        XCTAssertNil(MusicDiscoveryResult(result(kind:"audio")))
+        XCTAssertNil(MusicDiscoveryResult(result(count:2)),"Duplicate plans must not be accepted")
+        XCTAssertNil(MusicDiscoveryResult(result(query:String(repeating:"é",count:129))))
+        XCTAssertNil(MusicDiscoveryResult(result(reason:String(repeating:"é",count:301))))
+        XCTAssertNoThrow(try result(reason:String(repeating:"a",count:600)).bounded())
+        XCTAssertNoThrow(try BridgeRequest("discover",["prompt":.string(String(repeating:"é",count:500)),"context":.string(String(repeating:"x",count:3000))]).encoded())
+        XCTAssertThrowsError(try BridgeRequest("discover",["prompt":.string(String(repeating:"é",count:501))]).encoded())
+        XCTAssertThrowsError(try BridgeRequest("discover",["prompt":.string("Music"),"context":.string(String(repeating:"x",count:3001))]).encoded())
     }
     func testFixtureTranscriptProgressRestartAndArtistHistory() async throws {
         var time = 100.0

@@ -1,7 +1,7 @@
 import Foundation
 
 @MainActor enum ReviewStates {
-    static let all = ["presence-quiet", "presence-music", "presence-sand", "presence-slate", "asleep", "still-fallback", "still-artwork", "still-artwork-sand", "still-artwork-slate", "touched", "now-liked", "paused", "stopped", "longtitle", "noart", "offline", "pending", "unknown", "wake", "queue", "find", "keyboard", "detail", "library", "library-albums", "library-tracks", "library-artists", "library-playlists", "artist-following", "artist-tracks", "artist-about", "artist-missing", "artist-no-bio", "artist-no-portrait", "artist-no-albums", "artist-long-name", "track-liked", "album-saved", "ask-idle", "ask-typing", "ask-permission", "ask-ready", "ask-unavailable", "ask-dictation-disabled", "ask-speech-service", "ask-recording", "ask-stopped", "ask-empty", "volume-pending", "settings", "display", "connection", "device", "wifi", "pairing"]
+    static let all = ["presence-quiet", "presence-music", "presence-sand", "presence-slate", "asleep", "still-fallback", "still-artwork", "still-artwork-sand", "still-artwork-slate", "touched", "now-liked", "paused", "stopped", "longtitle", "noart", "offline", "pending", "unknown", "wake", "queue", "find", "discovery-ready", "discovery-pending", "discovery-error", "discovery-clarify", "keyboard", "detail", "library", "library-albums", "library-tracks", "library-artists", "library-playlists", "artist-following", "artist-tracks", "artist-about", "artist-missing", "artist-no-bio", "artist-no-portrait", "artist-no-albums", "artist-long-name", "track-liked", "album-saved", "ask-idle", "ask-typing", "ask-refinement", "ask-permission", "ask-ready", "ask-unavailable", "ask-dictation-disabled", "ask-speech-service", "ask-recording", "ask-stopped", "ask-empty", "volume-pending", "settings", "display", "connection", "device", "wifi", "pairing"]
     static func make(_ state: String) async -> ControllerModel {
         let transport = FixtureTransport()
         if ["paused","stopped","longtitle","noart"].contains(state) { transport.state = state }
@@ -37,6 +37,24 @@ import Foundation
         case "queue":
             model.context.screen = .queue; model.context.items = model.queue
             for _ in 0..<7 { await model.loadQueueArtwork() }
+        case "discovery-ready","discovery-pending","discovery-error","discovery-clarify":
+            model.context.screen = .find; model.context.discoveryMode = true
+            model.context.query = "Quiet instrumental music, with a little movement"
+            if state == "discovery-pending" { model.context.discoveryPending = true }
+            else if state == "discovery-error" {
+                model.context.discoveryError = "AI search is not available on this bridge yet. You can search TIDAL directly."
+            } else {
+                let fixture = FixtureTransport()
+                if let reply = try? await fixture.send(BridgeRequest("discover",["prompt":.string("Quiet music")])) {
+                    model.context.discovery = MusicDiscoveryResult(reply.data["result"])
+                }
+                if state == "discovery-clarify" {
+                    model.context.query = "More danceable, fewer vocals"
+                    model.context.discovery = MusicDiscoveryResult(.object([
+                        "summary":.string("Which artist or kind of music would you like to make more danceable?"),
+                        "suggestions":.array([]),"constraints":.array([.string("More danceable"),.string("Fewer vocals")]),"warnings":.array([])]))
+                }
+            }
         case "find","keyboard","detail":
             let fixture = FixtureTransport()
             model.context.items = fixture.sample("search-albums")["data"]["items"].values.map(MusicItem.init)
@@ -88,6 +106,9 @@ import Foundation
             model.context.screen = .ask; model.context.typing = state == "ask-typing"
             model.voiceState = state == "ask-unavailable" ? "unavailable" : "idle"
             if state == "ask-unavailable" { model.voiceMessage = SpeechCaptureFailure.microphonePermission.message }
+        case "ask-refinement":
+            model.context.screen = .ask
+            model.context.discoveryContext = "Quiet instrumental music. Keep these preferences: gentle piano; no vocals."
         case "ask-dictation-disabled","ask-speech-service":
             model.context.screen = .ask; model.voiceState = "unavailable"
             let error = state == "ask-dictation-disabled"
