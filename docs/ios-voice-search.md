@@ -1,5 +1,33 @@
 # Native voice-search beta
 
+## Current one-tap candidate — 6 December 2026
+
+The user confirmed build 43 voice search quality and requested fewer interactions.
+The new candidate replaces the older Ready/Stop/Search flow described below:
+
+- Tap NOW's microphone once to enter Find already listening (after first-use permissions).
+- Words appear progressively. Recognition completion or two seconds of quiet sends
+  the text to the existing AI discovery service. When room audio continues, four
+  seconds without transcript changes completes the request. New words reset that timer.
+- Tap the microphone to search immediately. Empty input stays in Find with a retry
+  message; it never starts an empty search. A recording remains bounded to 30 seconds.
+- The keyboard icon cancels recording and keeps the words for editing. Back and
+  leaving the foreground cancel without submitting. Late callbacks cannot submit twice.
+- Refine starts listening with the previous brief; typing remains available.
+- Search returns suggestions only. Playback still requires an explicit selection/action.
+
+Transcripts are bounded to the same 1,000 UTF-8 bytes as typed AI requests. Audio
+stays on-device. This replaces the old Stop on silence setting with the
+requested automatic completion flow; there is no always-listening mode. First-use
+permission setup still requires a fresh tap once permission sheets finish.
+
+Native validation is in progress. Phone acceptance should cover one-tap search,
+finishing manually, pauses in a longer request, music playing in the room, keyboard
+correction, cancellation/back/background and one-tap contextual refinement. Actual
+room acoustics and recognition cadence cannot be established by synthetic tests.
+
+## Earlier implementation and evidence
+
 D044 enables on-device voice search in the live iPhone build. Preview and fixture
 runs never request audio or speech permission. The existing Find UI is retained.
 

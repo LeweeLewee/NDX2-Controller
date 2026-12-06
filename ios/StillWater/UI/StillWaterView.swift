@@ -671,8 +671,6 @@ struct StillWaterView: View {
                     label(timing.diagnostic,id:"search-timings",x:48,y:368,w:952,h:96,size:18,alpha:0.7,lines:3)
                 }
             case .device:
-                Toggle("Stop on silence",isOn:$model.stopOnSilence).font(Design.font(22)).tint(Design.accent)
-                    .accessibilityIdentifier("stop-on-silence").frame(width:952,height:64).audit("stop-on-silence",font:22,tap:true).position(x:524,y:392)
                 let level = UIDevice.current.batteryLevel
                 label(level < 0 ? "Battery unavailable" : "Battery \(Int(level*100))%",id:"battery",x:48,y:112,w:952,h:40,size:22)
                 label("Still Water · iPhone display client",id:"device",x:48,y:192,w:952,h:40,size:22)

@@ -1,6 +1,6 @@
 # Read-only music discovery jobs
 
-Native Find can send its reviewed typed text or on-device transcript to the existing Responses-based music discovery service. This produces a short listening brief and up to three catalogue search choices with reasons, explicit constraints and warnings. It does not select a track for playback, upload microphone audio, invent catalogue IDs, or treat model suggestions as verified catalogue results. After the user chooses a suggestion, native Find uses the existing `search` action with that query and kind. Literal catalogue search remains available independently.
+Native Find can send typed text or an on-device transcript to the existing Responses-based music discovery service. This produces a short listening brief and up to three catalogue search choices with reasons, explicit constraints and warnings. It does not select a track for playback, upload microphone audio, invent catalogue IDs, or treat model suggestions as verified catalogue results. After the user chooses a suggestion, native Find uses the existing `search` action with that query and kind. Literal catalogue search remains available independently.
 
 ## Authenticated v1 actions
 
