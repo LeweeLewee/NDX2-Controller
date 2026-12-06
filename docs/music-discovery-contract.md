@@ -26,7 +26,7 @@ Jobs are volatile, owned by the authenticated device, expire 120 seconds after c
 
 ## Pi configuration and fixtures
 
-The Pi entry point optionally reads `OPENAI_API_KEY` from `openai.env` in the existing private state directory. The operator must provision this outside Git/package artifacts with owner-only access. Missing configuration leaves discovery unavailable while ordinary catalogue search and control continue. No key is created, copied, or rotated by this code. The existing Responses model remains `gpt-4.1-mini`, with `store: false`, strict JSON schema, no tools and no automatic retry.
+The Pi entry point optionally reads `OPENAI_API_KEY` from `openai.env` in the existing private state directory. The operator must provision this outside Git/package artifacts with owner-only access. Missing configuration leaves discovery unavailable while ordinary catalogue search and control continue. No key is created, copied, or rotated by this code. The current candidate uses pinned `gpt-5.4-2026-03-05` with reasoning disabled, `store: false`, strict JSON schema, no tools and no automatic retry.
 
 FixtureService supplies deterministic completed suggestions, with `fixture: true` in the normal envelope. Fixture results are not evidence of live music relevance. The old desktop transcription helper is not exposed by either new action; microphone audio remains on the iPhone.
 
@@ -34,8 +34,36 @@ FixtureService supplies deterministic completed suggestions, with `fixture: true
 
 Offline tests cover strict result/input bounds, exact-target and refinement instructions, request-id reuse/conflict, ownership, expiry, capacity, timeouts, late-result handling, sanitized failures, optional Pi provider injection, deterministic fixtures and unchanged playback authority. A local synthetic TLS test holds the provider blocked while snapshot and status succeed, then revokes the paired client and verifies polling is denied.
 
-The full offline Python suite passed **196 tests**, including ten discovery job/contract tests and the focused recommendation policy checks. Native validation at e6d7df0 passed 112 simulator tests, six iOS 26 TLS tests and the unsigned device archive check in run 47680799788. Discovery ready, clarification, error and refinement screenshots were inspected. These results do not establish phone acceptance or live model compliance.
+The full offline Python suite passed **199 tests**, including ten discovery job/contract tests and the focused recommendation policy checks. Native validation at e6d7df0 passed 112 simulator tests, six iOS 26 TLS tests and the unsigned device archive check in run 47680799788. Discovery ready, clarification, error and refinement screenshots were inspected. These results do not establish phone acceptance or live model compliance.
 
 Initial implementation was offline-only. On 6 December the user-authorized replacement key was provisioned on the Pi and the service was deployed; live quality evaluation is recorded separately in music-discovery-live-restoration-2026-12-06.md. The [20-query baseline](music-selection-api-evaluation-2026-12-06.md) remains the live acceptance matrix: repeat exact targets and artist qualifiers, punctuation/diacritics, ambiguity, mood/era/acoustic/instrumental constraints, contextual refinements and no-result handling. Evaluate model plans separately from catalogue resolution; returned titles alone cannot prove constraint satisfaction. Phone rendering and usability require the native integration build.
 
 The implementation keeps the existing Responses integration and uses the documented [structured output format](https://developers.openai.com/api/docs/guides/structured-outputs) and [Responses API](https://developers.openai.com/api/reference/resources/responses/methods/create), checked 6 December 2026.
+
+## Editing the search policy without a release
+
+The Pi reads optional `music-search-prompt.txt` from its private state directory at
+**each new search**. In Home Assistant Terminal this is
+`/app_configs/local_still_water_bridge/private/music-search-prompt.txt`; inside the
+bridge it is `/config/private/music-search-prompt.txt`. It contains plain UTF-8
+instructions, never credentials. The deployed initial file matches the reviewed
+built-in policy. Editing it requires neither a TestFlight release nor a bridge
+rebuild/restart. A search already running finishes with its original policy.
+
+Keep a dated copy before editing. Write the replacement as `music-search-prompt.txt.next`,
+then rename it over the live file in the same directory after reviewing the complete
+text. Keep mode 0600. Atomic replacement prevents a partial save being read as a valid
+short policy. Evaluate the standard 20-query matrix after meaningful changes; save
+both the policy revision and results before promoting it. Restore the dated copy
+atomically to roll back. Syntax validation cannot establish recommendation quality.
+
+The file must be a regular, non-symlink UTF-8 file of 1–16384 bytes with nonblank
+content and no control characters except tab/newlines. Missing, unreadable or invalid
+edits retain the last valid policy in memory. At process startup, when no valid file
+has yet been loaded, the built-in policy is the fallback. A restart does not preserve
+an earlier in-memory version, so dated backup files remain the rollback mechanism.
+
+The response schema, input/output limits, model, credentials, timeouts, authentication
+and playback authority remain application code/configuration. Prompt changes cannot
+add a playback tool or bypass paired-device checks. New UI or protocol capabilities
+may still require an app update; musical wording and recommendation policy do not.

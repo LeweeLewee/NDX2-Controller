@@ -130,7 +130,7 @@ def main():
     # Optional operator-provisioned private text key; never shipped in source.
     key_path = state / 'openai.env'
     key = read_key(key_path) if key_path.is_file() else ''
-    ai = MusicDiscovery(key) if key else None
+    ai = MusicDiscovery(key, prompt_path=state / 'music-search-prompt.txt') if key else None
     service = ConnectedBridge(NaimClient(config['ndx_address']), vault, ai=ai)
     contract = TrialContract(service, vault, config.get('controls_enabled') is True)
     pairing = TrialPairing(vault)

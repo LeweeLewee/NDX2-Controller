@@ -2,11 +2,13 @@ import io
 import json
 import pathlib
 import sys
+import tempfile
+from unittest.mock import patch
 import unittest
 import urllib.error
 
 sys.path.insert(0, str(pathlib.Path(__file__).parents[1] / 'tools'))
-from music_discovery import MusicDiscovery, DiscoveryError
+from music_discovery import MusicDiscovery, DiscoveryError, DEFAULT_SEARCH_PROMPT, SCHEMA
 from prototype_ui import Bridge
 
 
@@ -22,6 +24,49 @@ class Opener:
 
 
 class DiscoveryTests(unittest.TestCase):
+    def test_external_prompt_reloads_without_changing_protocol_or_credentials(self):
+        answer = {'summary': 'Music.', 'suggestions': [], 'constraints': [], 'warnings': []}
+        opener = Opener({'status': 'completed', 'output': [{'type': 'message', 'content': [
+            {'type': 'output_text', 'text': json.dumps(answer)}]}]})
+        with tempfile.TemporaryDirectory() as directory:
+            path = pathlib.Path(directory) / 'prompt.txt'
+            ai = MusicDiscovery('fixture', opener=opener, prompt_path=path)
+            ai.discover('quiet piano')
+            self.assertEqual(json.loads(opener.requests[-1].data)['instructions'], DEFAULT_SEARCH_PROMPT)
+            for text in ('Recommend known music.', 'Prefer specific recordings.\nPreserve Björk.'):
+                temporary = path.with_suffix('.next')
+                temporary.write_text(text, encoding='utf-8', newline='\n')
+                temporary.replace(path)
+                ai.discover('quiet piano')
+                payload = json.loads(opener.requests[-1].data)
+                self.assertEqual(payload['instructions'], text)
+                self.assertEqual(payload['text']['format']['schema'], SCHEMA)
+                self.assertFalse(payload['store'])
+                self.assertNotIn('tools', payload)
+                self.assertEqual(opener.requests[-1].get_header('Authorization'), 'Bearer fixture')
+                self.assertEqual(payload['model'], 'gpt-5.4-2026-03-05')
+
+    def test_bad_prompt_edits_and_missing_file_preserve_last_valid_policy(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = pathlib.Path(directory) / 'prompt.txt'
+            ai = MusicDiscovery('fixture', prompt_path=path)
+            self.assertEqual(ai._search_prompt(), DEFAULT_SEARCH_PROMPT)
+            path.write_text('Known good policy', encoding='utf-8')
+            self.assertEqual(ai._search_prompt(), 'Known good policy')
+            for raw in (b'', b'  \n', b'\xff', b'bad\x00text', b'x' * 16385):
+                path.write_bytes(raw)
+                self.assertEqual(ai._search_prompt(), 'Known good policy')
+            path.unlink()
+            self.assertEqual(ai._search_prompt(), 'Known good policy')
+            path.write_text('Different policy', encoding='utf-8')
+            with patch.object(pathlib.Path, 'open', side_effect=PermissionError):
+                self.assertEqual(ai._search_prompt(), 'Known good policy')
+            with patch.object(pathlib.Path, 'is_symlink', return_value=True):
+                self.assertEqual(ai._search_prompt(), 'Known good policy')
+            # A new process cannot recover an in-memory previous policy.
+            path.write_bytes(b'\xff')
+            self.assertEqual(MusicDiscovery('fixture', prompt_path=path)._search_prompt(), DEFAULT_SEARCH_PROMPT)
+
     def test_pinned_model_and_context_policy_keep_bounded_request(self):
         answer = {'summary': 'Explore quiet piano.', 'suggestions': [], 'constraints': ['quiet', 'piano'], 'warnings': []}
         response = {'status': 'completed', 'output': [{'type': 'message', 'content': [

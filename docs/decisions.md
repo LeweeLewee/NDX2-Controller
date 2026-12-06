@@ -385,3 +385,12 @@ accuracy, permissions and microphone-in-case acceptance are separate gates.
 ## D045 — Restore native AI music discovery through the paired bridge
 
 **Authorized 6 December 2026.** The user requested restoration of the original AI search, then created a replacement GitHub Actions secret and approved saving it on the Pi. The original POC key was not recovered. Typed text and reviewed on-device speech transcripts use bounded asynchronous discovery jobs on the existing authenticated bridge endpoint. Native Find presents suggestions, refinement and a literal TIDAL fallback; choosing a suggestion performs catalogue search and does not authorize playback. Provider credentials remain owner-only on the Pi. Existing phone enrollment, trust and Windows fallback remain unchanged. Metadata recommendations are not verified audio measurements. See [contract](music-discovery-contract.md) and [live assessment](music-discovery-live-restoration-2026-12-06.md).
+
+### D045 refinement — operator-editable music policy
+
+The user asks to refine the search prompt on Home Assistant without repeated app
+releases. Keep the musical recommendation instructions in an optional owner-only
+private text file, loaded at each new request. Invalid edits preserve last valid
+in-memory instructions, with built-in startup fallback. Keep schema, credentials,
+authentication and playback authority outside the editable policy. Use atomic
+replacement, dated rollback copies and the 20-query acceptance matrix.
