@@ -21,7 +21,9 @@ stays on-device. This replaces the old Stop on silence setting with the
 requested automatic completion flow; there is no always-listening mode. First-use
 permission setup still requires a fresh tap once permission sheets finish.
 
-Native validation is in progress. Phone acceptance should cover one-tap search,
+Native validation passed 117 tests, six additional iOS26 TLS tests and the device
+archive at `671423d` (run47704044949); TestFlight release awaits explicit approval.
+Phone acceptance should cover one-tap search,
 finishing manually, pauses in a longer request, music playing in the room, keyboard
 correction, cancellation/back/background and one-tap contextual refinement. Actual
 room acoustics and recognition cadence cannot be established by synthetic tests.

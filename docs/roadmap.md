@@ -758,3 +758,34 @@ permission setup retains its explicit post-permission tap. Keyboard switches pre
 recognized words for editing; Refine starts listening with the previous brief intact.
 No automatic playback or new API/bridge behavior. This supersedes the old B1
 mandatory Ready-before-search step. Native validation and phone acceptance pending.
+
+
+### One-tap voice search validated — 6 December 2026
+
+Source `671423db129ca08da4710697864b7e19d615fd13`, simulator run
+[47704044949](https://github.com/LeweeLewee/NDX2-Controller/actions/runs/47704044949),
+passed **117 native tests** (110 unit/snapshot including 18 speech tests, seven UI),
+six additional iOS26 TLS tests and the unsigned device archive. Eleven local
+project/distribution tests passed. NOW mic -> listening -> automatic discovery is
+covered by the real UI fixture interaction; speech lifecycle tests use synthetic
+recognition, never live microphones or playback. Quiet completion is two seconds;
+unchanged recognized words complete after four seconds despite continued audio
+activity. Actual speech and room-music timing still require phone acceptance.
+
+Run68's 13 changed Find/device/keyboard captures were directly inspected from
+verified artifact16010545286, SHA256
+`87e407b19927c98e2f1f54a35debc9a3974014644d6aa4f44508dae7b21915f5`.
+Final source differs from that visual source only in the timeout test; app/UI files
+are identical. Final artifact16011117102 advertised SHA256
+`f88af8a67643ff93e55f6edfd49b57936bae10302483211e671a8d149002d5b8`.
+The earlier compile failure was an obsolete Stop on silence binding; the later
+single test failure expected the old manual Stopped stage. Both are corrected;
+final tests verify nonempty timeout searches and empty timeout/cancellation do not.
+
+No new TestFlight build was uploaded: automatic approval review rejected the release
+tag push because the latest user request authorized UX refinement but did not
+explicitly authorize a new external TestFlight release. The unpublished local tag
+was removed; development-branch validation completed as the approved safer action.
+Build43.1.0 remains the existing released build. Await explicit approval to tag,
+validate/sign/upload and assign this implementation to the existing tester group.
+Pi source/configuration, trust, pairing and Windows fallback are unchanged.
