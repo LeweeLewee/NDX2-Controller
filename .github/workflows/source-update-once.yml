@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 13fc5b14310aee12e0053680e5da463f7bd373fc
+          ref: 1bf83712196ebef134354178891757eece0dbc79
           persist-credentials: false
       - run: |
           mkdir reviewed-source
@@ -24,4 +24,5 @@ jobs:
           path: reviewed-source/
           retention-days: 1
           if-no-files-found: error
+
 
