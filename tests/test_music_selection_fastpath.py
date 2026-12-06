@@ -7,7 +7,7 @@ import unittest
 sys.path.insert(0, str(pathlib.Path(__file__).parents[1] / 'tools'))
 from music_selection_fastpath import ExactCatalogueLookup, literal_target
 from music_selection_verifier import CatalogueVerifier
-from music_discovery import MusicDiscovery, DEFAULT_SEARCH_PROMPT
+from music_discovery import MusicDiscovery, DEFAULT_SEARCH_PROMPT, missing_refinement_context
 from tidal_catalog import CatalogError
 from test_music_selection_verifier import page, choice, plan, Opener
 
@@ -152,6 +152,33 @@ class FastPathTests(unittest.TestCase):
         result = p.discover('album Grace by Jeff Buckley')
         self.assertEqual(len(result['suggestions']), 1)
         self.assertEqual(result['suggestions'][0]['query'], 'Grace Jeff Buckley')
+
+    def test_pure_comparative_request_requires_context_without_model_call(self):
+        p, c, o = self.provider({})
+        result = p.discover('More danceable, fewer vocals')
+        self.assertEqual(result['suggestions'], [])
+        self.assertEqual(result['constraints'], ['more danceable', 'fewer vocals'])
+        self.assertEqual(c.calls, []); self.assertEqual(o.requests, [])
+        self.assertEqual(p.last_timings_ms['model_ms'], 0)
+        for text in ('More Than Words', 'Fewer Ghosts', 'artist More', 'track More by Usher',
+                     'quiet piano', 'more upbeat like Bonobo', 'more danceable jazz'):
+            self.assertIsNone(missing_refinement_context(text, ''))
+        self.assertIsNone(missing_refinement_context('more danceable fewer vocals', 'A Bonobo-like brief'))
+
+    def test_context_uses_full_model_and_cache_tracks_effective_model(self):
+        p, c, o = self.provider({}, enable_fast_path=False)
+        p.discover('quiet piano')
+        self.assertEqual(json.loads(o.requests[-1].data)['model'], 'gpt-5.4-mini-2026-03-17')
+        p.discover('more danceable fewer vocals', 'A Bonobo-like brief')
+        self.assertEqual(json.loads(o.requests[-1].data)['model'], 'gpt-5.4-2026-03-05')
+        self.assertEqual(json.loads(o.requests[-1].data)['reasoning'], {'effort': 'low'})
+        p, c, o = self.provider({('Jeff Buckley', 'artists'): page('artists', ('Jeff Buckley', [], None))})
+        p.discover('artist Jeff Buckley', 'Existing brief')
+        count = len(c.calls)
+        p.model = 'gpt-5.4-2026-03-05'
+        p.discover('artist Jeff Buckley', 'Existing brief')
+        self.assertEqual(p.last_route, 'cache')
+        self.assertEqual(len(c.calls), count)
 
 
 if __name__ == '__main__': unittest.main()

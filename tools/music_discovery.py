@@ -2,6 +2,7 @@
 import json
 import copy
 import collections
+import re
 import hashlib
 import os
 import pathlib
@@ -63,6 +64,17 @@ def bounded_text(value, maximum, minimum=0):
 def validate_discovery_input(prompt, context=''):
     if not bounded_text(prompt, 1000, 1) or not bounded_text(context, 3000):
         raise ValueError('Use a short music request')
+
+
+def missing_refinement_context(prompt, context):
+    """Only wholly comparative clauses; titles and named references stay intact."""
+    if context.strip(): return None
+    text = re.sub(r'^please\s+', '', prompt.strip().lower()).strip(' .?!')
+    clause = r'(?:more|less|fewer)\s+(?:danceable|upbeat|energetic|relaxed|relaxing|calm|quiet|loud|acoustic|instrumental|vocals?|singing|bass|piano)'
+    if not re.fullmatch(clause + r'(?:\s*(?:,|and)?\s+' + clause + r')*', text): return None
+    return {'summary': 'What music should I refine? Name an artist, album, track or starting style.',
+            'suggestions': [], 'constraints': re.findall(clause, text)[:8],
+            'warnings': ['A comparative request needs a starting point or previous music brief.']}
 
 
 def validate_discovery_result(result):
@@ -194,9 +206,14 @@ class MusicDiscovery:
 
     def _discover(self, prompt, context=''):
         validate_discovery_input(prompt, context)
+        clarification = missing_refinement_context(prompt, context)
+        if clarification is not None: return validate_discovery_result(clarification)
         deadline = time.monotonic() + 32
         instructions = self._search_prompt()
-        cache_key = hashlib.sha256(json.dumps([prompt.strip().casefold(), context, self.model, instructions], ensure_ascii=False).encode()).digest()
+        # Contextual intent resolution failed on the smaller model in live
+        # evaluation. Keep full-model reasoning for every supplied brief.
+        effective_model = 'gpt-5.4-2026-03-05' if context.strip() and self.model == 'gpt-5.4-mini-2026-03-17' else self.model
+        cache_key = hashlib.sha256(json.dumps([prompt.strip().casefold(), context, effective_model, instructions], ensure_ascii=False).encode()).digest()
         cached = self._verified_cache.get(cache_key)
         if self.verifier and cached and cached[0] > time.monotonic():
             self.last_route = 'cache'
@@ -212,12 +229,12 @@ class MusicDiscovery:
             if fast is not None:
                 self.last_route = 'catalogue'
                 return self._remember(cache_key, validate_discovery_result(fast))
-        body = {'model': self.model, 'store': False, 'max_output_tokens': 3000 if self.verifier else 1500,
+        body = {'model': effective_model, 'store': False, 'max_output_tokens': 3000 if self.verifier else 1500,
                 'instructions': instructions + (GROUNDING_INSTRUCTIONS if self.verifier else ''),
                 'input': json.dumps({'previous_brief': context, 'request': prompt}, ensure_ascii=False),
                 'text': {'format': {'type': 'json_schema', 'name': 'music_discovery', 'strict': True,
                                     'schema': CANDIDATE_SCHEMA if self.verifier else SCHEMA}}}
-        if self.model in ('gpt-5.4', 'gpt-5.4-2026-03-05', 'gpt-5.4-mini', 'gpt-5.4-mini-2026-03-17'):
+        if effective_model in ('gpt-5.4', 'gpt-5.4-2026-03-05', 'gpt-5.4-mini', 'gpt-5.4-mini-2026-03-17'):
             body['reasoning'] = {'effort': 'low' if self.verifier else 'none'}
         model_started = time.monotonic()
         try:

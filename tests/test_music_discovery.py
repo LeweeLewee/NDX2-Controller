@@ -74,7 +74,7 @@ class DiscoveryTests(unittest.TestCase):
         opener = Opener(response)
         MusicDiscovery('fixture', opener=opener).discover('Joni Mitchell', 'Which artist did you mean for Blue?')
         payload = json.loads(opener.requests[0].data)
-        self.assertEqual(payload['model'], 'gpt-5.4-mini-2026-03-17')
+        self.assertEqual(payload['model'], 'gpt-5.4-2026-03-05')
         self.assertEqual(payload['reasoning'], {'effort': 'none'})
         self.assertEqual(payload['max_output_tokens'], 1500)
         self.assertTrue(payload['text']['format']['strict'])
@@ -109,12 +109,12 @@ class DiscoveryTests(unittest.TestCase):
                 self.assertFalse(payload['store']); self.assertNotIn('tools', payload)
                 self.assertEqual(len(opener.requests), 1)
 
-    def test_missing_context_clarification_is_preserved_without_catalogue_query(self):
-        answer = {'summary': 'Which artist or music should be more danceable?', 'suggestions': [],
-                  'constraints': ['More danceable', 'Fewer vocals'], 'warnings': []}
+    def test_broader_refinement_provider_clarification_is_preserved(self):
+        answer = {'summary': 'Which artist or music should have more intricate rhythms?', 'suggestions': [],
+                  'constraints': ['More intricate rhythms', 'Fewer vocals'], 'warnings': []}
         opener = Opener({'status': 'completed', 'output': [{'type': 'message', 'content': [
             {'type': 'output_text', 'text': json.dumps(answer)}]}]})
-        result = MusicDiscovery('fixture', opener=opener).discover('more danceable fewer vocals')
+        result = MusicDiscovery('fixture', opener=opener).discover('more intricate rhythms fewer vocals')
         self.assertEqual(result, answer)
         payload = json.loads(opener.requests[0].data)
         self.assertEqual(json.loads(payload['input'])['previous_brief'], '')
