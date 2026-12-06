@@ -283,3 +283,63 @@ moving preview, native Metal/Core Image alignment, palette rendering and device
 performance are still separate acceptance steps. Native/offline suites were not
 rerun because this revision changes only a standalone preview generator and this
 record; native acceptance is not claimed.
+
+### Travelling-water concepts for distance viewing — 6 December 2026
+
+The user rejected v2 as too subtle and clarified the viewing criterion: iPhone 11
+landscape, normally seen from 2–3 metres. The natural cause should resemble gentle
+waves or flowing river water, not standing water with a small shimmer. This is a
+new perceptual requirement; a moving desktop preview alone does not establish it.
+
+`tools/preview_presence_refraction_v3.py` prepares two **preview-only** concepts:
+
+- **A — Gentle river current (recommended direction):** broad, slightly curved,
+  directional wave field; 620-pixel wavelength, 34-pixel displacement amplitude
+  plus a related harmonic, approximately 80-pixel bounded total light excursion
+  at 1024 width; 12-second loop. Broad crests travel and change concentration.
+- **B — Broad gentle waves:** more regular, near-vertical travelling wave train;
+  420-pixel wavelength, 25-pixel amplitude, approximately 53-pixel excursion;
+  10-second loop. A calmer alternative to the directional current.
+
+Both reconstruct a broader portion of the approved existing caustics (3.5-pixel
+pre-blur, 55-pixel morphological opening, 2.5-pixel light-mask smoothing). The
+stationary source residual retains fine mineral grain. Light concentration and
+spreading derive from the *same* travelling field's spatial derivative/Jacobian,
+with gentle finite bounds; there is no separate glow, animated light origin,
+camera drift or uniform whole-frame brightness multiplier. The engraved note
+remains protected. Reflected light padding outside the visible image prevents
+black sampling strips at frame edges. These are image-based light-transport
+approximations: no depth/material reconstruction or literal fluid solver is
+claimed, and some baked surface highlights cannot be perfectly distinguished
+from refracted light. No native source, shader, asset or release was changed.
+
+Artifacts are in `local/presence-refraction-review-v3/`:
+
+- `river-current.gif` / `.mp4`: 720-pixel looping GIF with external playback cue
+  (7.0 MB), and 1024-pixel high-quality MP4 (4.99 MB), exactly 12 seconds.
+- `broad-waves.gif` / `.mp4`: same formats, 5.67 / 4.00 MB, exactly 10 seconds.
+- `travelling-water-concepts.jpg`: inspected 0-, 2- and 3-second phases, both ideas.
+- `thumbnail-perceptibility-proxy.png`: phases reduced to 160-pixel artwork width.
+- `river-current-160px-proxy.gif` / `broad-waves-160px-proxy.gif`: small loops.
+- `160px-side-by-side-proxy.gif`: simultaneous small comparison, 60-second common
+  loop so each concept retains its own speed and returns continuously.
+- `source-evidence.json`, `decoded-evidence.json`, `focusing-evidence.json` and
+  `encoded-loop-evidence.json`: measurements excluding captions/timers.
+
+Source and decoded phases were inspected full-size and at the small proxy size.
+Broad crest relocation is evident within the first 2–3 seconds in those images.
+Decoded mean RGB change at two seconds is approximately 7.43/255 for A and
+7.65/255 for B; reducing to 160 pixels retains approximately 7.41 and 7.61.
+Uncompressed note-centre change is zero. Decoded video adds at most 2/255 blue
+compression variation for A and none for B in that measured patch. Whole-art
+mean luminance varies only 0.69/255 (A) and 0.73/255 (B) over the sampled cycle;
+quadrants brighten and dim differently, consistent with redistribution rather
+than a global brightness pulse. Max-excursion/darkest-phase edges were inspected
+without blank sampling bands. GIF end-to-start differences match an ordinary
+adjacent-frame step (approximately 1.1–1.2/255), with no abrupt loop seam.
+
+The 160-pixel desktop comparison is only a deliberately small perceptibility
+proxy, **not calibrated evidence of an iPhone at 2–3 metres**. User judgement of
+these motion concepts and an eventual physical-device distance check are still
+required. No implementation selection, native validation, merge, push or beta
+release is implied. Native tests were not rerun for this standalone preview work.
