@@ -170,7 +170,7 @@ class VerificationTests(unittest.TestCase):
         response = {'status': 'completed', 'output': [{'type': 'message', 'content': [{'type': 'output_text', 'text': json.dumps(answer)}]}]}
         opener = Opener(response)
         catalog = Catalog({'Blue Joni Mitchell': page('albums', ('Blue', ['Joni Mitchell'], '1971-06-22'))})
-        provider = MusicDiscovery('fixture', opener=opener, verifier=CatalogueVerifier(catalog=catalog))
+        provider = MusicDiscovery('fixture', opener=opener, verifier=CatalogueVerifier(catalog=catalog), enable_fast_path=False)
         result = provider.discover('album Blue by Joni Mitchell')
         body = json.loads(opener.requests[0].data)
         self.assertEqual(body['reasoning'], {'effort': 'low'})
@@ -197,7 +197,7 @@ class VerificationTests(unittest.TestCase):
         response = {'status': 'completed', 'output': [{'type': 'message', 'content': [{'type': 'output_text', 'text': json.dumps(answer)}]}]}
         catalog = Catalog({})
         with self.assertRaises(DiscoveryError):
-            MusicDiscovery('fixture', opener=Opener(response), verifier=CatalogueVerifier(catalog=catalog)).discover('Blue')
+            MusicDiscovery('fixture', opener=Opener(response), verifier=CatalogueVerifier(catalog=catalog), enable_fast_path=False).discover('Blue')
         self.assertEqual(catalog.calls, [])
 
     def test_unsupported_playlist_plan_is_explicit_without_catalogue_calls(self):
