@@ -50,6 +50,8 @@ edges = [cq.Edge.makeBezier([cq.Vector(-x,-y,-4) for x,y in q]) for q in curves]
 wire = cq.Wire.assembleEdges(edges)
 cutter_cad = cq.Solid.extrudeLinear(wire, [], cq.Vector(0,0,8))
 cq.exporters.export(cutter_cad, str(OUT/'aperture-tool.step'))
+step_path=OUT/'aperture-tool.step'
+step_path.write_text('\n'.join(line.rstrip() for line in step_path.read_text().splitlines())+'\n')
 cutter = mesh(cutter_cad)
 # 0.3 mm overlap onto the original aperture border gives a robust union.
 blank = cq.Workplane('XY').rect(139.5,64.3).extrude(1.2).edges('|Z').fillet(6.8).val()
