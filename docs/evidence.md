@@ -328,3 +328,6 @@ User-proposed 6.5 mm overlap on each outer phone edge gives a 137.9 × 62.7 mm n
 
 
 **6 December 2026 - v6 concept checks:** Exact v5 top/right/bottom control points preserved; left shoulder joins unchanged/tangent continuous. Apple-notch intersection is zero, minimum plan clearance 0.844589 mm. Proposed recess contains the complete receiver/front-mic footprint and opens into the aperture. Seven CAD STL hashes unchanged. Physical voice, printability and seated-angle concealment remain untested. PDF and diagrams inspected.
+
+
+**6 December 2026 - River Stone v6 appearance review:** Added a built-in imagegen mockup based on original 01, with seated and left-lip close-up views. Illustrates intended blended rise and shaded acoustic mouth; not a dimensional or acoustic validation. Seven source CAD hashes rechecked unchanged. Full prompt retained in v6 package.

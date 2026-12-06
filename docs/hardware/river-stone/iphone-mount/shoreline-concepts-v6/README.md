@@ -42,3 +42,12 @@ All band rectangles include the same trial 2 mm edge clearance as v5. No app cha
 ## Checks
 
 The generator asserts exact top/right/bottom equality, fixed left shoulder endpoints/tangents, tangent continuity, containment inside v5, zero notch overlap and >=0.8 mm notch clearance. It checks that the acoustic footprint covers the port and intersects the aperture; voice performance is explicitly unverified. Seven shell/fit STL hashes match v5. PNGs and the rendered one-page PDF were inspected. All results are in [checks.json](checks.json).
+
+
+## Appearance on original 01 River Stone
+
+![Seated view and left-lip close-ups](river-stone-appearance-concept.png)
+
+6 December 2026. User requests judging the rise/inlet on the actual River Stone design before CAD. This built-in imagegen appearance mockup uses original-01.png for the authoritative exterior/material/room, v6 boundary and acoustic diagrams for the local feature, and the current shell render for screen/body scale. It shows a seated view, a softly blended raised left bank and a close view of the shaded inner-side inlet. It is a visual concept, not an actual product photograph or a dimensionally exact CAD render. The 1.5 mm rise and 10 x 1.5 mm opening remain the engineering proposal in boundary-contract.json; their exact rendering and visibility are not validated by this image. No approval, print or acoustic performance is inferred.
+
+Generation used the built-in image_gen tool. [Full prompt and reference roles](appearance-concept-prompt.txt). Saved locally in this repo; the original generated file is retained in the Codex image directory. All seven source CAD hashes were rechecked unchanged. No geometry, software boundary or phone seating changes were made for the appearance review.

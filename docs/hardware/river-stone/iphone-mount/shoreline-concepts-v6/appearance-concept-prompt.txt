@@ -1,0 +1,23 @@
+Create a photorealistic PRODUCT CONCEPT REVIEW BOARD, wide landscape, with one large seated-eye-height hero view on the left (about 60% width), and two close-up detail photographs stacked on the right. This is an edit/mockup of the supplied ORIGINAL 01 RIVER STONE, NOT a new product design.
+
+REFERENCE ROLES:
+1 original-01.png is the authoritative exterior/material/living-room identity: the same softly water-worn rounded warm ivory speckled stone body resting on a dark walnut coffee table, landscape screen leaning back. Preserve this original River Stone, no crescent stand, no tablet slab, no office enclosure.
+2 revised-concept.png is the authoritative v6 aperture outline and hidden hardware layout. Use ONLY its green aperture shape for the opening, NOT its black notch-through-cover overlay, not its technical colours/text.
+3 acoustic-passage-concept.png explains the single proposed local change at the LEFT INNER SCREEN LIP. It is schematic; the finished stone surface must be softly blended.
+4 flowing-b-on-current-shell.png shows current screen/body scale and screen orientation, NOT the desired faceted surface finish. Body about 221 mm wide, display opening about 139 mm wide x64 mm high. Keep correct long landscape iPhone 11 proportions, about 2.18:1 opening width/height.
+
+SPECIFIC DESIGN TO SHOW:
+- V6 natural Drift Pool aperture with deeper smoothly curved left shore hiding ALL iPhone notch and edges, shallow organic bows at top/bottom, asymmetric right end. Preserve green outline faithfully. No obvious notch-shaped bite.
+- Display in its existing zero-spacer position. Dark muted green music UI and restrained pale typography, artwork and controls as reference4. Display comes close to the opening; no broad black added bezel, no exposed phone notch or cameras.
+- ONLY at the middle of the LEFT inner lip, a local smooth rise of 1.5 mm over the surrounding bank, total lip top 2.7 mm above glass. It should read as an extremely subtle water-worn raised shoulder, NOT a large lump, attached patch, ring, seam or separate insert. 1.5 mm is only about 1% of screen width; do not exaggerate.
+- Beneath that little opaque overhanging lip, show ONE shaded acoustic mouth: 10 mm long in the VERTICAL direction along the left screen edge, 1.5 mm clear height into the sidewall. It faces sideways across the glass into the screen opening. It is a small dark VERTICAL slit tucked on the INNER left wall, NOT a horizontal slot on the outer front face, not a perforated grille and not a visible camera. In the whole-object seated view it is discreet, in the low-angle macro it is discernible.
+- The hidden recess leads behind that lip to the existing receiver/mic, but DO NOT draw transparency, cutaways, arrows showing ducts, or blue channels. User needs appearance, not another engineering diagram.
+- Right side, top and bottom aperture edges remain exactly the same; no changes to enclosure outer silhouette or screen tilt.
+
+COMPOSITION:
+Left hero: preserve the original 01 lounge setting and River Stone exterior, warm window light, unobstructed full object and screen. Camera from seated position slightly to the left so the inner-left edge is readable.
+Upper right macro: same object's upper/left lip viewed from normal frontal angle, showing the soft rise blending away into original surface. Include enough screen corner and stone to orient viewer.
+Lower right macro: same object's middle-left inner lip at low oblique angle from screen side, clearly showing the small shaded vertical side-entry mouth under its roof; no huge black gash.
+Realistic fine ivory mineral-speckle finish with subtle print-friendly satin texture, neither polished marble veins nor rough concrete.
+Small tidy captions only: "Seated view", "Softly blended 1.5 mm rise", "Shaded microphone inlet". Footer: "Appearance concept — not a CAD render". No other labels, dimensions, arrows, branding or title over the product.
+The three views MUST be consistent views of the same object and modification.
