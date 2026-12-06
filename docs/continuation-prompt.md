@@ -774,3 +774,10 @@ music_selection_fastpath.py) after it passes; do not deploy obsolete27d3005
 artifact16005870661 as final. Rebuild/health and final20+context/exact/cache live
 checks precede43assignment. Browser takeover is the current deployment blocker.
 Windows fallback/pairing/trust unchanged. No playback/volume mutations.
+
+Final hybrid source is **4b2d6a56494bc6290b8cc69cabc8fd1ca9703f4b**,228Python
+tests passed. Packager4ec8553/run47692912315 succeeded; artifact16005322983,
+ZIP SHA256505e9514151b788f294f398bbc3426eb37b508c17a742a3f5ed84523e776039a.
+This is the next deployment package, NOT yet on Pi. Existing evaluator is idle
+and ready for final20/Bluecontext/exact/cache rerun after GO. Source checkout clean
+at4b2d6a5 before this note. No further live calls while waiting for browser control.
