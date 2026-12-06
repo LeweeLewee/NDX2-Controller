@@ -18,6 +18,31 @@ struct BrowseContext {
     var discoveryContext = ""
 }
 
+struct MusicSearchTiming {
+    let elapsedMS: Int, server: [String:Int], route: String
+    init(elapsed: Double, data: JSONValue) {
+        elapsedMS = max(0,Int((elapsed * 1000).rounded()))
+        var measured: [String:Int] = [:]
+        for key in ["model_ms","catalogue_ms","fast_path_ms","provider_total_ms","job_total_ms","bridge_overhead_ms","ready_wait_ms"] {
+            if let value = data["timings_ms"][key].number, (0...120000).contains(value) { measured[key] = value }
+        }
+        server = measured
+        route = ["ai","catalogue","cache"].contains(data["route"].text ?? "") ? data["route"].text! : "unknown"
+    }
+    var diagnostic: String {
+        func seconds(_ value: Int) -> String { String(format:"%.2fs",Double(value)/1000) }
+        let name = route == "catalogue" ? "Direct catalogue" : route == "cache" ? "Cached result" : route == "ai" ? "AI" : "Search"
+        guard let job = server["job_total_ms"], let pickup = server["ready_wait_ms"] else {
+            return "Last completed search: " + seconds(elapsedMS) + "\nServer stage timings unavailable."
+        }
+        let model = server["model_ms"] ?? 0, catalogue = (server["catalogue_ms"] ?? 0) + (server["fast_path_ms"] ?? 0)
+        let bridge = max(0,job-model-catalogue), client = max(0,elapsedMS-job-pickup)
+        return "Last completed search: " + seconds(elapsedMS) + " · " + name
+            + "\nModel " + seconds(model) + " · Catalogue " + seconds(catalogue) + " · Bridge " + seconds(bridge)
+            + "\nPolling pickup " + seconds(pickup) + " · App/connection " + seconds(client)
+    }
+}
+
 struct MusicDiscoveryChoice: Equatable {
     let query: String, kind: String, reason: String
 }
@@ -99,6 +124,7 @@ struct Preview {
     @Published var unknownAction: String?
     @Published var pendingTarget: String?
     @Published var artwork: Preview?
+    @Published private(set) var lastMusicSearchTiming: MusicSearchTiming?
     @Published var preferences = DisplayPreferences.load()
     @Published var colorPreview: Preview?
     @Published var queueArtwork: [String:Preview] = [:]
@@ -836,6 +862,10 @@ struct Preview {
         default: return "Couldn't find music suggestions. Try again or search TIDAL directly."
         }
     }
+    static func discoveryPollNanoseconds(_ data: JSONValue) -> UInt64 {
+        let milliseconds = min(2000,max(250,data["retry_after_ms"].number ?? 1000))
+        return UInt64(milliseconds) * 1_000_000
+    }
     private func beginDiscovery(_ text: String) {
         let query = text.trimmingCharacters(in:.whitespacesAndNewlines)
         guard !query.isEmpty, query.utf8.count <= 1000, context.discoveryContext.utf8.count <= 3000 else {
@@ -849,7 +879,7 @@ struct Preview {
             defer { if self.generation == gen { self.context.discoveryPending = false; self.discoveryTask = nil } }
             var request = BridgeRequest("discover",["prompt":.string(query),"context":.string(brief)])
             var jobID: String?
-            for _ in 0..<45 {
+            for _ in 0..<165 {
                 guard !Task.isCancelled, self.generation == gen, self.context.discoveryMode else { return }
                 if self.clock() - start >= 40 { break }
                 // Share the short transport fairly with snapshots. Never replay a start request.
@@ -867,12 +897,13 @@ struct Preview {
                 switch reply.data["status"].text {
                 case "completed":
                     guard let result = MusicDiscoveryResult(reply.data["result"]) else { self.context.discoveryError = self.discoveryFailure("DISCOVERY_INVALID_RESPONSE"); return }
+                    self.lastMusicSearchTiming = MusicSearchTiming(elapsed:self.clock()-start,data:reply.data)
                     self.context.discovery = result; self.status = ""; return
                 case "failed": self.context.discoveryError = self.discoveryFailure(reply.data["error_code"].text ?? ""); return
                 case "pending": request = BridgeRequest("discovery_status",["job_id":.string(id)])
                 default: self.context.discoveryError = self.discoveryFailure("DISCOVERY_INVALID_RESPONSE"); return
                 }
-                try? await Task.sleep(nanoseconds:1_000_000_000)
+                try? await Task.sleep(nanoseconds:Self.discoveryPollNanoseconds(reply.data))
             }
             if self.generation == gen && !Task.isCancelled { self.context.discoveryError = self.discoveryFailure("DISCOVERY_TIMEOUT") }
         }

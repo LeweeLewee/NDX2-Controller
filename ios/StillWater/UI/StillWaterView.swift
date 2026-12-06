@@ -665,6 +665,9 @@ struct StillWaterView: View {
                 settingRow("Bridge",value:model.online ? "Connected with provisioned trust" : model.status,index:0) { Task { await model.refresh() } }
                 settingRow("Pairing",value:"Private enrollment and trust",index:1) { model.navigate(.pairing) }
                 if model.unknownAction != nil { settingRow("Acknowledge uncertain command",value:"Clears the notice; sends no command",index:2) { model.acknowledgeUnknown() } }
+                if let timing = model.lastMusicSearchTiming {
+                    label(timing.diagnostic,id:"search-timings",x:48,y:368,w:952,h:96,size:18,alpha:0.7,lines:3)
+                }
             case .device:
                 Toggle("Stop on silence",isOn:$model.stopOnSilence).font(Design.font(22)).tint(Design.accent)
                     .accessibilityIdentifier("stop-on-silence").frame(width:952,height:64).audit("stop-on-silence",font:22,tap:true).position(x:524,y:392)

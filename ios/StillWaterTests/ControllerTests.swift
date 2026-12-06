@@ -845,16 +845,29 @@ import XCTest
         let t = FaultTransport(), m = ControllerModel(transport:FaultTransport(),clock:{100},restore:false)
         m.replaceTransport(t); await settle(); m.snapshotMode = true; await m.refresh(); m.contactEnded()
         let id = String(repeating:"d",count:32)
-        t.discoveryReplies = [.object(["job_id":.string(id),"status":.string("pending"),"retry_after_ms":.int(1000)])]
+        t.discoveryReplies = [.object(["job_id":.string(id),"status":.string("pending"),"retry_after_ms":.int(250)])]
         m.navigate(.ask); m.context.query = "Gentle jazz"; m.submitTypedSearch(); await settle()
         XCTAssertTrue(m.context.discoveryPending)
         await m.refresh()
         XCTAssertTrue(m.online); XCTAssertTrue(m.context.discoveryPending)
-        for _ in 0..<15 where m.context.discoveryPending { try await Task.sleep(nanoseconds:200_000_000) }
+        for _ in 0..<4 where m.context.discoveryPending { try await Task.sleep(nanoseconds:150_000_000) }
         XCTAssertEqual(t.discoveryRequests.map(\.action),["discover","discovery_status"])
         XCTAssertEqual(t.discoveryRequests.last?.args["job_id"]?.text,id)
         XCTAssertNotNil(m.context.discovery); XCTAssertFalse(m.context.discoveryPending)
         XCTAssertTrue(t.fixture.mutations.isEmpty); m.deactivate()
+    }
+    func testDiscoveryPollHintsAreBoundedAndTimingDoesNotDoubleCountWaiting() {
+        XCTAssertEqual(ControllerModel.discoveryPollNanoseconds(.object([:])),1_000_000_000)
+        XCTAssertEqual(ControllerModel.discoveryPollNanoseconds(.object(["retry_after_ms":.int(250)])),250_000_000)
+        XCTAssertEqual(ControllerModel.discoveryPollNanoseconds(.object(["retry_after_ms":.int(-1)])),250_000_000)
+        XCTAssertEqual(ControllerModel.discoveryPollNanoseconds(.object(["retry_after_ms":.int(Int.max)])),2_000_000_000)
+        let timing = MusicSearchTiming(elapsed:1.4,data:.object(["route":.string("catalogue"),"timings_ms":.object([
+            "model_ms":.int(0),"catalogue_ms":.int(600),"fast_path_ms":.int(100),"job_total_ms":.int(800),"ready_wait_ms":.int(250)])]))
+        XCTAssertTrue(timing.diagnostic.contains("Polling pickup 0.25s"))
+        XCTAssertTrue(timing.diagnostic.contains("App/connection 0.35s"))
+        XCTAssertTrue(timing.diagnostic.contains("Catalogue 0.70s"))
+        XCTAssertTrue(timing.diagnostic.contains("Bridge 0.10s"))
+        XCTAssertEqual(timing.route,"catalogue")
     }
     func testLateDiscoveryCompletionCannotReplaceNavigatedScreen() async {
         let t = FaultTransport(), m = ControllerModel(transport:FaultTransport(),clock:{100},restore:false)
