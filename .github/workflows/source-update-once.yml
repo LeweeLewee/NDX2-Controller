@@ -1,0 +1,26 @@
+name: Package reviewed AI search module
+on:
+  push:
+    branches: [codex/ai-provision-20261206]
+    paths: [.github/workflows/source-update-once.yml]
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 13fc5b1
+          persist-credentials: false
+      - run: |
+          mkdir reviewed-source
+          cp tools/music_discovery.py reviewed-source/
+          cd reviewed-source
+          sha256sum music_discovery.py > SHA256SUMS
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: reviewed-ai-search-module
+          path: reviewed-source/
+          retention-days: 1
+          if-no-files-found: error
