@@ -80,6 +80,7 @@ final class InteractionTests: XCTestCase {
         XCTAssertTrue(record.waitForExistence(timeout:10)); expectLabel(record,"Start recording")
         XCTAssertFalse(app.keyboards.firstMatch.exists)
         let idle = XCTAttachment(screenshot:XCUIScreen.main.screenshot()); idle.name = "Find-idle"; idle.lifetime = .keepAlways; add(idle)
+        app.buttons["voice-keyboard"].tap()
         let field = app.textFields["typed-query"]
         XCTAssertTrue(field.waitForExistence(timeout:5)); field.tap(); field.typeText("Evening listening")
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout:5))
@@ -98,24 +99,21 @@ final class InteractionTests: XCTestCase {
         XCTAssertTrue(choice.waitForExistence(timeout:5))
         app.buttons["back"].tap()
         expectLabel(record,"Start recording")
+        app.buttons["voice-keyboard"].tap()
         XCTAssertTrue(field.waitForExistence(timeout:5)); field.tap(); field.typeText("Quiet piano\n")
         assertKeyboardDismissed(app)
         let result = XCTAttachment(screenshot:XCUIScreen.main.screenshot()); result.name = "Find-after-search"; result.lifetime = .keepAlways; add(result)
         XCTAssertEqual(app.statusBars.count,0)
     }
-    func testVoiceStartsOnlyOnTapAndUsesSharedResults() {
+    func testNowMicStartsListeningAndSilenceFindsMusicWithoutMoreTaps() {
         let app = XCUIApplication(); app.launchArguments = ["--fixture"]
         XCUIDevice.shared.orientation = .landscapeLeft; app.launch()
         XCTAssertTrue(app.buttons["wake-contact"].waitForExistence(timeout:5)); app.buttons["wake-contact"].tap()
         XCTAssertFalse(app.buttons["find"].exists); app.buttons["ask"].tap()
         let record = app.buttons["voice-record"]
-        XCTAssertTrue(record.waitForExistence(timeout:5)); expectLabel(record,"Start recording")
-        record.tap(); expectLabel(record,"Stop recording")
-        let ready = XCTNSPredicateExpectation(predicate:NSPredicate(format:"enabled == true"),object:app.buttons["voice-search"])
-        XCTAssertEqual(XCTWaiter.wait(for:[ready],timeout:8),.completed)
-        app.buttons["voice-search"].tap()
+        XCTAssertTrue(record.waitForExistence(timeout:5)); expectLabel(record,"Search now")
         let choice = app.buttons["discovery-choice-0"]
-        XCTAssertTrue(choice.waitForExistence(timeout:5)); XCTAssertTrue(choice.isHittable)
+        XCTAssertTrue(choice.waitForExistence(timeout:10)); XCTAssertTrue(choice.isHittable)
         choice.tap()
         XCTAssertTrue(app.buttons["filter-artists"].waitForExistence(timeout:5))
         XCTAssertTrue(app.buttons.matching(NSPredicate(format:"identifier BEGINSWITH %@","row-inputs/tidal/artists/")).firstMatch.waitForExistence(timeout:5))
@@ -153,7 +151,7 @@ final class InteractionTests: XCTestCase {
         let image = XCTAttachment(screenshot:XCUIScreen.main.screenshot()); image.name = "First-contact-touched"; image.lifetime = .keepAlways; add(image)
         app.buttons["ask"].tap()
         XCTAssertTrue(app.buttons["voice-record"].waitForExistence(timeout:5))
-        expectLabel(app.buttons["voice-record"],"Start recording")
+        expectLabel(app.buttons["voice-record"],"Search now")
         XCTAssertFalse(app.buttons["ask"].exists)
     }
     func testPresenceAndDarkWakeOnPhoneWithoutTriggeringPlayback() {

@@ -112,9 +112,10 @@ enum SpeechCaptureEvent {
         switch event {
         case let .words(text, final):
             var bounded = text
-            while bounded.utf8.count > 256 { bounded.removeLast() }
+            while bounded.utf8.count > 1000 { bounded.removeLast() }
+            if model.transcript != bounded { model.noteSpeechActivity() }
             model.transcript = bounded
-            if final { model.stopVoice() }
+            if final { model.finishVoiceSearch() }
         case .activity: model.noteSpeechActivity()
         case let .failed(failure): fail(failure)
         }

@@ -290,7 +290,7 @@ struct Preview {
         if voiceState == "recording" {
             if fixture { updateFixtureTranscript(now:now) }
             voiceSeconds = min(30, max(0, Int(30 - (voiceDeadline - now))))
-            if now >= voiceDeadline || (stopOnSilence && !transcript.isEmpty && lastSpeechAt.map { now - $0 >= 2 } == true) { stopVoice() }
+            if now >= voiceDeadline || (stopOnSilence && !transcript.isEmpty && lastSpeechAt.map { now - $0 >= 2 } == true) { finishVoiceSearch() }
         }
         // Retain display caches and navigation while dark; stop starting network work.
         guard rest != .asleep else { return }
@@ -802,6 +802,9 @@ struct Preview {
         }
         artworkItems = artworkItems.filter { queueArtwork[$0.key] != nil }
     }
+    func openVoiceSearch() {
+        navigate(.ask); startVoice()
+    }
     func startVoice() {
         guard active, context.screen == .ask, !context.typing, voiceState != "authorizing" else { return }
         context.query = ""; cancelVoice(); lastSpeechAt = nil; voiceSession += 1; voiceState = "recording"; voiceDeadline = clock() + 30; voiceSeconds = 0; noteContact()
@@ -824,8 +827,20 @@ struct Preview {
         lastSpeechAt = clock()
     }
     func stopVoice() { guard voiceState == "recording" else { return }; voiceCancel?(); voiceState = "stopped" }
+    // One completion path for final recognition, silence and an explicit Search now tap.
+    // Transition out of recording before submitting so late callbacks cannot search twice.
+    func finishVoiceSearch() {
+        guard active, context.screen == .ask, !context.typing, voiceState == "recording" else { return }
+        stopVoice()
+        guard !transcript.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty else {
+            voiceState = "idle"; voiceMessage = "Nothing heard. Tap the microphone to try again."
+            return
+        }
+        submitVoice()
+    }
     func cancelVoice() { voiceCancel?(); voiceState = "idle"; transcript = ""; voiceMessage = ""; voiceSeconds = 0; lastSpeechAt = nil }
     func setTyping(_ typing: Bool) {
+        if typing && !transcript.isEmpty { context.query = transcript }
         cancelVoice(); context.typing = typing; noteContact()
     }
     func editSearch() {
@@ -837,6 +852,7 @@ struct Preview {
         let editQuery = context.discovery == nil ? context.query : ""
         navigate(.ask); context.discoveryContext = brief; context.query = editQuery
         context.typing = !editQuery.isEmpty
+        if !context.typing { startVoice() }
     }
     func exploreDiscovery(_ choice: MusicDiscoveryChoice) {
         guard context.discovery?.choices.contains(choice) == true else { return }

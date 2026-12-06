@@ -745,3 +745,16 @@ See music-discovery-live-restoration-2026-12-06.md for complete provenance/limit
 Existing phone pairing, TLS identity and Windows fallback are preserved. No playback,
 volume, queue or collection mutations were issued. Phone installation and spoken
 Find usability remain the next acceptance step. Build42 remains unassigned.
+
+
+### One-tap voice search — 6 December 2026
+
+User accepted voice search quality and requested fewer presses across the flow.
+NOW's microphone explicitly starts capture on entry. Recognition completion or
+two seconds of speech inactivity submits the transcript to existing read-only AI
+discovery; a microphone tap can finish/search immediately. Empty input, permission
+failure, interruptions, navigation and backgrounding never submit. First-time
+permission setup retains its explicit post-permission tap. Keyboard switches preserve
+recognized words for editing; Refine starts listening with the previous brief intact.
+No automatic playback or new API/bridge behavior. This supersedes the old B1
+mandatory Ready-before-search step. Native validation and phone acceptance pending.

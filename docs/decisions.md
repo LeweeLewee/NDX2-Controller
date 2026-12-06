@@ -408,3 +408,16 @@ A bounded short-lived in-memory cache may reuse already verified results, keyed 
 full request/context, model and editable policy revision. Model changes require
 before/after quality evidence, not latency alone. No playback, queue, collection,
 trust or pairing mutation is authorized by these read-only performance tests.
+
+
+### One-tap voice search — 6 December 2026
+
+User accepted voice search quality and requested fewer presses across the flow.
+NOW's microphone explicitly starts capture on entry. Recognition completion or
+two seconds of speech inactivity submits the transcript to existing read-only AI
+discovery; a microphone tap can finish/search immediately. Empty input, permission
+failure, interruptions, navigation and backgrounding never submit. First-time
+permission setup retains its explicit post-permission tap. Keyboard switches preserve
+recognized words for editing; Refine starts listening with the previous brief intact.
+No automatic playback or new API/bridge behavior. This supersedes the old B1
+mandatory Ready-before-search step. Native validation and phone acceptance pending.

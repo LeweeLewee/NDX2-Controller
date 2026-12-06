@@ -821,8 +821,8 @@ import XCTest
         let first = try XCTUnwrap(m.context.discovery)
         m.refineDiscovery()
         XCTAssertEqual(m.context.screen,.ask); XCTAssertEqual(m.context.discoveryContext,first.refinementContext)
-        XCTAssertTrue(m.context.query.isEmpty)
-        m.startVoice(); m.transcript = "More rhythmic"; m.stopVoice(); m.submitVoice(); await settle()
+        XCTAssertTrue(m.context.query.isEmpty); XCTAssertEqual(m.voiceState,"recording")
+        m.transcript = "More rhythmic"; m.finishVoiceSearch(); await settle()
         XCTAssertEqual(t.discoveryRequests.count,2)
         XCTAssertEqual(t.discoveryRequests.last?.args["prompt"]?.text,"More rhythmic")
         XCTAssertEqual(t.discoveryRequests.last?.args["context"]?.text,first.refinementContext)
@@ -967,7 +967,7 @@ import XCTest
         _ = try await t.send(BridgeRequest("battery_report",["level":.int(75),"charging":.bool(true),"client_id":.string("test")]))
         reply = try await t.send(BridgeRequest("charge?")); XCTAssertEqual(reply.data["reason"].text,"window"); XCTAssertEqual(reply.data["charge"].text,"no")
     }
-    func testSilenceStopsOnlyAfterActivityAndNeverSubmits() async {
+    func testSilenceSearchesOnceAfterActivityAndHonoursCancellation() async {
         var time = 100.0
         let t = FaultTransport(), m = ControllerModel(transport:FaultTransport(),clock:{time},restore:false)
         m.replaceTransport(t); await settle(); await m.refresh(); m.contactEnded()
@@ -976,9 +976,12 @@ import XCTest
         XCTAssertEqual(m.voiceState,"recording")
         m.transcript = "quiet piano"; m.noteSpeechActivity()
         time += 1.5; await m.refresh(); m.fixture = false; m.tick(); XCTAssertEqual(m.voiceState,"recording")
-        time += 0.5; m.tick(); XCTAssertEqual(m.voiceState,"stopped")
-        XCTAssertFalse(t.requests.contains("search"))
-        m.startVoice(); XCTAssertEqual(m.transcript,"")
+        time += 0.5; m.tick(); await settle()
+        XCTAssertEqual(m.context.screen,.find); XCTAssertEqual(t.discoveryRequests.count,1)
+        XCTAssertEqual(t.discoveryRequests.first?.args["prompt"]?.text,"quiet piano")
+        m.tick(); await settle(); XCTAssertEqual(t.discoveryRequests.count,1)
+        XCTAssertFalse(t.requests.contains("search")); XCTAssertTrue(t.fixture.mutations.isEmpty)
+        m.navigate(.ask); m.startVoice(); XCTAssertEqual(m.transcript,"")
         m.stopOnSilence = false; m.noteSpeechActivity(); time += 3
         await m.refresh(); m.fixture = false; m.tick(); XCTAssertEqual(m.voiceState,"recording")
         m.stopOnSilence = true; m.deactivate()

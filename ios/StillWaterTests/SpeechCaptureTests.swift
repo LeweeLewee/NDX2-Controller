@@ -69,14 +69,39 @@ import XCTest
             XCTAssertTrue(t.mutations.isEmpty); m.deactivate(); _ = c
         }
     }
-    func testPartialFinalAndExplicitSearchDoNotPlay() async {
+    func testPartialFinalAutomaticallySearchesOnceWithoutPlaying() async {
         let (m,c,d,t) = rig(); m.startVoice(); await settle()
         d.receivers[0](.words("Jeff",final:false)); XCTAssertEqual(m.transcript,"Jeff")
         d.receivers[0](.words("Jeff Buckley",final:true))
-        XCTAssertEqual(m.transcript,"Jeff Buckley"); XCTAssertEqual(m.voiceState,"stopped")
-        XCTAssertEqual(m.context.screen,.ask); XCTAssertTrue(t.mutations.isEmpty)
-        m.submitVoice(); await settle()
         XCTAssertEqual(m.context.screen,.find); XCTAssertEqual(m.context.query,"Jeff Buckley")
+        let historyCount = m.history.count
+        d.receivers[0](.words("late duplicate",final:true)); m.finishVoiceSearch(); await settle()
+        XCTAssertEqual(m.history.count,historyCount); XCTAssertEqual(m.context.query,"Jeff Buckley")
+        XCTAssertTrue(t.mutations.isEmpty); m.deactivate(); _ = c
+    }
+    func testNowMicStartsCaptureWithOneActionAndManualFinishSearches() async {
+        let (m,c,d,t) = rig(); m.context.screen = .now
+        m.openVoiceSearch(); await settle()
+        XCTAssertEqual(d.starts,1); XCTAssertEqual(m.voiceState,"recording")
+        d.receivers[0](.words("quiet piano",final:false))
+        m.finishVoiceSearch(); await settle()
+        XCTAssertEqual(m.context.screen,.find); XCTAssertEqual(m.context.query,"quiet piano")
+        XCTAssertTrue(t.mutations.isEmpty); m.deactivate(); _ = c
+    }
+    func testEmptyCompletionNeverSearchesAndCanRetry() async {
+        let (m,c,d,t) = rig(); m.startVoice(); await settle()
+        d.receivers[0](.words("   ",final:true)); await settle()
+        XCTAssertEqual(m.context.screen,.ask); XCTAssertEqual(m.voiceState,"idle")
+        XCTAssertTrue(m.voiceMessage.contains("Nothing heard")); XCTAssertTrue(t.mutations.isEmpty)
+        m.startVoice(); await settle(); XCTAssertEqual(d.starts,2)
+        m.deactivate(); _ = c
+    }
+    func testKeyboardKeepsWordsAndCancelsAutomaticSubmission() async {
+        let (m,c,d,t) = rig(); m.startVoice(); await settle()
+        let receive = d.receivers[0]; receive(.words("like Bonobo",final:false))
+        m.setTyping(true); receive(.words("late final",final:true)); m.finishVoiceSearch(); await settle()
+        XCTAssertEqual(m.context.query,"like Bonobo"); XCTAssertEqual(m.context.screen,.ask)
+        XCTAssertTrue(m.context.typing); XCTAssertEqual(m.voiceState,"idle")
         XCTAssertTrue(t.mutations.isEmpty); m.deactivate(); _ = c
     }
     func testCancelledCallbacksCannotOverwriteRestartedTranscript() async {
@@ -122,8 +147,8 @@ import XCTest
     func testTranscriptBoundAndLateResultAfterStop() async {
         let (m,c,d,_) = rig(); m.startVoice(); await settle()
         let receive = d.receivers[0]
-        receive(.words(String(repeating:"é🎵",count:100),final:false))
-        XCTAssertLessThanOrEqual(m.transcript.utf8.count,256)
+        receive(.words(String(repeating:"é🎵",count:300),final:false))
+        XCTAssertLessThanOrEqual(m.transcript.utf8.count,1000)
         let text = m.transcript; m.stopVoice(); receive(.words("late",final:true))
         XCTAssertEqual(m.transcript,text); XCTAssertEqual(m.voiceState,"stopped")
         m.deactivate(); _ = c

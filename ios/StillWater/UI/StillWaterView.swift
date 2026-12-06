@@ -88,7 +88,7 @@ struct StillWaterView: View {
         .onChange(of: model.artwork?.deadline) { _, _ in updateArt() }
         .onChange(of: model.fieldPreview?.reference) { _, _ in updateArt() }
         .onChange(of: model.preferences.palette) { _, _ in updateArt() }
-        .onChange(of: model.context.screen) { _, _ in queryFocused = false; updateArt() }
+        .onChange(of: model.context.screen) { _, screen in queryFocused = screen == .ask && model.context.typing; updateArt() }
         .onPreferenceChange(CollectionOffsetKey.self) { collectionOffset = $0 }
         .task(id: collectionOffset) {
             do { try await Task.sleep(nanoseconds:250_000_000) } catch { return }
@@ -219,7 +219,7 @@ struct StillWaterView: View {
                         Text(model.queue.dropFirst().first?.title ?? "Queue").font(Design.font(26,serif:true)).lineLimit(1)
                     }.frame(width:248,height:64,alignment:.leading).contentShape(Rectangle())
                 }.buttonStyle(.plain).accessibilityIdentifier("up-next").audit("up-next",font:26,tap:true).position(x:172,y:420)
-                icon(.mic,id:"ask",label:"Find music",x:488,y:376,w:72,h:72,ring:true,accent:true,glyph:28) { model.navigate(.ask) }
+                icon(.mic,id:"ask",label:"Find music",x:488,y:376,w:72,h:72,ring:true,accent:true,glyph:28) { model.openVoiceSearch() }
                 icon(.library,id:"library",label:"Library",x:920,y:384,w:80,h:64,glyph:30) { model.navigate(.library) }
                 if model.unknownAction == "amplifier" {
                     RoundedRectangle(cornerRadius:32).stroke(Design.ink.opacity(0.55),style:StrokeStyle(lineWidth:1,dash:[4,4]))
@@ -266,7 +266,7 @@ struct StillWaterView: View {
                 .focused($queryFocused).submitLabel(.search).onSubmit { queryFocused = false; model.submitFindQuery() }
                 .accessibilityIdentifier("results-query").frame(width:744,height:64).audit("results-query",font:26,tap:true).position(x:420,y:146)
             icon(.search,id:"edit-search",label:"Search",x:816,y:114,enabled:!model.context.discoveryPending) { queryFocused = false; model.submitFindQuery() }
-            icon(.mic,id:"results-mic",label:"Start voice search",x:928,y:114,accent:true) { model.navigate(.ask); model.startVoice() }
+            icon(.mic,id:"results-mic",label:"Start voice search",x:928,y:114,accent:true) { model.openVoiceSearch() }
             Rectangle().fill(Design.ink.opacity(0.35)).frame(width:744,height:1).position(x:420,y:178)
             if model.context.discoveryMode { discoveryResults }
             else { filters(y:186); rows(y:250,height:230,width:704); connectionLine() }
@@ -597,32 +597,34 @@ struct StillWaterView: View {
         }
     }
     private var ask: some View {
-        let recording = model.voiceState == "recording", ready = model.voiceState == "stopped", authorizing = model.voiceState == "authorizing"
-        let seconds = String(format:"%d:%02d",model.voiceSeconds/60,model.voiceSeconds%60)
+        let recording = model.voiceState == "recording", ready = model.voiceState == "stopped"
+        let authorizing = model.voiceState == "authorizing"
         return ZStack(alignment:.topLeading) {
             header(recording || ready ? "" : "Find")
-            if recording || ready || model.voiceState == "unavailable" {
-                label(recording ? "LISTENING · \(seconds) OF 0:30" : ready ? (model.transcript.isEmpty ? "NOTHING HEARD" : "STOPPED · \(seconds)") : "VOICE UNAVAILABLE",id:"voice-state",x:204,y:40,w:632,h:24,size:15,alpha:0.7,caps:true,accent:true,align:.center)
-            }
-            if recording { Ripples(reduce:reduceMotion || snapshot).frame(width:520,height:520).position(x:524,y:336).id(model.voiceSession).allowsHitTesting(false) }
-            if !queryFocused && ((!recording && !ready) || !model.transcript.isEmpty) {
+            if !queryFocused && !model.context.typing {
+                label(recording ? "LISTENING" : ready ? "READY TO SEARCH" : authorizing ? "MICROPHONE ACCESS" : model.voiceState == "unavailable" ? "VOICE UNAVAILABLE" : "",id:"voice-state",x:204,y:40,w:632,h:24,size:15,alpha:0.7,caps:true,accent:true,align:.center)
+                if recording { Ripples(reduce:reduceMotion || snapshot).frame(width:520,height:520).position(x:524,y:336).id(model.voiceSession).allowsHitTesting(false) }
                 label(model.transcript.isEmpty ? (model.context.discoveryContext.isEmpty ? "Say an artist, an album or\nthe kind of music you want" : "What would you like\nto change?") : "“\(model.transcript)”",id:"transcript",x:184,y:124,w:680,h:116,size:model.transcript.isEmpty ? 32 : 44,alpha:model.transcript.isEmpty ? 0.7 : 1,serif:true,italic:true,lines:2,align:.center)
-            }
-            if !queryFocused { icon(recording ? .stop : ready ? .submit : .mic,id:ready ? "voice-search" : "voice-record",label:recording ? "Stop recording" : ready ? "Search transcript" : "Start recording",x:488,y:recording || ready ? 300 : 232,w:72,h:72,ring:true,accent:true,enabled:!authorizing && (!ready || !model.transcript.isEmpty),glyph:28) {
-                queryFocused = false; model.context.typing = false
-                if recording { model.stopVoice() } else if ready { model.submitVoice() } else { model.startVoice() }
-            }
-            }
-            if !queryFocused && !model.voiceMessage.isEmpty {
-                label(model.voiceMessage,id:"voice-message",x:124,y:324,w:800,h:52,size:18,alpha:0.7,lines:2,align:.center)
-            }
-            if ready { icon(.reset,id:"voice-reset",label:"Discard and record again",x:376,y:304,w:72,h:64,ring:true,glyph:26,ringSize:56) { model.startVoice() } }
-            if !recording && !ready {
-                TextField("Or type here",text:$model.context.query).font(Design.font(26,serif:true,italic:true)).focused($queryFocused).submitLabel(.search).autocorrectionDisabled()
+                icon(ready ? .submit : .mic,id:ready ? "voice-search" : "voice-record",label:recording ? "Search now" : ready ? "Search transcript" : "Start recording",x:488,y:300,w:72,h:72,ring:true,accent:true,enabled:!authorizing && (!ready || !model.transcript.isEmpty),glyph:28) {
+                    model.context.typing = false
+                    if recording { model.finishVoiceSearch() } else if ready { model.submitVoice() } else { model.startVoice() }
+                }
+                if !model.voiceMessage.isEmpty {
+                    label(model.voiceMessage,id:"voice-message",x:124,y:244,w:800,h:48,size:18,alpha:0.7,lines:2,align:.center)
+                }
+                label(recording ? "Pause to search · or tap the mic now" : "",id:"voice-hint",x:244,y:388,w:560,h:28,size:18,alpha:0.7,align:.center)
+                icon(.keyboard,id:"voice-keyboard",label:"Type or edit request",x:928,y:380,enabled:!authorizing) {
+                    model.setTyping(true); queryFocused = true
+                }
+            } else {
+                TextField("What would you like to hear?",text:$model.context.query).font(Design.font(26,serif:true,italic:true)).focused($queryFocused).submitLabel(.search).autocorrectionDisabled()
                     .accessibilityIdentifier("typed-query").onSubmit { queryFocused = false; model.submitTypedSearch() }
-                    .frame(width:864,height:64).audit("query",font:26,tap:true).position(x:480,y:queryFocused ? 146 : 412)
-                Rectangle().fill(Design.ink.opacity(0.35)).frame(width:864,height:1).position(x:480,y:queryFocused ? 178 : 444)
-                icon(.search,id:"search",label:"Search",x:928,y:queryFocused ? 114 : 380,enabled:!model.context.query.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty && model.context.query.utf8.count <= 1000) { queryFocused = false; model.submitTypedSearch() }
+                    .frame(width:744,height:64).audit("query",font:26,tap:true).position(x:420,y:146)
+                Rectangle().fill(Design.ink.opacity(0.35)).frame(width:744,height:1).position(x:420,y:178)
+                icon(.search,id:"search",label:"Search",x:816,y:114,enabled:!model.context.query.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty && model.context.query.utf8.count <= 1000) { queryFocused = false; model.submitTypedSearch() }
+                icon(.mic,id:"typed-mic",label:"Start voice search",x:928,y:114,accent:true) {
+                    queryFocused = false; model.context.typing = false; model.startVoice()
+                }
             }
         }
     }
