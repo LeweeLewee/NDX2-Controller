@@ -1,3 +1,5 @@
+> **B refined in [v3](../shoreline-concepts-v3/README.md):** user prefers B but finds its right side too square. v3 keeps B's left sweep and softens the right with a smaller crop. Use v3 for the next B trial; retain these alternatives as history.
+
 # Shoreline revision: preserve the right opening
 
 6 December 2026. **Concepts only; no final CAD or app edits.** This replaces v1 following the user's challenge to its unnecessary right-side crop. The hidden phone does not require equal bezel overlap at both ends. Judge the visible aperture and UI against the stone, not against the phone's concealed centreline.

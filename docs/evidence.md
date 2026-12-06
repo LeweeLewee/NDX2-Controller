@@ -310,3 +310,6 @@ User-proposed 6.5 mm overlap on each outer phone edge gives a 137.9 × 62.7 mm n
 
 
 **6 December - shoreline v2:** Following the user challenge, left-only candidates A/B/C retain 96.7/95.7/94.7% of the original R6.5 aperture area, preserving the passed right edge and corner radii. Independent hardware content insets and upper/middle/lower band envelopes are checked at 2 mm geometric clearance. Same frame/shell and app fixture scale used for comparisons. No physical notch, touch, voice or optical result inferred; front optics may be covered by the prior user decision. See hardware/river-stone/iphone-mount/shoreline-concepts-v2/README.md.
+
+
+**6 December - B right-shore refinement:** v3 retains 93.2% of original aperture area. Right mid-height trim beyond the passed opening is 0.4283 mm; left band concealment remains at least 3.973 mm. All joins pass tangent-direction checks; contour, independent content rectangle and band envelopes pass geometric checks. Source frame/shell CAD remains unchanged. Revised single-page paper mask and before/after NOW/Library/quiet-water renders prepared; no physical fit, touch or acoustic result inferred.

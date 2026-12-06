@@ -1,0 +1,245 @@
+{
+  "status": "CONCEPT ONLY - B is the preferred direction; this refinement is not physically accepted or implemented",
+  "basis": "User-passed aperture and zero spacers; v2 B left sweep retained; right softened without matching left concealment",
+  "coordinate_system": "Centre of current aperture; x right, y down; notch left; mm",
+  "display_mapping": "Nominal centred panel from Apple 1792 x 828 at 326 ppi; not measured registration",
+  "display_mm": [
+    139.62208588957054,
+    64.51288343558281
+  ],
+  "points_per_mm": 6.417322834645669,
+  "mapping_to_full_screen_points": "u=(x+display_width_mm/2)*points_per_mm; v=(y+display_height_mm/2)*points_per_mm",
+  "software_rule": "Content envelope: componentwise max(hardware_content_insets_pt, actual UIKit safeAreaInsets + 8pt). Do not add both. Full-bleed field stays full screen. Preserve actual tap sizes; no implementation until mask selected.",
+  "centering": "Do not symmetrise the insets or translate the cutout back to the hidden phone centre. Align UI within the usable visible region; centroid_full_screen_pt is an optical reference, not a command to move every control. Placement within the stone can be judged separately at final CAD stage.",
+  "limits": [
+    "No exact Apple notch or optical field-of-view drawing obtained",
+    "2 mm content clearance is a trial margin, not finger validation",
+    "User permits covering front optics; microphone route remains unverified",
+    "Paper trials cannot validate a future enclosed acoustic duct"
+  ],
+  "concepts": {
+    "B": {
+      "name": "Drifting shore - softened right",
+      "cubic_beziers_mm": [
+        [
+          [
+            -43.0,
+            -31.85
+          ],
+          [
+            -12.0,
+            -31.85
+          ],
+          [
+            30.0,
+            -30.7
+          ],
+          [
+            53.0,
+            -30.6
+          ]
+        ],
+        [
+          [
+            53.0,
+            -30.6
+          ],
+          [
+            63.0,
+            -30.55652173913
+          ],
+          [
+            67.8,
+            -27.0
+          ],
+          [
+            68.4,
+            -18.0
+          ]
+        ],
+        [
+          [
+            68.4,
+            -18.0
+          ],
+          [
+            69.0,
+            -9.0
+          ],
+          [
+            69.45,
+            8.0
+          ],
+          [
+            68.4,
+            18.0
+          ]
+        ],
+        [
+          [
+            68.4,
+            18.0
+          ],
+          [
+            67.35,
+            28.0
+          ],
+          [
+            63.0,
+            30.55
+          ],
+          [
+            53.0,
+            30.8
+          ]
+        ],
+        [
+          [
+            53.0,
+            30.8
+          ],
+          [
+            20.0,
+            31.625
+          ],
+          [
+            -20.0,
+            31.85
+          ],
+          [
+            -53.0,
+            31.85
+          ]
+        ],
+        [
+          [
+            -53.0,
+            31.85
+          ],
+          [
+            -61.0,
+            31.85
+          ],
+          [
+            -64.0,
+            27.0
+          ],
+          [
+            -65.0,
+            19.0
+          ]
+        ],
+        [
+          [
+            -65.0,
+            19.0
+          ],
+          [
+            -66.0,
+            11.0
+          ],
+          [
+            -65.5,
+            -9.0
+          ],
+          [
+            -62.8,
+            -19.0
+          ]
+        ],
+        [
+          [
+            -62.8,
+            -19.0
+          ],
+          [
+            -60.1,
+            -29.0
+          ],
+          [
+            -56.0,
+            -31.85
+          ],
+          [
+            -43.0,
+            -31.85
+          ]
+        ]
+      ],
+      "svg_path_mm": "M -43.0000,-31.8500 C -12.0000,-31.8500 30.0000,-30.7000 53.0000,-30.6000 C 63.0000,-30.5565 67.8000,-27.0000 68.4000,-18.0000 C 69.0000,-9.0000 69.4500,8.0000 68.4000,18.0000 C 67.3500,28.0000 63.0000,30.5500 53.0000,30.8000 C 20.0000,31.6250 -20.0000,31.8500 -53.0000,31.8500 C -61.0000,31.8500 -64.0000,27.0000 -65.0000,19.0000 C -66.0000,11.0000 -65.5000,-9.0000 -62.8000,-19.0000 C -60.1000,-29.0000 -56.0000,-31.8500 -43.0000,-31.8500 Z",
+      "bounds_mm": [
+        -65.47669629999999,
+        -31.85,
+        69.0297984,
+        31.85
+      ],
+      "area_mm2": 8209.36,
+      "percent_of_current_aperture_area": 93.2,
+      "centroid_mm": [
+        1.650379,
+        0.267102
+      ],
+      "centroid_full_screen_pt": [
+        458.59,
+        208.71
+      ],
+      "content_edge_clearance_mm": 2,
+      "hardware_content_insets_pt": {
+        "left": 91,
+        "right": 61,
+        "top": 31,
+        "bottom": 31
+      },
+      "content_bands": {
+        "upper": {
+          "y_interval_mm": [
+            -27.5,
+            -17
+          ],
+          "y_interval_full_screen_pt": [
+            30.52362204724405,
+            97.90551181102357
+          ],
+          "left_inset_pt": 91,
+          "right_inset_pt": 61
+        },
+        "middle": {
+          "y_interval_mm": [
+            -17,
+            17
+          ],
+          "y_interval_full_screen_pt": [
+            97.90551181102357,
+            316.09448818897636
+          ],
+          "left_inset_pt": 56,
+          "right_inset_pt": 22
+        },
+        "lower": {
+          "y_interval_mm": [
+            17,
+            27.5
+          ],
+          "y_interval_full_screen_pt": [
+            316.09448818897636,
+            383.47637795275585
+          ],
+          "left_inset_pt": 65,
+          "right_inset_pt": 57
+        }
+      },
+      "content_rectangle_method": "55 mm height, independent left and right extents; no symmetry or forced canvas aspect",
+      "right_boundary": "Gently bowed edge and broad unequal shoulders; left B shore unchanged from v2",
+      "right_trim_at_mid_height_mm": 0.4283,
+      "screen_pt": [
+        896,
+        414
+      ],
+      "screen_px": [
+        1792,
+        828
+      ],
+      "minimum_left_trim_mm_over_notch_band_y_plus_minus_18": 3.973
+    }
+  }
+}

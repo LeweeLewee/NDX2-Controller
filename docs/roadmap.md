@@ -207,3 +207,6 @@ Preserved `docs/still-water/` byte-for-byte as supplied. Its iPhone-selection as
 
 
 **6 December - revised paper masks, full right edge:** Replace v1 trials with v2 left-only shoreline concepts. Preserve the existing right edge/R6.5 corners, do not mirror left UI insets onto the right, and use visible opening rather than hidden phone symmetry. Next: preferred left silhouette/actual notch and touch observations, then microphone inlet/channel evidence before final CAD. Updated boundaries must replace the v1 app-build handover; no implementation yet.
+
+
+**6 December - review softened B:** Refined B restores an organic right edge with shallow bow/unequal shoulders and a smaller crop than the left. Next review uses shoreline-concepts-v3; no need to revisit A/C or repeat the accepted body fit. Paper silhouette/actual notch and touch checks precede final boundary adoption; voice-channel evidence remains outstanding.

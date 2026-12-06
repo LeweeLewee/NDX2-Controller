@@ -179,3 +179,6 @@ This resumes physical mounting/interface design under the revised brief, not aut
 
 
 **D030 aperture balance correction - 6 December 2026:** User challenges cropping the right side to mirror the notch cover: the concealed phone need not be centred within the aperture. Adopt this correction for concepts: preserve the passed right edge/corners, shape the left shore, and judge UI/aperture balance within the stone. Withdraw v1 symmetrical-inset guidance. v2 proposes three left-only boundaries; no final silhouette, phone relocation, CAD or app implementation is selected.
+
+
+**D030 B refinement - 6 December 2026:** User prefers B, but requests that the right side retain an organic shoreline feel without mirroring the left concealment. v3 keeps B's left sweep unchanged and proposes a bowed right edge with flowing, unequal shoulders. B is the preferred direction; the new exact contour remains a concept, not accepted final CAD/app implementation.

@@ -22,46 +22,20 @@ from reportlab.pdfgen import canvas
 from reportlab.lib.units import mm
 from reportlab.lib.pagesizes import A4
 
-OUT = ROOT / 'docs/hardware/river-stone/iphone-mount/shoreline-concepts-v2'
+OUT = ROOT / 'docs/hardware/river-stone/iphone-mount/shoreline-concepts-v3'
 OUT.mkdir(exist_ok=True)
-TMP = ROOT / 'local/shoreline-concepts-v2'
+TMP = ROOT / 'local/shoreline-concepts-v3'
 TMP.mkdir(parents=True, exist_ok=True)
 SCREEN = Path(a.screens)
 W, H, PPM = 1792*25.4/326, 828*25.4/326, 326/50.8
 INK, PAPER = '#263735', '#f3f0e9'
 
-names = {'A':'Quiet left shore', 'B':'Drifting left shore', 'C':'Fuller left shore'}
-descriptions = {
- 'A':'Minimal left concealment; passed right edge retained.',
- 'B':'One flowing left sweep; no matching crop on the right.',
- 'C':'Rounder left shoulder; the right remains fully open.'}
-
-def straight(p0,p1):
-    p0,p1=np.array(p0,float),np.array(p1,float)
-    return [p0,p0+(p1-p0)/3,p0+2*(p1-p0)/3,p1]
-
-def circular_corner(cx,cy,angle0):
-    # Four cubic arcs per quarter: sub-micron deviation from the passed R6.5.
-    curves=[]
-    for i in range(4):
-        t0=math.radians(angle0+i*22.5);t1=math.radians(angle0+(i+1)*22.5)
-        k=4/3*math.tan((t1-t0)/4);r=6.5
-        p0=np.array([cx+r*math.cos(t0),cy+r*math.sin(t0)])
-        p1=np.array([cx+r*math.cos(t1),cy+r*math.sin(t1)])
-        curves.append([p0,p0+k*r*np.array([-math.sin(t0),math.cos(t0)]),
-                       p1-k*r*np.array([-math.sin(t1),math.cos(t1)]),p1])
-    return curves
-
+names = {'B':'Drifting shore - softened right'}
+descriptions = {'B':'Broad left concealment; light, rounded shoreline on the right.'}
 left_curves={
- 'A': [[[-56,31.85],[-62,31.85],[-64.7,28],[-65,22]],
-       [[-65,22],[-65.3,16],[-65.3,-16],[-65,-22]],
-       [[-65,-22],[-64.7,-28],[-62,-31.85],[-56,-31.85]]],
  'B': [[[-53,31.85],[-61,31.85],[-64,27],[-65,19]],
        [[-65,19],[-66,11],[-65.5,-9],[-62.8,-19]],
-       [[-62.8,-19],[-60.1,-29],[-56,-31.85],[-43,-31.85]]],
- 'C': [[[-43,31.85],[-56,31.85],[-64,25],[-65,14]],
-       [[-65,14],[-66,3],[-65,-8],[-62,-17]],
-       [[-62,-17],[-59,-26],[-55,-31.85],[-43,-31.85]]]}
+       [[-62.8,-19],[-60.1,-29],[-56,-31.85],[-43,-31.85]]]}
 
 def sample(cs):
     t=np.linspace(0,1,101)[:-1,None]
@@ -76,15 +50,25 @@ def pdf_path(c,cs):
     for q in cs:path.curveTo(*q[1],*q[2],*q[3])
     path.close();return path
 
-# Use a densely sampled reference. A 0.00001 mm numerical tolerance covers
-# the cubic-arc approximation only; no print/CAD geometry is expanded.
+# Use a densely sampled reference with a small numerical containment tolerance.
+# No print/CAD geometry is expanded or rewritten.
 baseline=box(-69.45+6.5,-31.85+6.5,69.45-6.5,31.85-6.5).buffer(6.5,quad_segs=1000)
 model={}
 for key, left_cs in left_curves.items():
-    start=left_cs[-1][-1]; bottom=left_cs[0][0]
-    cs=np.array([straight(start,[62.95,-31.85]),*circular_corner(62.95,-25.35,-90),
-                 straight([69.45,-25.35],[69.45,25.35]),
-                 *circular_corner(62.95,25.35,0),straight([62.95,31.85],bottom),*left_cs])
+    # Keep v2 B's left shore exactly. Join a gently bowed right side through
+    # unequal upper/lower shoulders; tangents match at each join (G1).
+    cs=np.array([
+        [[-43,-31.85],[-12,-31.85],[30,-30.7],[53,-30.6]],
+        [[53,-30.6],[63,-30.55652173913],[67.8,-27],[68.4,-18]],
+        [[68.4,-18],[69,-9],[69.45,8],[68.4,18]],
+        [[68.4,18],[67.35,28],[63,30.55],[53,30.8]],
+        [[53,30.8],[20,31.625],[-20,31.85],[-53,31.85]],
+        *left_cs])
+    for q,next_q in zip(cs,np.roll(cs,-1,axis=0)):
+        assert np.allclose(q[-1],next_q[0])
+        incoming=q[3]-q[2]; outgoing=next_q[1]-next_q[0]
+        assert np.dot(incoming,outgoing)>0
+        assert abs(float(np.linalg.det(np.stack([incoming,outgoing]))))<1e-8
     poly=Polygon(sample(cs))
     assert poly.is_valid and baseline.buffer(.00001).covers(poly), (key,'outside passed aperture')
     # Do not translate the outline to the phone centre or mirror a left crop.
@@ -116,13 +100,14 @@ for key, left_cs in left_curves.items():
         'content_edge_clearance_mm':2,'hardware_content_insets_pt':insets,
         'content_bands':bands,
         'content_rectangle_method':'55 mm height, independent left and right extents; no symmetry or forced canvas aspect',
-        'right_boundary':'Passed x=69.45 mm edge and R6.5 corners retained; cubic arc error below 0.000001 mm',
+        'right_boundary':'Gently bowed edge and broad unequal shoulders; left B shore unchanged from v2',
+        'right_trim_at_mid_height_mm':round(69.45-poly.intersection(LineString([(-100,0),(100,0)])).bounds[2],4),
         'screen_pt':[896,414],'screen_px':[1792,828],
         'minimum_left_trim_mm_over_notch_band_y_plus_minus_18':round(min(x+69.45 for x,y in sample(cs) if x<0 and abs(y)<18),3)}
     (OUT/f'{key.lower()}-boundary.svg').write_text(f'<svg xmlns="http://www.w3.org/2000/svg" width="150.9mm" height="75.7mm" viewBox="-75.45 -37.85 150.9 75.7"><path d="{svg_path(cs)}" fill="none" stroke="black" stroke-width="0.15"/></svg>',encoding='utf-8')
 
-contract={'status':'CONCEPT ONLY - no selected boundary, final CAD or app implementation',
- 'basis':'User-passed 138.9 x 63.7 mm R6.5 aperture; zero spacers; right edge/corners retained; left-only concealment',
+contract={'status':'CONCEPT ONLY - B is the preferred direction; this refinement is not physically accepted or implemented',
+ 'basis':'User-passed aperture and zero spacers; v2 B left sweep retained; right softened without matching left concealment',
  'coordinate_system':'Centre of current aperture; x right, y down; notch left; mm',
  'display_mapping':'Nominal centred panel from Apple 1792 x 828 at 326 ppi; not measured registration',
  'display_mm':[W,H],'points_per_mm':PPM,
@@ -164,7 +149,7 @@ for key in model:
       '',
       'Try NOW, Library and quiet water at your normal seated viewing angle.',
       'Check all four corners, left notch concealment, readable titles, Back and edge touches.',
-      'These supersede v1: compare left shapes, retaining the original right edge in every option.',
+      'Revised B: keep the broad left shore; judge the lighter curved right side at your seated angle.',
       'Stop if the paper catches a gesture or contacts the display. Lift away; do not press it down.',
     ]
     for i,line in enumerate(lines):pdf.drawString(18*mm,(145-i*5.1)*mm,line)
@@ -246,39 +231,27 @@ if a.render:
     titlefont=ImageFont.truetype('C:/Windows/Fonts/segoeuib.ttf',38)
     font=ImageFont.truetype('C:/Windows/Fonts/segoeui.ttf',25)
     small=ImageFont.truetype('C:/Windows/Fonts/segoeui.ttf',21)
-    board=Image.new('RGB',(2940,2410),PAPER);d=ImageDraw.Draw(board)
-    d.text((45,25),'STILL WATER / left shoreline, full right opening',font=titlefont,fill=INK)
-    d.text((45,82),'Same shell and phone seating. Left-only mask overlays; the passed right edge and R6.5 corners are retained.',font=font,fill=INK)
-    for j,key in enumerate(model):
-        d.text((j*980+40,140),f'{key}   {names[key]}',font=titlefont,fill=INK)
-        d.text((j*980+40,195),descriptions[key],font=small,fill=INK)
-        d.text((j*980+40,226),f'{model[key]["percent_of_current_aperture_area"]}% of existing aperture area; no mirrored right crop',font=small,fill=INK)
-        for i,state in enumerate(screens):
-            im=render(key,state);board.paste(im,(j*980,275+i*680))
-            d.text((j*980+40,285+i*680),state,font=font,fill=INK)
-    d.text((45,2335),'Front optics may be covered by user choice. Voice-search acoustic path remains unverified; paper left shore lifts away.',font=small,fill=INK)
-    board.save(OUT/'concept-comparison.png')
-    render('B','NOW',True).save(OUT/'drift-pool-on-current-shell.png')
-    board=Image.new('RGB',(2940,1990),PAPER);d=ImageDraw.Draw(board)
-    d.text((45,25),'STILL WATER / revised masks - keep the right edge',font=titlefont,fill=INK)
-    d.text((45,82),'Actual v3r1 frame geometry. Current app scale retained to expose clipping; no software layout changes shown.',font=font,fill=INK)
-    for j,key in enumerate(model):
-        d.text((j*980+40,145),f'{key}   {names[key]}',font=titlefont,fill=INK)
-        d.text((j*980+40,200),descriptions[key],font=small,fill=INK)
-        for i,state in enumerate(screens):
-            im=render(key,state,frame=True);board.paste(im,(j*980,275+i*540))
-            d.text((j*980+40,275+i*540),state,font=font,fill=INK)
-    d.text((45,1920),'Optics may be covered. Left shore lifts away for audio comparison; closed-channel voice performance and notch concealment need physical checks.',font=small,fill=INK)
+    previous=json.loads((OUT.parent/'shoreline-concepts-v2/boundary-contract.json').read_text(encoding='utf-8'))['concepts']['B']
+    board=Image.new('RGB',(1960,1920),PAPER);d=ImageDraw.Draw(board)
+    d.text((40,20),'B / restore the shoreline, keep the screen area',font=titlefont,fill=INK)
+    d.text((40,80),'Same left sweep, frame and phone. Current app layout shown unchanged.',font=font,fill=INK)
+    for col,label,outline in [(0,'Previous B / straight right side',previous['cubic_beziers_mm']),
+                              (1,'Refined B / softly curved right side',None)]:
+        d.text((col*980+40,140),label,font=font,fill=INK)
+        for row,state in enumerate(screens):
+            board.paste(render('B',state,frame=True,outline=outline),(col*980,210+row*540))
+            d.text((col*980+40,210+row*540),state,font=font,fill=INK)
+    d.text((40,1850),'Concept only. Optics may be covered; microphone path and physical mask fit still require validation.',font=small,fill=INK)
     board.save(OUT/'printed-frame-comparison.png')
-    previous=json.loads((OUT.parent/'shoreline-concepts-v1/boundary-contract.json').read_text(encoding='utf-8'))['concepts']['B']
+    render('B','NOW',True).save(OUT/'refined-b-on-current-shell.png')
     recovery=Image.new('RGB',(1960,760),PAPER);d=ImageDraw.Draw(recovery)
-    d.text((40,20),'The right edge does not need to mirror the notch cover',font=titlefont,fill=INK)
-    for col,label,outline in [(0,'Previous B / 86.3% retained',previous['cubic_beziers_mm']),
-                              (1,'Revised B / 95.7% retained',None)]:
-        recovery.paste(render('B','NOW',frame=True,outline=outline),(980*col,150))
+    d.text((40,20),'B / a lighter curve on the right',font=titlefont,fill=INK)
+    for col,label,outline in [(0,'Previous B / 95.7% of original opening',previous['cubic_beziers_mm']),
+                              (1,f'Refined B / {model["B"]["percent_of_current_aperture_area"]}% of original opening',None)]:
+        recovery.paste(render('B','Quiet water',frame=True,outline=outline),(980*col,150))
         d.text((980*col+40,102),label,font=font,fill=INK)
-    d.text((40,710),'Same frame, phone position and app scale. Revised left sweep; passed right edge and R6.5 corners retained.',font=small,fill=INK)
-    recovery.save(OUT/'right-edge-recovery.png')
+    d.text((40,710),'Unchanged left concealment. Gentle right bow and flowing shoulders; no matching left/right crop.',font=small,fill=INK)
+    recovery.save(OUT/'right-shore-refinement.png')
 
 # Evidence that concept generation did not rewrite released/proposed CAD.
 cad_paths=list((OUT.parent/'shell-study-v2').glob('*.stl'))+list((OUT.parent/'sample-v3r1').glob('*.stl'))
@@ -287,7 +260,7 @@ audit={'date':'2026-12-06','status':'Concept geometry checks only',
        'all_contours_simple_and_inside_passed_opening':True,
        'sampled_points_per_contour':len(cs)*100,
        'containment_numerical_tolerance_mm':0.00001,
-       'right_corner_cubic_error_bound_mm':0.000001,
+       'all_curve_joins_tangent_continuous':True,
        'nominal_screen_mm':[W,H],
        'cad_sha256':{str(f.relative_to(ROOT)).replace('\\','/'):hashlib.sha256(f.read_bytes()).hexdigest() for f in cad_paths},
        'render_basis':'Unchanged shell-study-v2/shell.stl; planar paper mask overlay, no final CAD',
