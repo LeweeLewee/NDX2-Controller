@@ -816,3 +816,20 @@ Refine; keyboard editing; Back/background cancellation. Synthetic tests do not
 establish real acoustic timing. Existing phone pairing, Pi source/configuration,
 TLS identity and Windows fallback are preserved. No playback, volume, queue or
 collection mutation was issued. No other TestFlight group or build was changed.
+
+
+### Build44 phone acceptance and next defect — 7 December 2026
+
+User updated and tested TestFlight44.1.0 and reports one-tap voice search PASS.
+This closes the reported one-tap interaction acceptance; it does not individually
+prove every unreported acoustic, cancellation or first-use scenario.
+
+User still sees Saved status unavailable. Source inspection reconfirms the open
+6 December defect: library_state forces fresh=True, while the deployed-adapter
+implementation ObservedReadOnlyLibrary returns unknown for all fresh reads.
+The current source has not corrected this mismatch; build44 was scoped to voice UX.
+No new live Pi observation is claimed. Prioritize saved-status reads and honest
+read-only collection presentation across Album, Track, Artist and Playlist details;
+retain bounded reads, observation expiry/account isolation and uncertain-write
+recovery. Do not infer unsaved from a partial collection or enable unsupported
+writes. No code, Pi, pairing, playback or new release changes in this feedback check.
