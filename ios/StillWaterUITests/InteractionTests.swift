@@ -139,6 +139,7 @@ final class InteractionTests: XCTestCase {
         XCTAssertTrue(app.buttons.matching(NSPredicate(format:"identifier BEGINSWITH %@","row-inputs/tidal/artists/")).firstMatch.waitForExistence(timeout:5))
     }
     func testFirstContactRevealsWithoutTransportCommand() {
+        // Existing NOW entry remains a new search.
         let app = XCUIApplication(); app.launchArguments = ["--fixture"]
         XCUIDevice.shared.orientation = .landscapeLeft
         app.launch()
@@ -154,6 +155,20 @@ final class InteractionTests: XCTestCase {
         expectLabel(app.buttons["voice-record"],"Search now")
         XCTAssertFalse(app.buttons["ask"].exists)
     }
+    func testClarificationOffersAnswerAndSeparateNewSearch() {
+        let app = XCUIApplication(); app.launchArguments = ["--fixture","--review-state","discovery-clarify"]
+        XCUIDevice.shared.orientation = .landscapeLeft; app.launch()
+        let answer = app.buttons["discovery-refine"]
+        XCTAssertTrue(answer.waitForExistence(timeout:10)); XCTAssertEqual(answer.label,"Answer")
+        XCTAssertTrue(answer.isHittable); XCTAssertEqual(app.buttons["results-mic"].label,"Answer")
+        XCTAssertTrue(app.buttons["discovery-new"].isHittable)
+        answer.tap(); XCTAssertTrue(app.buttons["voice-record"].waitForExistence(timeout:5))
+        expectLabel(app.buttons["voice-record"],"Search now")
+        app.buttons["back"].tap(); XCTAssertTrue(answer.waitForExistence(timeout:5))
+        app.buttons["discovery-new"].tap()
+        XCTAssertTrue(app.buttons["voice-record"].waitForExistence(timeout:5))
+        expectLabel(app.buttons["voice-record"],"Search now")
+    }
     func testPresenceAndDarkWakeOnPhoneWithoutTriggeringPlayback() {
         let app = XCUIApplication(); app.launchArguments = ["--fixture","--rest-test"]
         XCUIDevice.shared.orientation = .landscapeLeft; app.launch()
@@ -164,7 +179,7 @@ final class InteractionTests: XCTestCase {
         XCTAssertEqual(XCTWaiter.wait(for:[quiet],timeout:20),.completed)
         let firstWater = XCUIScreen.main.screenshot()
         let water = XCTAttachment(screenshot:firstWater); water.name = "Presence-full-phone"; water.lifetime = .keepAlways; add(water)
-        // Observe actual foreground TimelineView updates, not a frozen review state.
+        // Observe actual foreground video playback, not a frozen review frame.
         Thread.sleep(forTimeInterval:6)
         let laterWater = XCUIScreen.main.screenshot()
         let motion = XCTAttachment(screenshot:laterWater); motion.name = "Presence-full-phone-after-6s"; motion.lifetime = .keepAlways; add(motion)

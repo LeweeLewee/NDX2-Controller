@@ -65,7 +65,8 @@ class Bridge:
                 return {**page, 'items': [{**item, 'artwork': self.cover(item.get('artwork')) if offset <= n < offset + 12 else None}
                                         for n, item in enumerate(page['items'])]}
             if action == 'library_state':
-                return {'saved': self.library.contains(args.get('reference'), args.get('fresh', False))}
+                return {'saved': self.library.contains(args.get('reference'), args.get('fresh', False)),
+                        'collection_writable': bool(self.library.connected and not self.library.read_only)}
             if action == 'library_save':
                 return self.library.save(args.get('reference'), args.get('saved'))
             raise ValueError('Unknown collection action')

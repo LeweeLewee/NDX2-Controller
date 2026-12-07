@@ -423,3 +423,26 @@ No automatic playback or new API/bridge behavior. This supersedes the old B1
 mandatory Ready-before-search step. Native validation passed 117 tests and six
 additional TLS tests at source671423d. The user explicitly authorized release to
 the existing TestFlight group on 6 December; physical one-tap acceptance remains pending.
+
+
+### Saved state, explicit voice answers and shoreline video — 7 December 2026
+
+User authorized the combined correction and next existing-group TestFlight release.
+The read-only collection adapter may reuse its recent positive observations for
+status, retaining its 60-second expiry and account isolation. A missing observation
+is unknown, never proof that an item is unsaved. Writable adapters retain fresh
+checks. Additive collection_writable capability hides unsupported save/remove
+actions; legacy live hosts default to read-only. Known items show their saved state;
+unknown read-only details direct collection management to TIDAL. No new write scope.
+
+AI clarification offers Answer, recommendation refinement offers Refine, and New
+search starts fresh voice capture. A follow-on request carries the original user
+request, the latest assistant reply and bounded preferences/most recent answer;
+it is a new API request with explicit context, not an implicit provider conversation.
+One-tap submission and no-automatic-playback behavior remain unchanged.
+
+Adopt only the approved silent Higgsfield shoreline-water-v5 media from333b83a,
+not rejected spatial-refraction branch ancestors. Preserve palette, Reduce Motion
+still fallback, tap to wake and timeout. Playback must stop/release on background,
+dark or removal and must not alter the audio session. Physical loop/power acceptance
+remains a separate phone check. Hardware aperture proposals are outside this change.

@@ -266,7 +266,9 @@ struct StillWaterView: View {
                 .focused($queryFocused).submitLabel(.search).onSubmit { queryFocused = false; model.submitFindQuery() }
                 .accessibilityIdentifier("results-query").frame(width:744,height:64).audit("results-query",font:26,tap:true).position(x:420,y:146)
             icon(.search,id:"edit-search",label:"Search",x:816,y:114,enabled:!model.context.discoveryPending) { queryFocused = false; model.submitFindQuery() }
-            icon(.mic,id:"results-mic",label:"Start voice search",x:928,y:114,accent:true) { model.openVoiceSearch() }
+            icon(.mic,id:"results-mic",label:model.context.discovery == nil ? "Start voice search" : model.discoveryReplyLabel,x:928,y:114,accent:true) {
+                if model.context.discovery != nil { model.refineDiscovery() } else { model.openVoiceSearch() }
+            }
             Rectangle().fill(Design.ink.opacity(0.35)).frame(width:744,height:1).position(x:420,y:178)
             if model.context.discoveryMode { discoveryResults }
             else { filters(y:186); rows(y:250,height:230,width:704); connectionLine() }
@@ -311,10 +313,11 @@ struct StillWaterView: View {
                 }
             }.frame(width:952,height:218).clipped().contentShape(Rectangle())
                 .audit("discovery-viewport").position(x:524,y:303)
-            button(model.context.discovery == nil ? "Edit request" : "Refine",id:"discovery-refine",x:48,y:424,w:176,h:56,size:18) { model.refineDiscovery() }
-            button("Search TIDAL directly",id:"discovery-literal",x:240,y:424,w:256,h:56,enabled:model.context.query.utf8.count <= 256,size:18) { model.search() }
+            button(model.context.discovery == nil ? "Edit request" : model.discoveryReplyLabel,id:"discovery-refine",x:48,y:424,w:176,h:56,size:18) { model.refineDiscovery() }
+            button("New search",id:"discovery-new",x:240,y:424,w:192,h:56,size:18) { model.openVoiceSearch() }
+            button("Search TIDAL directly",id:"discovery-literal",x:448,y:424,w:256,h:56,enabled:model.context.query.utf8.count <= 256,size:18) { model.search() }
             if model.context.discoveryError != nil {
-                button("Try again",id:"discovery-retry",x:512,y:424,w:176,h:56,size:18) { model.submitFindQuery() }
+                button("Try again",id:"discovery-retry",x:720,y:424,w:176,h:56,size:18) { model.submitFindQuery() }
             }
         }
     }
@@ -407,7 +410,7 @@ struct StillWaterView: View {
                                     if tracks, let duration = item.duration { Text(time(duration)).font(Design.font(18)).opacity(0.55) }
                                 }.frame(maxWidth:.infinity,alignment:.leading).frame(height:64).contentShape(Rectangle())
                             }.buttonStyle(.plain).accessibilityIdentifier("row-"+item.id).audit("row-"+item.id,tap:true,scroll:true)
-                            Button {
+                            if model.collectionWritable { Button {
                                 model.mutate("library_save",["reference":.string(item.reference),"saved":.bool(item.saved != "saved")],target:"row-membership-"+item.id)
                             } label: {
                                 OutlineMark(mark:item.saved == "unknown" ? .question : item.kind == "tracks" ? .heart : item.saved == "saved" ? .check : .plus)
@@ -419,6 +422,10 @@ struct StillWaterView: View {
                                 .accessibilityIdentifier("row-membership-"+item.id)
                                 .accessibilityLabel(item.saved == "unknown" ? "Membership unavailable" : item.kind == "artists" ? (item.saved == "saved" ? "Unfollow artist" : "Follow artist") : item.kind == "tracks" ? (item.saved == "saved" ? "Unlike track" : "Like track") : (item.saved == "saved" ? "Remove from library" : "Add to library"))
                                 .audit("row-membership-"+item.id,tap:true,scroll:true)
+                            } else if item.saved == "saved" {
+                                Image(systemName:"checkmark").font(Design.font(18)).opacity(0.7)
+                                    .frame(width:72,height:64).accessibilityLabel("In your library")
+                            }
                         }.frame(height:72).overlay(alignment:.bottom) { Rectangle().fill(Design.ink.opacity(0.18)).frame(height:1) }.id(item.id)
                     }
                     if model.context.nextOffset != nil || model.context.cursor != nil {
@@ -449,7 +456,7 @@ struct StillWaterView: View {
         Group { if model.context.selected.kind == "artists" { artistDetail } else { albumDetail } }
     }
     private var membershipEnabled: Bool {
-        model.controlsAvailable && model.unknownAction != "library_save" && ["saved","unsaved"].contains(model.context.membership)
+        model.collectionWritable && model.controlsAvailable && model.unknownAction != "library_save" && ["saved","unsaved"].contains(model.context.membership)
     }
     private func toggleMembership() {
         model.mutate("library_save",["reference":.string(model.context.selected.reference),"saved":.bool(model.context.membership != "saved")])
@@ -460,6 +467,10 @@ struct StillWaterView: View {
         if model.context.membership == "unknown" { return "Status unavailable" }
         if model.context.selected.kind == "artists" { return model.context.membership == "saved" ? "✓ Following" : "Follow" }
         return model.context.membership == "saved" ? "✓ In your library" : "Add to library"
+    }
+    private var readOnlyMembershipLabel: String {
+        if model.unknownAction == "library_save" { return "Check saved status" }
+        return model.context.membership == "saved" ? (model.context.selected.kind == "artists" ? "✓ Following" : "✓ In your library") : "Manage favourites in TIDAL"
     }
     private var albumDetail: some View {
         let item = model.context.selected
@@ -477,7 +488,9 @@ struct StillWaterView: View {
             if model.context.playable {
                 button(model.detailPlayLabel,id:"play-detail",x:336,y:212,w:140,enabled:model.controlsAvailable && !model.selectedIsPlaying && model.unknownAction != "play",filled:!model.selectedIsPlaying,activeState:model.selectedIsPlaying) { model.mutate("play",["reference":.string(item.reference)],target:"play-detail") }
             }
-            if item.kind == "tracks" {
+            if !model.collectionWritable {
+                label(readOnlyMembershipLabel,id:"membership-readonly",x:488,y:220,w:256,h:48,size:18,alpha:0.7,lines:2)
+            } else if item.kind == "tracks" {
                 icon(.heart,id:"membership-write",label:model.membershipAction,x:488,y:212,w:80,h:64,enabled:membershipEnabled,glyph:40,selected:model.context.membership == "saved") { toggleMembership() }
             } else if model.context.membership == "unknown" && model.unknownAction != "library_save" {
                 label("Saved status unavailable",id:"membership-unavailable",x:488,y:228,w:256,h:40,size:18,alpha:0.55)
@@ -522,7 +535,11 @@ struct StillWaterView: View {
                 }
             }
             if !model.context.biographyExpanded && model.context.artistTab != "about" {
-                button(detailMembershipLabel,id:"membership-write",x:item.biography == nil ? left : 816,y:item.biography == nil ? max(148,84+nameHeight+12) : 262,w:184,enabled:membershipEnabled) { toggleMembership() }.accessibilityLabel(model.membershipAction)
+                if model.collectionWritable {
+                    button(detailMembershipLabel,id:"membership-write",x:item.biography == nil ? left : 816,y:item.biography == nil ? max(148,84+nameHeight+12) : 262,w:184,enabled:membershipEnabled) { toggleMembership() }.accessibilityLabel(model.membershipAction)
+                } else {
+                    label(readOnlyMembershipLabel,id:"membership-readonly",x:item.biography == nil ? left : 816,y:item.biography == nil ? max(148,84+nameHeight+12) : 262,w:184,h:56,size:18,alpha:0.7,lines:2)
+                }
                 if !albums.isEmpty { button("Albums",id:"artist-tab-albums",x:left,y:280,w:120,border:false,size:18,alignment:.leading,indicator:model.context.artistTab == "albums") { model.selectArtistTab("albums") } }
                 if !tracks.isEmpty { button("Tracks",id:"artist-tab-tracks",x:left+136,y:280,w:120,border:false,size:18,alignment:.leading,indicator:model.context.artistTab == "tracks") { model.selectArtistTab("tracks") } }
                 if model.context.artistTab == "tracks" { rows(y:384,height:88,items:tracks,tracks:true,width:1000-left,left:left) }
@@ -604,7 +621,7 @@ struct StillWaterView: View {
             if !queryFocused && !model.context.typing {
                 label(recording ? "LISTENING" : ready ? "READY TO SEARCH" : authorizing ? "MICROPHONE ACCESS" : model.voiceState == "unavailable" ? "VOICE UNAVAILABLE" : "",id:"voice-state",x:204,y:40,w:632,h:24,size:15,alpha:0.7,caps:true,accent:true,align:.center)
                 if recording { Ripples(reduce:reduceMotion || snapshot).frame(width:520,height:520).position(x:524,y:336).id(model.voiceSession).allowsHitTesting(false) }
-                label(model.transcript.isEmpty ? (model.context.discoveryContext.isEmpty ? "Say an artist, an album or\nthe kind of music you want" : "What would you like\nto change?") : "“\(model.transcript)”",id:"transcript",x:184,y:124,w:680,h:116,size:model.transcript.isEmpty ? 32 : 44,alpha:model.transcript.isEmpty ? 0.7 : 1,serif:true,italic:true,lines:2,align:.center)
+                label(model.transcript.isEmpty ? (model.context.answeringQuestion ? "Your answer…" : model.context.discoveryContext.isEmpty ? "Say an artist, an album or\nthe kind of music you want" : "What would you like\nto change?") : "“\(model.transcript)”",id:"transcript",x:184,y:124,w:680,h:116,size:model.transcript.isEmpty ? 32 : 44,alpha:model.transcript.isEmpty ? 0.7 : 1,serif:true,italic:true,lines:2,align:.center)
                 icon(ready ? .submit : .mic,id:ready ? "voice-search" : "voice-record",label:recording ? "Search now" : ready ? "Search transcript" : "Start recording",x:488,y:300,w:72,h:72,ring:true,accent:true,enabled:!authorizing && (!ready || !model.transcript.isEmpty),glyph:28) {
                     model.context.typing = false
                     if recording { model.finishVoiceSearch() } else if ready { model.submitVoice() } else { model.startVoice() }

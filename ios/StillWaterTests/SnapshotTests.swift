@@ -19,7 +19,8 @@ import UIKit
     func testPresenceMotionPhasesForVisualReview() async throws {
         for palette in ["sage","sand","slate"] {
             for phase in [0.0,4.0,8.0,12.0] {
-                let content = PresenceWater(palette:.fallback(palette),animated:false,reviewTime:phase)
+                let frame = try await PresenceVideoMedia.reviewFrame(at:phase,palette:.fallback(palette))
+                let content = PresenceWater(palette:.fallback(palette),animated:false,reviewTime:phase,reviewFrame:frame)
                     .frame(width:755,height:346)
                 let controller = UIHostingController(rootView:content)
                 controller.safeAreaRegions = []

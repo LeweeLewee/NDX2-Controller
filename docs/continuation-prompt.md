@@ -781,3 +781,14 @@ ZIP SHA256505e9514151b788f294f398bbc3426eb37b508c17a742a3f5ed84523e776039a.
 This is the next deployment package, NOT yet on Pi. Existing evaluator is idle
 and ready for final20/Bluecontext/exact/cache rerun after GO. Source checkout clean
 at4b2d6a5 before this note. No further live calls while waiting for browser control.
+
+
+**7 December combined correction checkpoint:** user accepted44.1.0 one-tap voice,
+then authorized saved-status/explicit Answer-New search/Higgsfield video integration
+and next existing-group TestFlight release. In-progress source is this checkout;
+do not revert to the stale deployment checkpoints above. Pi's m2_bridge and
+controller_service only are patched and rebuilt with byte-verified rollback. Live
+strict-TLS snapshot and four recent collection membership reads PASS. TLS identity
+and device records unchanged; Windows unchanged. Native tests/release pending.
+Current browser session is Edge extension2, with Home Assistant Terminal authenticated;
+App Store Connect sign-in has expired. Ask again only near assignment.

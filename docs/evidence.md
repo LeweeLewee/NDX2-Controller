@@ -1174,3 +1174,24 @@ read-only collection presentation across Album, Track, Artist and Playlist detai
 retain bounded reads, observation expiry/account isolation and uncertain-write
 recovery. Do not infer unsaved from a partial collection or enable unsupported
 writes. No code, Pi, pairing, playback or new release changes in this feedback check.
+
+
+### 7 December — saved-status deployment and combined native candidate
+
+Root cause confirmed: Contract forced fresh membership while the read-only adapter
+returns unknown for fresh requests. The correction uses only recent positive
+observations; no collection scan is introduced. Offline regression:230 tests PASS,
+including readonly known/unknown/expired/disconnected states and writable fresh reads.
+
+Deployed only m2_bridge.py and controller_service.py to the existing Pi app. Before
+and after source SHA256 checks matched reviewed files; a private rollback copy was
+retained. Supervisor rebuild completed, app started/protected/watchdog true. SHA256
+comparison confirms server chain/key and saved device records unchanged. Home
+Assistant Core info returned ok. Strict-TLS authenticated real snapshot returned
+collection_writable=false. Read-only first pages of Albums/Tracks/Artists/Playlists
+each returned12 items; one item per section returned saved and writable=false.
+No playback, queue, volume, collection writes or Windows fallback changes.
+
+Native candidate adds Answer/New search, read-only collection presentation and
+bundled approved Higgsfield video. Native compile, screenshots and release remain
+pending at this entry; offline/live bridge evidence is not a native acceptance claim.

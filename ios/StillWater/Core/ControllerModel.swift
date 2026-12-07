@@ -15,7 +15,8 @@ struct BrowseContext {
     var selected = MusicItem(), playable = false, membership = "unknown", queueSelection = 1
     var discoveryMode = false, discoveryPending = false
     var discovery: MusicDiscoveryResult?, discoveryError: String?
-    var discoveryContext = ""
+    var discoveryContext = "", originalDiscoveryRequest = ""
+    var answeringQuestion = false
 }
 
 struct MusicSearchTiming {
@@ -113,6 +114,7 @@ struct Preview {
     @Published var rest: Rest = .still
     @Published var status = ""
     @Published var account = "disconnected"
+    @Published var collectionWritable = false
     @Published var pageError: String?
     var libraryEmptyMessage: String {
         if loading { return "Looking…" }
@@ -222,6 +224,7 @@ struct Preview {
     }
     func invalidate(clearArtwork: Bool = true, preserveVoiceAuthorization: Bool = false) {
         cancelDiscovery()
+        collectionWritable = false
         generation += 1; consumeContact = true
         if loading { loading = false; pageError = "Library unavailable. Select the Library tab to retry."; nextLibraryRecovery = clock() + 3 }
         if flightMutation { markUnknown() }
@@ -375,6 +378,7 @@ struct Preview {
         if p.artwork != player.artwork { artwork = nil; colorPreview = nil; nextArtAttempt = 0 }
         player = p; queue = r.data["queue"].values.map(MusicItem.init)
         account = r.data["account"].text ?? "disconnected"
+        collectionWritable = r.data["collection_writable"].flag ?? r.fixture
         if includeMembership && context.screen == .now { await currentMembership() }
     }
     private func rememberArtwork() {
@@ -554,6 +558,7 @@ struct Preview {
         let ref = context.selected.reference, gen = generation
         guard let r = await perform(BridgeRequest("library_state", ["reference": .string(ref)])), r.outcome == "observed", gen == generation else { return }
         context.membership = r.data["saved_state"].text ?? "unknown"
+        if let writable = r.data["collection_writable"].flag { collectionWritable = writable }
         // An unrelated membership read cannot resolve an uncertain write.
     }
     func currentMembership() async {
@@ -587,6 +592,7 @@ struct Preview {
         return selectedIsPlaying ? "Playing" : "Play"
     }
     func mutate(_ action: String, _ args: [String: JSONValue], target: String? = nil) {
+        guard action != "library_save" || collectionWritable else { return }
         guard unknownAction != action else { status = "Check the player, then acknowledge the uncertain command in Connection."; return }
         guard controlsAvailable, cancelReadForInteraction() else { status = "Waiting for a fresh player connection"; return }
         // Reserve synchronously so two taps cannot dispatch before the task starts.
@@ -600,6 +606,7 @@ struct Preview {
             // bridge freshness gate stale while the screen still looks connected.
             await self.refresh(includeMembership:false)
             guard self.generation == gen, self.online, self.clock() < self.freshUntil, !Task.isCancelled else { return }
+            guard action != "library_save" || self.collectionWritable else { return }
             var checkedArgs = args
             if action == "transport", ["pause","resume"].contains(args["command"]?.text ?? "") {
                 guard self.player.current.reference == expectedReference, self.player.state == expectedState else {
@@ -856,19 +863,38 @@ struct Preview {
         navigate(.ask); context.query = query; context.kind = kind
     }
     func refineDiscovery() {
-        let brief = context.discovery?.refinementContext ?? context.discoveryContext
+        let original = context.originalDiscoveryRequest.isEmpty ? context.query : context.originalDiscoveryRequest
+        let answering = context.discovery?.choices.isEmpty == true
+        let brief: String
+        if let result = context.discovery {
+            // Keep the user's actual intent, not only the model's interpretation.
+            // Reserve space for the question and constraints within the wire bound.
+            brief = Self.boundedContext("Original request: " + original + "\nAssistant reply: " + result.summary
+                + "\nKeep these preferences: " + Self.boundedContext(result.constraints.joined(separator:"; "),limit:512)
+                + (context.query == original ? "" : "\nMost recent answer: " + context.query))
+        } else { brief = context.discoveryContext }
         let editQuery = context.discovery == nil ? context.query : ""
         navigate(.ask); context.discoveryContext = brief; context.query = editQuery
+        context.originalDiscoveryRequest = original; context.answeringQuestion = answering
         context.typing = !editQuery.isEmpty
         if !context.typing { startVoice() }
     }
+    static func boundedContext(_ value: String, limit: Int = 3000) -> String {
+        var text = value
+        while text.utf8.count > limit { text.removeLast() }
+        return text
+    }
+    var discoveryReplyLabel: String { context.discovery?.choices.isEmpty == true ? "Answer" : "Refine" }
     func exploreDiscovery(_ choice: MusicDiscoveryChoice) {
         guard context.discovery?.choices.contains(choice) == true else { return }
         navigate(.find); context.query = choice.query; context.kind = choice.kind; search()
     }
     func submitFindQuery() {
         let query = context.query
-        if context.discoveryMode { beginDiscovery(query) } else { search() }
+        if context.discoveryMode {
+            if context.discoveryContext.isEmpty { context.originalDiscoveryRequest = query }
+            beginDiscovery(query)
+        } else { search() }
     }
     private func cancelDiscovery() {
         discoveryTask?.cancel(); discoveryTask = nil
@@ -947,8 +973,10 @@ struct Preview {
         let query = text.trimmingCharacters(in:.whitespacesAndNewlines)
         guard !query.isEmpty, query.utf8.count <= 1000 else { status = "Enter a shorter search, with at least one word."; return }
         let kind = context.kind, brief = context.discoveryContext
+        let original = context.originalDiscoveryRequest.isEmpty ? query : context.originalDiscoveryRequest
         context.query = query; keyboardVisible = false
         navigate(.find); context.query = query; context.kind = kind; context.discoveryContext = brief
+        context.originalDiscoveryRequest = original
         beginDiscovery(query) // Text only; selecting a suggestion still cannot play.
     }
 }

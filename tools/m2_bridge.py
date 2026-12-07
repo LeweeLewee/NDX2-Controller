@@ -294,7 +294,9 @@ class Contract:
                         'queue_total': len(queue.get('items', [])), 'revision': self.revision,
                         'age_ms': age_ms, 'valid_for_ms': max(0, 5000 - age_ms), 'account':
                         'fixture' if getattr(self.service, 'fixture', False) else
-                        ('connected' if self.service.library and self.service.library.connected else 'disconnected')}
+                        ('connected' if self.service.library and self.service.library.connected else 'disconnected'),
+                        'collection_writable': bool(getattr(self.service, 'fixture', False) or
+                            (self.service.library and self.service.library.connected and not getattr(self.service.library, 'read_only', False)))}
                 if self.trust_update is not None and 'trust_generation' in args:
                     self.trust_seen[device] = args['trust_generation']
                     if args['trust_generation'] < self.trust_update['generation']:
@@ -309,7 +311,10 @@ class Contract:
                 if action == 'browse': passed['offset'] = offset
                 if action == 'queue': passed.update(artwork_offset=offset, artwork_limit=PAGE_SIZE)
                 if action == 'library_page': passed['artwork_offset'] = offset
-                if action == 'library_state': passed['fresh'] = True
+                # Read-only trial membership is a bounded positive observation, not a
+                # write preflight. Preserve expiry and never infer absence from a page.
+                if action == 'library_state':
+                    passed['fresh'] = not getattr(self.service.library, 'read_only', False)
                 data = self.service.request(action, passed)
                 if action == 'browse':
                     data = {**data, 'item': self.detail_links(data['item'])}

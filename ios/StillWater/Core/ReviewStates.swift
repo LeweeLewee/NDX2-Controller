@@ -1,7 +1,7 @@
 import Foundation
 
 @MainActor enum ReviewStates {
-    static let all = ["presence-quiet", "presence-music", "presence-sand", "presence-slate", "asleep", "still-fallback", "still-artwork", "still-artwork-sand", "still-artwork-slate", "touched", "now-liked", "paused", "stopped", "longtitle", "noart", "offline", "pending", "unknown", "wake", "queue", "find", "discovery-ready", "discovery-pending", "discovery-error", "discovery-clarify", "keyboard", "detail", "library", "library-albums", "library-tracks", "library-artists", "library-playlists", "artist-following", "artist-tracks", "artist-about", "artist-missing", "artist-no-bio", "artist-no-portrait", "artist-no-albums", "artist-long-name", "track-liked", "album-saved", "ask-idle", "ask-typing", "ask-refinement", "ask-permission", "ask-ready", "ask-unavailable", "ask-dictation-disabled", "ask-speech-service", "ask-recording", "ask-stopped", "ask-empty", "volume-pending", "settings", "display", "connection", "connection-timing", "device", "wifi", "pairing"]
+    static let all = ["readonly-album-saved", "readonly-track-liked", "readonly-artist-following", "readonly-unknown", "readonly-playlist-saved", "presence-quiet", "presence-music", "presence-sand", "presence-slate", "asleep", "still-fallback", "still-artwork", "still-artwork-sand", "still-artwork-slate", "touched", "now-liked", "paused", "stopped", "longtitle", "noart", "offline", "pending", "unknown", "wake", "queue", "find", "discovery-ready", "discovery-pending", "discovery-error", "discovery-clarify", "keyboard", "detail", "library", "library-albums", "library-tracks", "library-artists", "library-playlists", "artist-following", "artist-tracks", "artist-about", "artist-missing", "artist-no-bio", "artist-no-portrait", "artist-no-albums", "artist-long-name", "track-liked", "album-saved", "playlist-saved", "ask-answer", "ask-idle", "ask-typing", "ask-refinement", "ask-permission", "ask-ready", "ask-unavailable", "ask-dictation-disabled", "ask-speech-service", "ask-recording", "ask-stopped", "ask-empty", "volume-pending", "settings", "display", "connection", "connection-timing", "device", "wifi", "pairing"]
     static func make(_ state: String) async -> ControllerModel {
         let transport = FixtureTransport()
         if ["paused","stopped","longtitle","noart"].contains(state) { transport.state = state }
@@ -11,6 +11,13 @@ import Foundation
         return model
     }
     static func apply(_ state: String, to model: ControllerModel) async {
+        if state.hasPrefix("readonly-") {
+            let base = String(state.dropFirst(9))
+            await apply(base == "unknown" ? "album-saved" : base,to:model)
+            model.collectionWritable = false
+            if base == "unknown" { model.context.membership = "unknown" }
+            return
+        }
         guard all.contains(state) else { return }
         await model.refresh(); model.consumeContact = false
         if !["still-fallback","noart","stopped"].contains(state) { await model.loadArtwork() }
@@ -88,9 +95,9 @@ import Foundation
             }
             for _ in 0..<12 { await model.loadQueueArtwork() }
             if kind == "artists", let last = model.context.items.last { model.queueArtwork[last.reference] = nil }
-        case "artist-following","artist-tracks","artist-about","artist-missing", "artist-no-bio", "artist-no-portrait", "artist-no-albums", "artist-long-name","track-liked","album-saved":
+        case "artist-following","artist-tracks","artist-about","artist-missing", "artist-no-bio", "artist-no-portrait", "artist-no-albums", "artist-long-name","track-liked","album-saved","playlist-saved":
             let fixture = FixtureTransport()
-            let kind = state.hasPrefix("artist-") ? "artists" : state == "track-liked" ? "tracks" : "albums"
+            let kind = state.hasPrefix("artist-") ? "artists" : state == "track-liked" ? "tracks" : state == "playlist-saved" ? "playlists" : "albums"
             let d = (try? await fixture.send(BridgeRequest("browse",["reference":.string("inputs/tidal/"+kind+"/1")]))).map(\.data) ?? .null
             model.context.screen = .detail; model.context.selected = MusicItem(d["item"])
             model.context.items = d["items"].values.map(MusicItem.init)
@@ -110,6 +117,11 @@ import Foundation
             model.context.screen = .ask; model.context.typing = state == "ask-typing"
             model.voiceState = state == "ask-unavailable" ? "unavailable" : "idle"
             if state == "ask-unavailable" { model.voiceMessage = SpeechCaptureFailure.microphonePermission.message }
+        case "ask-answer":
+            model.context.screen = .ask; model.context.answeringQuestion = true
+            model.context.originalDiscoveryRequest = "Blue"
+            model.context.discoveryContext = "Original request: Blue. Assistant reply: Which artist did you mean?"
+            model.voiceState = "recording"
         case "ask-refinement":
             model.context.screen = .ask
             model.context.discoveryContext = "Quiet instrumental music. Keep these preferences: gentle piano; no vocals."

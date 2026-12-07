@@ -85,3 +85,42 @@ class LiveReadsTests(unittest.TestCase):
         self.assertEqual(reply['outcome'], 'observed')
         self.assertEqual(reply['data']['total'], 24)
         self.assertEqual(reply['data']['next_offset'], 12)
+
+    def test_readonly_contract_uses_recent_positive_observation_without_scanning(self):
+        from controller_service import Bridge
+        from m2_bridge import Contract
+        now = [100]
+        library = ObservedReadOnlyLibrary(object(), clock=lambda: now[0])
+        library.token, library.expires = 'synthetic', 1000
+        service = Bridge(object())
+        service.library = library
+        class Vault:
+            data = {'commands': {}}
+        contract = Contract(service, Vault())
+        def state(ref):
+            return contract.handle('test', {'version': 1, 'request_id': 'b'*32,
+                'action': 'library_state', 'args': {'reference': ref}})['data']
+        for kind in ('albums', 'tracks', 'artists', 'playlists'):
+            ref = 'inputs/tidal/' + kind + '/1'
+            with patch.object(TidalLibrary, 'page', return_value={'items':[{'reference':ref}], 'cursor':'more'}) as page:
+                library.page(kind)
+                self.assertEqual(state(ref)['saved_state'], 'saved')
+                self.assertFalse(state(ref)['collection_writable'])
+                self.assertEqual(state('inputs/tidal/' + kind + '/2')['saved_state'], 'unknown')
+                self.assertEqual(page.call_count, 1)
+        now[0] = 160
+        self.assertEqual(state(ref)['saved_state'], 'unknown')
+        library.disconnect()
+        self.assertEqual(state(ref)['saved_state'], 'unknown')
+
+    def test_writable_contract_still_requires_fresh_membership(self):
+        from controller_service import Bridge
+        from m2_bridge import Contract
+        service = Bridge(object())
+        service.library = TidalLibrary(object())
+        class Vault:
+            data = {'commands': {}}
+        with patch.object(service.library, 'contains', return_value=False) as contains:
+            Contract(service, Vault()).handle('test', {'version':1, 'request_id':'c'*32,
+                'action':'library_state', 'args':{'reference':'inputs/tidal/albums/1'}})
+            contains.assert_called_once_with('inputs/tidal/albums/1', True)

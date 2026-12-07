@@ -833,3 +833,16 @@ read-only collection presentation across Album, Track, Artist and Playlist detai
 retain bounded reads, observation expiry/account isolation and uncertain-write
 recovery. Do not infer unsaved from a partial collection or enable unsupported
 writes. No code, Pi, pairing, playback or new release changes in this feedback check.
+
+
+### Next beta candidate — 7 December 2026
+
+Build44 one-tap voice is user-accepted. Saved-status bridge correction is deployed
+and verified with four read-only collection checks. Native candidate combines
+honest read-only collection state, explicit Answer/New search and the approved
+Higgsfield shoreline video. Pending native/TLS validation, visual review and release
+to the existing internal group; preserve pairing and Windows fallback.
+
+Phone acceptance: known saved album/track/artist/playlist status; ambiguous voice
+request followed by Answer and an unrelated New search; visible shoreline movement,
+loop, palette, Reduce Motion, tap-to-wake, dark timeout, foreground return and warmth.

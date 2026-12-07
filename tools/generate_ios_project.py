@@ -38,6 +38,7 @@ def generate(check=False):
             if path.suffix == '.xcassets': filetype = 'folder.assetcatalog'
             elif path.suffix == '.xcprivacy': filetype = 'text.xml'
             elif path.suffix == '.swift': filetype = 'sourcecode.swift'
+            elif path.suffix == '.mp4': filetype = 'video.mp4'
             elif path.suffix in ('.ttf', '.otf'): filetype = 'file'
             elif path.suffix in ('.txt', '.json'): filetype = 'text'
             else: continue
