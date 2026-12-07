@@ -1195,3 +1195,24 @@ No playback, queue, volume, collection writes or Windows fallback changes.
 Native candidate adds Answer/New search, read-only collection presentation and
 bundled approved Higgsfield video. Native compile, screenshots and release remain
 pending at this entry; offline/live bridge evidence is not a native acceptance claim.
+
+
+### Build 45 uploaded and validated — 7 December 2026
+
+Source e13759a, tag ios-preview-live-2026-12-07-followup-water-r1, release
+run47789976861:127 native tests, six iOS26 TLS tests, archive and signed upload PASS.
+Build45.1.0 is uploaded, NOT yet assigned to testers: App Store Connect sign-in
+is pending. An async sign-in request is open; continue assignment when user returns.
+
+Screenshot review prompted a stronger ongoing-motion test (initial capture had
+been the loading still). Test-only b65e62e/run47793087437 also passed127+6 and archive.
+App sources/media are unchanged from build45. Two post-startup video frames show
+moving highlights; mean delta8.05, changed fraction63.7%. Detail/Answer/New search
+screens reviewed. Native artifact checksums matched. Full evidence and remaining
+phone acceptance checks are in docs/still-water/testflight-45.md.
+
+Next: use the existing Edge App Store Connect tab, save What to Test for45.1.0 and
+assign only Naim NDX2 Controller TestFlight group c397cecc-a632-4ab6-bc5a-395b4d7bc2fc.
+Confirm Testing, record build ID and report release. No rebuild/re-pairing needed.
+Pi saved-status patch is live and verified; TLS/device identity and Windows fallback
+are preserved. No live playback/volume/collection mutations were issued.
