@@ -446,3 +446,9 @@ not rejected spatial-refraction branch ancestors. Preserve palette, Reduce Motio
 still fallback, tap to wake and timeout. Playback must stop/release on background,
 dark or removal and must not alter the audio session. Physical loop/power acceptance
 remains a separate phone check. Hardware aperture proposals are outside this change.
+
+### Voice discovery presentation and return navigation - 7 December 2026
+
+Following provisional phone acceptance of voice and acceptance of quiet water, user requested a more organic finding-music presentation and optimised return navigation. Implement a palette-tinted musical pebble and flowing light contours with an indeterminate label; never imply percentages or unobserved backend stages. Animation is decorative, ignores hit testing, pauses offscreen/inactive and respects Reduce Motion.
+
+Treat recording as a transient search step. Successful submission replaces recording and superseded results within the same search session, retaining the original entry page; cancelling recording retains the preceding results. Detail/Explore Back retains results, contextual Back labels name Now/Results/Library, and deeper search routes offer a separate Now exit. Preserve one-tap submission, explicit Answer/New search context and no automatic playback. These are implementation choices within the authorised refinement; phone visual acceptance remains separate.

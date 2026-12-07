@@ -913,6 +913,17 @@ import XCTest
         XCTAssertEqual(m.context.screen,.now); XCTAssertNil(m.context.discovery)
         XCTAssertEqual(t.discoveryRequests.count,1); XCTAssertTrue(t.fixture.mutations.isEmpty); m.deactivate()
     }
+    func testUnscopedTypedEntryReturnsToNowWithVisibleControls() async {
+        let t = FaultTransport(), m = ControllerModel(transport:FaultTransport(),clock:{100},restore:false)
+        m.replaceTransport(t); await settle(); m.snapshotMode = true; await m.refresh()
+        m.rest = .still; m.context = BrowseContext(screen:.ask)
+        m.context.query = "Evening listening"; m.submitTypedSearch(); await settle()
+        XCTAssertTrue(m.history.isEmpty)
+        m.back(); XCTAssertEqual(m.context.screen,.now); XCTAssertEqual(m.rest,.touched)
+        XCTAssertFalse(m.consumeContact); XCTAssertTrue(t.fixture.mutations.isEmpty)
+        m.rest = .asleep; m.back(toNow:true); XCTAssertEqual(m.rest,.asleep)
+        m.deactivate()
+    }
     func testReadOnlyCollectionCannotDispatchSaveAndResetsOnInvalidation() async {
         let t = FaultTransport(), m = ControllerModel(transport:FaultTransport(),clock:{100},restore:false)
         t.collectionWritable = false

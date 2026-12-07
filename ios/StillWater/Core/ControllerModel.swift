@@ -417,6 +417,11 @@ struct Preview {
         restoreArtwork()
         if toNow { history.removeAll() }
         if context.screen == .ask { context.query = ""; context.typing = false }
+        // An explicit Back/Now tap has already expressed intent to interact.
+        // Do not demand another reveal tap, but never bypass the resting wake gate.
+        if context.screen == .now, active, !rest.isResting, rest != .waking {
+            rest = .touched; consumeContact = false
+        }
         noteContact()
     }
     func search() { cancelDiscovery(); context.discoveryMode = false; noteContact(); keyboardVisible = false; context.cursor = nil; context.pageCursor = nil; context.nextOffset = nil; context.resultID = nil; loadPage() }
@@ -1000,7 +1005,7 @@ struct Preview {
         let kind = context.kind, brief = context.discoveryContext
         let session = context.searchSessionID ?? UUID()
         let original = context.originalDiscoveryRequest.isEmpty ? query : context.originalDiscoveryRequest
-        context.query = query; keyboardVisible = false
+        context.query = query; context.searchSessionID = session; keyboardVisible = false
         navigate(.find); context.query = query; context.kind = kind; context.discoveryContext = brief
         context.searchSessionID = session
         // Recording is a transient step. Keep the entry page, not a trail of
