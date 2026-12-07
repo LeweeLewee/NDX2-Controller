@@ -51,9 +51,26 @@ Native artifact 16059128430 SHA256
 16057533892 SHA256 abb0adfe33dcd0a7cf1c9fd1ed62e91a08da59868e43c9ca6e4012b287be02b9
 were downloaded with matching checksums.
 
-Corrected source is gated through release run 47819240415, tag
-ios-preview-live-2026-12-07-voice-pool-r1. Validation/upload are pending; no build 46
-availability is claimed yet.
+Run 47819240415 (build 46) was deliberately cancelled before upload after review
+found the new Now shortcut overlapped the album artist-link hit rectangle. The
+link now ends eight units before Now. Search-to-album and search-to-artist contexts
+are included in the geometry/snapshot matrix so the added header controls are
+audited alongside the actual detail controls.
+
+Final source a474da7 is gated through release run 47820749938 (build 47), tag
+ios-preview-live-2026-12-07-voice-pool-r2. All 133 native tests (123 model/snapshot
+and ten UI tests), six iOS 26 trust tests and the device archive passed. The
+archive confirms live-beta mode, app 0.1.0 and build 47.1.0. Signed upload succeeded
+at 12:49 UTC on 7 December. Apple processing and TestFlight assignment are not yet
+verified: the browser session expired and the sign-in request remains pending.
+
+Final native artifact 16061123398 SHA256
+8c14d6ac574845bc6ed0d04dff97b12193b2e0da822b56951fd291b5eb2fd532 and TLS artifact
+16061830384 SHA256 7b1d2ad753ea4c1e03a62fd1e0530c8df4e415bacac013199dd68d7f01f9be06
+were downloaded with matching checksums. Search-album and search-artist captures
+were inspected: Now and Results remain separate and the album artist link clears
+the shortcut. The final phone motion check passed with mean channel delta 2.58/255
+and 17.8% of the central sample changing across three seconds.
 
 Phone acceptance remains separate: judge animation visibility and character at the
 normal viewing distance, try Answer followed by Back, and return from a selected
