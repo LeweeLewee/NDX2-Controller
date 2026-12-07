@@ -247,7 +247,10 @@ struct StillWaterView: View {
     private func header(_ title: String) -> some View {
         ZStack {
             label(title,id:"screen-title",x:48,y:56,w:title == "Library" ? 240 : 560,h:42,size:32,serif:true)
-            button("‹ Back",id:"back",x:888,y:24,w:112,border:false,size:22) { model.back() }
+            if model.showsSearchNowShortcut {
+                button("Now",id:"search-now",x:752,y:24,w:112,border:false,size:22) { model.back(toNow:true) }
+            }
+            button(model.searchBackLabel,id:"back",x:888,y:24,w:112,border:false,size:22) { model.back() }
         }
     }
     private func connectionLine() -> some View {
@@ -262,6 +265,13 @@ struct StillWaterView: View {
     private var find: some View {
         ZStack(alignment:.topLeading) {
             header("Find")
+            if model.context.discoveryPending {
+                label("“\(model.context.query)”",id:"finding-query",x:124,y:96,w:800,h:72,size:28,alpha:0.8,serif:true,italic:true,lines:2,align:.center)
+                SearchWater(palette:.fallback(model.preferences.palette),animated:!snapshot && model.active)
+                    .frame(width:600,height:200).position(x:524,y:264)
+                label("Finding music for you",id:"finding-status",x:224,y:365,w:600,h:40,size:30,serif:true,align:.center)
+                button("Edit request",id:"discovery-refine",x:424,y:424,w:200,h:56,size:18) { model.refineDiscovery() }
+            } else {
             TextField("Search",text:$model.context.query).font(Design.font(26,serif:true))
                 .focused($queryFocused).submitLabel(.search).onSubmit { queryFocused = false; model.submitFindQuery() }
                 .accessibilityIdentifier("results-query").frame(width:744,height:64).audit("results-query",font:26,tap:true).position(x:420,y:146)
@@ -272,6 +282,7 @@ struct StillWaterView: View {
             Rectangle().fill(Design.ink.opacity(0.35)).frame(width:744,height:1).position(x:420,y:178)
             if model.context.discoveryMode { discoveryResults }
             else { filters(y:186); rows(y:250,height:230,width:704); connectionLine() }
+            }
         }
     }
     private var discoveryResults: some View {
@@ -279,9 +290,7 @@ struct StillWaterView: View {
             GeometryReader { viewport in
             ScrollView {
                 VStack(alignment:.leading,spacing:16) {
-                    if model.context.discoveryPending {
-                        HStack(spacing:16) { ProgressView().tint(Design.ink); Text("Finding music for you…").font(Design.font(26,serif:true,italic:true)) }
-                    } else if let error = model.context.discoveryError {
+                    if let error = model.context.discoveryError {
                         Text(error).font(Design.font(26,serif:true)).fixedSize(horizontal:false,vertical:true)
                     } else if let result = model.context.discovery {
                         Text(result.summary).font(Design.font(26,serif:true)).fixedSize(horizontal:false,vertical:true)

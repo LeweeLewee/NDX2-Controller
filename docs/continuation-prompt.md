@@ -817,3 +817,9 @@ are preserved. No live playback/volume/collection mutations were issued.
 ## 7 December 2026 - Build 45 released
 
 Build 0.1.0 (45.1.0), ID 27b69ab6-fef7-404b-84a1-783c8967eebc, now shows Testing in App Store Connect. What to Test was saved and only the existing Naim NDX2 Controller TestFlight internal group (one tester) was assigned. This supersedes the pending-sign-in checkpoint. No rebuild or re-pairing is required; Pi identity, phone pairing and Windows fallback remain preserved. Next is phone acceptance of saved status, Answer/Refine versus New search, and the Higgsfield quiet-water loop, wake, timeout and warmth. See docs/still-water/testflight-45.md for validation evidence and limitations.
+
+## 7 December 2026 - Build 45 acceptance and voice presentation refinement
+
+User reports voice search provisional PASS and quiet water PASS on build 45. Saved-status phone acceptance has not yet been reported. User requests a more organic finding-music animation and a better return path from voice search.
+
+Implemented for native validation: a palette-tinted musical pebble with softly moving light contours, 24 fps only while active and a Reduce Motion still presentation; no invented progress or search stages. Search submission removes completed recording steps and superseded refinements from Back history while retaining the entry page. Cancel before submission restores previous results, item Back retains catalogue results, and a Now shortcut exits deeper searches. No bridge, prompt, pairing, hardware or playback changes. Native validation and visual acceptance remain pending.

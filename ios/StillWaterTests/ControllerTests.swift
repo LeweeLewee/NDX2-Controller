@@ -789,8 +789,9 @@ import XCTest
         m.context.query = "  Evening listening  "; m.submitTypedSearch(); await settle()
         XCTAssertEqual(m.context.screen,.find); XCTAssertEqual(m.context.query,"Evening listening")
         XCTAssertTrue(t.requests.contains("discover")); XCTAssertFalse(t.requests.contains("search")); XCTAssertEqual(t.fixture.mutations,[])
-        m.back(); XCTAssertEqual(m.context.screen,.ask); XCTAssertFalse(m.context.typing)
+        m.back(); XCTAssertEqual(m.context.screen,.now); XCTAssertFalse(m.context.typing)
         XCTAssertEqual(m.context.query,""); XCTAssertEqual(starts,1)
+        m.navigate(.ask)
         m.setTyping(false); XCTAssertEqual(m.voiceState,"idle"); XCTAssertEqual(starts,1)
         m.fixture = false
         m.startVoice(); m.transcript = "quiet piano"; m.stopVoice(); m.submitVoice(); await settle()
@@ -870,6 +871,47 @@ import XCTest
         let text = String(repeating:"水",count:1500)
         let bounded = ControllerModel.boundedContext(text)
         XCTAssertEqual(bounded.utf8.count,3000); XCTAssertFalse(bounded.contains("�"))
+    }
+    func testRepeatedVoiceRefinementsReturnToOriginalLibraryWithoutMicrophoneTrail() async throws {
+        let t = FaultTransport(), m = ControllerModel(transport:FaultTransport(),clock:{100},restore:false)
+        m.replaceTransport(t); await settle(); m.snapshotMode = true; await m.refresh(); m.contactEnded()
+        m.navigate(.library); await settle()
+        let libraryItems = m.context.items
+        m.openVoiceSearch(); m.transcript = "Quiet music"; m.finishVoiceSearch(); await settle()
+        for _ in 0..<6 {
+            m.refineDiscovery(); m.transcript = "More acoustic"; m.finishVoiceSearch(); await settle()
+        }
+        XCTAssertEqual(m.searchBackLabel,"‹ Library"); XCTAssertTrue(m.showsSearchNowShortcut)
+        XCTAssertEqual(m.history.map(\.screen),[.now,.library])
+        m.back()
+        XCTAssertEqual(m.context.screen,.library); XCTAssertEqual(m.context.items.map(\.id),libraryItems.map(\.id))
+        XCTAssertEqual(m.voiceState,"idle"); XCTAssertTrue(t.fixture.mutations.isEmpty); m.deactivate()
+    }
+    func testCancelRefinementRestoresResultsAndDetailOffersDirectNow() async throws {
+        let t = FaultTransport(), m = ControllerModel(transport:FaultTransport(),clock:{100},restore:false)
+        m.replaceTransport(t); await settle(); m.snapshotMode = true; await m.refresh(); m.contactEnded()
+        m.openVoiceSearch(); m.transcript = "Quiet music"; m.finishVoiceSearch(); await settle()
+        let result = try XCTUnwrap(m.context.discovery)
+        XCTAssertEqual(m.searchBackLabel,"‹ Now"); XCTAssertFalse(m.showsSearchNowShortcut)
+        m.refineDiscovery(); XCTAssertEqual(m.searchBackLabel,"‹ Results")
+        m.back(); XCTAssertEqual(m.context.discovery,result); XCTAssertEqual(t.discoveryRequests.count,1)
+        m.exploreDiscovery(try XCTUnwrap(result.choices.first)); await settle()
+        let items = m.context.items
+        m.details(try XCTUnwrap(items.first)); await settle()
+        XCTAssertTrue(m.showsSearchNowShortcut); XCTAssertEqual(m.searchBackLabel,"‹ Results")
+        m.back(); XCTAssertEqual(m.context.items.map(\.id),items.map(\.id))
+        m.back(toNow:true); XCTAssertEqual(m.context.screen,.now); XCTAssertTrue(m.history.isEmpty)
+        XCTAssertTrue(t.fixture.mutations.isEmpty); m.deactivate()
+    }
+    func testLeavingPendingVoiceSearchReturnsToNowAndRejectsLateReply() async {
+        let t = FaultTransport(), m = ControllerModel(transport:FaultTransport(),clock:{100},restore:false)
+        m.replaceTransport(t); await settle(); m.snapshotMode = true; await m.refresh(); m.contactEnded()
+        t.holdNextAction = "discover"
+        m.openVoiceSearch(); m.transcript = "Quiet music"; m.finishVoiceSearch(); await settle()
+        XCTAssertTrue(m.context.discoveryPending); XCTAssertEqual(m.searchBackLabel,"‹ Now")
+        m.back(); t.release(); await settle()
+        XCTAssertEqual(m.context.screen,.now); XCTAssertNil(m.context.discovery)
+        XCTAssertEqual(t.discoveryRequests.count,1); XCTAssertTrue(t.fixture.mutations.isEmpty); m.deactivate()
     }
     func testReadOnlyCollectionCannotDispatchSaveAndResetsOnInvalidation() async {
         let t = FaultTransport(), m = ControllerModel(transport:FaultTransport(),clock:{100},restore:false)

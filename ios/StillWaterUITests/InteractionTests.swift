@@ -98,7 +98,8 @@ final class InteractionTests: XCTestCase {
         app.buttons["back"].tap()
         XCTAssertTrue(choice.waitForExistence(timeout:5))
         app.buttons["back"].tap()
-        expectLabel(record,"Start recording")
+        XCTAssertTrue(app.buttons["ask"].waitForExistence(timeout:5))
+        app.buttons["ask"].tap()
         app.buttons["voice-keyboard"].tap()
         XCTAssertTrue(field.waitForExistence(timeout:5)); field.tap(); field.typeText("Quiet piano\n")
         assertKeyboardDismissed(app)
@@ -118,7 +119,8 @@ final class InteractionTests: XCTestCase {
         XCTAssertTrue(app.buttons["filter-artists"].waitForExistence(timeout:5))
         XCTAssertTrue(app.buttons.matching(NSPredicate(format:"identifier BEGINSWITH %@","row-inputs/tidal/artists/")).firstMatch.waitForExistence(timeout:5))
         app.buttons["back"].tap(); XCTAssertTrue(choice.waitForExistence(timeout:5))
-        app.buttons["back"].tap(); expectLabel(record,"Start recording")
+        app.buttons["back"].tap()
+        XCTAssertTrue(app.buttons["ask"].waitForExistence(timeout:5))
         XCTAssertFalse(app.buttons["voice-search"].exists)
     }
     func testDiscoveryViewportKeepsFooterTouchableAndCanExploreLastChoice() {
@@ -168,6 +170,36 @@ final class InteractionTests: XCTestCase {
         app.buttons["discovery-new"].tap()
         XCTAssertTrue(app.buttons["voice-record"].waitForExistence(timeout:5))
         expectLabel(app.buttons["voice-record"],"Search now")
+    }
+    func testFindingMusicPoolMovesAndBackExitsWithoutOpeningMicrophone() {
+        let app = XCUIApplication(); app.launchArguments = ["--fixture","--review-state","discovery-pending"]
+        XCUIDevice.shared.orientation = .landscapeLeft; app.launch()
+        XCTAssertTrue(app.buttons["discovery-refine"].waitForExistence(timeout:10))
+        Thread.sleep(forTimeInterval:1)
+        let first = XCUIScreen.main.screenshot()
+        let before = XCTAttachment(screenshot:first); before.name = "Finding-pool-full-phone"; before.lifetime = .keepAlways; add(before)
+        Thread.sleep(forTimeInterval:3)
+        let second = XCUIScreen.main.screenshot()
+        let after = XCTAttachment(screenshot:second); after.name = "Finding-pool-after-3s"; after.lifetime = .keepAlways; add(after)
+        let delta = waterDifference(first.image,second.image)
+        print("SEARCH_MOTION mean_channel_delta=\(delta.mean) changed_fraction=\(delta.fraction)")
+        XCTAssertGreaterThan(delta.mean,0.25)
+        XCTAssertGreaterThan(delta.fraction,0.015)
+        app.buttons["back"].tap()
+        XCTAssertTrue(app.buttons["ask"].waitForExistence(timeout:5))
+        XCTAssertFalse(app.buttons["voice-record"].exists)
+    }
+    func testSearchShortcutReturnsDirectlyToNow() {
+        let app = XCUIApplication(); app.launchArguments = ["--fixture"]
+        XCUIDevice.shared.orientation = .landscapeLeft; app.launch()
+        XCTAssertTrue(app.buttons["wake-contact"].waitForExistence(timeout:5)); app.buttons["wake-contact"].tap()
+        app.buttons["ask"].tap()
+        XCTAssertTrue(app.buttons["discovery-choice-0"].waitForExistence(timeout:10))
+        app.buttons["discovery-choice-0"].tap()
+        XCTAssertTrue(app.buttons["search-now"].waitForExistence(timeout:5))
+        app.buttons["search-now"].tap()
+        XCTAssertTrue(app.buttons["ask"].waitForExistence(timeout:5))
+        XCTAssertFalse(app.buttons["voice-record"].exists)
     }
     func testPresenceAndDarkWakeOnPhoneWithoutTriggeringPlayback() {
         let app = XCUIApplication(); app.launchArguments = ["--fixture","--rest-test"]

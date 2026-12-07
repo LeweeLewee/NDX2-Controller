@@ -17,6 +17,7 @@ struct BrowseContext {
     var discovery: MusicDiscoveryResult?, discoveryError: String?
     var discoveryContext = "", originalDiscoveryRequest = ""
     var answeringQuestion = false
+    var searchSessionID: UUID?
 }
 
 struct MusicSearchTiming {
@@ -402,6 +403,7 @@ struct Preview {
         if pendingAction != nil { if flightMutation { markUnknown() }; pendingAction = nil; flightMutation = false; preparingCommand = false }
         history.append(context); if history.count > 4 { history.removeFirst() }
         context = BrowseContext(screen: screen)
+        if screen == .ask { context.searchSessionID = UUID() }
         restoreArtwork()
         if [.library, .queue].contains(screen) { loadPage() }
     }
@@ -811,7 +813,10 @@ struct Preview {
         artworkItems = artworkItems.filter { queueArtwork[$0.key] != nil }
     }
     func openVoiceSearch() {
-        navigate(.ask); startVoice()
+        let session = [.ask,.find].contains(context.screen) ? context.searchSessionID : nil
+        navigate(.ask)
+        if let session { context.searchSessionID = session }
+        startVoice()
     }
     func startVoice() {
         guard active, context.screen == .ask, !context.typing, voiceState != "authorizing" else { return }
@@ -859,10 +864,12 @@ struct Preview {
         cancelVoice(); context.typing = typing; noteContact()
     }
     func editSearch() {
-        let query = context.query, kind = context.kind
+        let query = context.query, kind = context.kind, session = context.searchSessionID
         navigate(.ask); context.query = query; context.kind = kind
+        if let session { context.searchSessionID = session }
     }
     func refineDiscovery() {
+        let session = context.searchSessionID
         let original = context.originalDiscoveryRequest.isEmpty ? context.query : context.originalDiscoveryRequest
         let answering = context.discovery?.choices.isEmpty == true
         let brief: String
@@ -875,6 +882,7 @@ struct Preview {
         } else { brief = context.discoveryContext }
         let editQuery = context.discovery == nil ? context.query : ""
         navigate(.ask); context.discoveryContext = brief; context.query = editQuery
+        if let session { context.searchSessionID = session }
         context.originalDiscoveryRequest = original; context.answeringQuestion = answering
         context.typing = !editQuery.isEmpty
         if !context.typing { startVoice() }
@@ -885,9 +893,26 @@ struct Preview {
         return text
     }
     var discoveryReplyLabel: String { context.discovery?.choices.isEmpty == true ? "Answer" : "Refine" }
+    private var inSearchJourney: Bool {
+        context.searchSessionID != nil || history.contains { $0.searchSessionID != nil }
+    }
+    var searchBackLabel: String {
+        guard inSearchJourney else { return "‹ Back" }
+        switch history.last?.screen ?? .now {
+        case .now: return "‹ Now"
+        case .find: return "‹ Results"
+        case .library: return "‹ Library"
+        default: return "‹ Back"
+        }
+    }
+    var showsSearchNowShortcut: Bool {
+        inSearchJourney && context.screen != .now && (history.last?.screen ?? .now) != .now
+    }
     func exploreDiscovery(_ choice: MusicDiscoveryChoice) {
         guard context.discovery?.choices.contains(choice) == true else { return }
-        navigate(.find); context.query = choice.query; context.kind = choice.kind; search()
+        let session = context.searchSessionID
+        navigate(.find); context.searchSessionID = session
+        context.query = choice.query; context.kind = choice.kind; search()
     }
     func submitFindQuery() {
         let query = context.query
@@ -973,9 +998,17 @@ struct Preview {
         let query = text.trimmingCharacters(in:.whitespacesAndNewlines)
         guard !query.isEmpty, query.utf8.count <= 1000 else { status = "Enter a shorter search, with at least one word."; return }
         let kind = context.kind, brief = context.discoveryContext
+        let session = context.searchSessionID ?? UUID()
         let original = context.originalDiscoveryRequest.isEmpty ? query : context.originalDiscoveryRequest
         context.query = query; keyboardVisible = false
         navigate(.find); context.query = query; context.kind = kind; context.discoveryContext = brief
+        context.searchSessionID = session
+        // Recording is a transient step. Keep the entry page, not a trail of
+        // completed microphones and superseded refinements. Cancel before
+        // submission still returns to the preceding results unchanged.
+        while let previous = history.last,
+              previous.searchSessionID == session,
+              [.ask,.find].contains(previous.screen) { history.removeLast() }
         context.originalDiscoveryRequest = original
         beginDiscovery(query) // Text only; selecting a suggestion still cannot play.
     }
