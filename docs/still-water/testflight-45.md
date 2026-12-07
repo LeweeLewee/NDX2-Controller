@@ -1,8 +1,10 @@
 # TestFlight 45 — saved status, voice answers and quiet water
 
 7 December 2026. User authorized implementation and release to the existing internal
-TestFlight group. Build 45.1.0 uploaded successfully; group assignment is pending
-App Store Connect sign-in. All validation and visual review are complete.
+TestFlight group. Build 45.1.0 is released and shows Testing in App Store Connect.
+What to Test is saved; the existing Naim NDX2 Controller TestFlight internal group
+has one tester. Build ID: `27b69ab6-fef7-404b-84a1-783c8967eebc`.
+All validation and visual review are complete; phone acceptance remains pending.
 
 ## Changes
 

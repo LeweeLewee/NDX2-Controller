@@ -867,3 +867,7 @@ assign only Naim NDX2 Controller TestFlight group c397cecc-a632-4ab6-bc5a-395b4d
 Confirm Testing, record build ID and report release. No rebuild/re-pairing needed.
 Pi saved-status patch is live and verified; TLS/device identity and Windows fallback
 are preserved. No live playback/volume/collection mutations were issued.
+
+## 7 December 2026 - Build 45 released
+
+Build 0.1.0 (45.1.0), ID 27b69ab6-fef7-404b-84a1-783c8967eebc, now shows Testing in App Store Connect. What to Test was saved and only the existing Naim NDX2 Controller TestFlight internal group (one tester) was assigned. This supersedes the pending-sign-in checkpoint. No rebuild or re-pairing is required; Pi identity, phone pairing and Windows fallback remain preserved. Next is phone acceptance of saved status, Answer/Refine versus New search, and the Higgsfield quiet-water loop, wake, timeout and warmth. See docs/still-water/testflight-45.md for validation evidence and limitations.
