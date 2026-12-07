@@ -177,6 +177,9 @@ final class InteractionTests: XCTestCase {
         XCTAssertTrue(app.buttons["play-pause"].waitForExistence(timeout:5))
         let quiet = XCTNSPredicateExpectation(predicate:NSPredicate(format:"exists == false"),object:app.staticTexts["A Still Morning"])
         XCTAssertEqual(XCTWaiter.wait(for:[quiet],timeout:20),.completed)
+        // Let the bundled decoder replace the loading still before comparing two
+        // moving frames. A still-to-video transition alone must not pass motion.
+        Thread.sleep(forTimeInterval:2)
         let firstWater = XCUIScreen.main.screenshot()
         let water = XCTAttachment(screenshot:firstWater); water.name = "Presence-full-phone"; water.lifetime = .keepAlways; add(water)
         // Observe actual foreground video playback, not a frozen review frame.
