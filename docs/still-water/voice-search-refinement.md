@@ -78,3 +78,9 @@ and 17.8% of the central sample changing across three seconds.
 Phone acceptance remains separate: judge animation visibility and character at the
 normal viewing distance, try Answer followed by Back, and return from a selected
 album to results and Now.
+
+## 7 December 2026 - Build 47 phone acceptance
+
+User installed the update and reports both the finding-music animation and search navigation PASS. This closes the reported presentation/navigation acceptance for 47.1.0. Prior voice quality remains provisionally accepted and quiet water is accepted; do not infer unreported acoustic, accessibility or recovery cases from this feedback.
+
+Next recommended work is acceptance and ordinary use, not another cosmetic release: confirm the saved-status correction on known saved Album/Track/Artist/Playlist items, then use the current beta for 24-48 hours including idle/wake, app switching and a temporary Wi-Fi interruption. Mounted-phone voice pickup, edge touch/readability and warmth remain physical integration checks once the enclosure is assembled. No new trial, scheduled automation, code change or player command was started. AI prompt refinement is already operator-editable on the Pi without an app release.
