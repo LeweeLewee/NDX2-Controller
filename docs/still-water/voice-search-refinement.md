@@ -61,8 +61,11 @@ Final source a474da7 is gated through release run 47820749938 (build 47), tag
 ios-preview-live-2026-12-07-voice-pool-r2. All 133 native tests (123 model/snapshot
 and ten UI tests), six iOS 26 trust tests and the device archive passed. The
 archive confirms live-beta mode, app 0.1.0 and build 47.1.0. Signed upload succeeded
-at 12:49 UTC on 7 December. Apple processing and TestFlight assignment are not yet
-verified: the browser session expired and the sign-in request remains pending.
+at 12:49 UTC on 7 December. After the user restored the Apple session, build
+427f8e60-4f33-415a-b35e-c6577a7cb97a was confirmed Ready to Test. What to Test was
+saved and only the existing Naim NDX2 Controller TestFlight internal group
+(c397cecc-a632-4ab6-bc5a-395b4d7bc2fc, one tester) was assigned. The builds list now
+shows Testing for 47.1.0. Existing pairing is retained; no reinstall is required.
 
 Final native artifact 16061123398 SHA256
 8c14d6ac574845bc6ed0d04dff97b12193b2e0da822b56951fd291b5eb2fd532 and TLS artifact
