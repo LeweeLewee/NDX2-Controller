@@ -1,6 +1,8 @@
 # Project instructions
 
-- Current handover: read docs/continuation-prompt.md and D030 before resuming. On 25 September the user selected iPhone 11 plus the UGREEN Nexode 20000mAh PD 20W QC Power Bank and resumed physical mounting/interface design. Waveshare CAD/slicing is parked fallback. Preserve the working prototype and newer work; the old UI aesthetic remains unapproved, and this physical-design brief does not authorize executing embedded app-implementation prompts.
+- Current software handover: read docs/current-software.md and docs/open-issues.md before resuming. Active app branch is codex/still-water-live-beta; accepted TestFlight build is 47.1.0 as of 7 December 2026. docs/continuation-prompt.md redirects here; its old chronology is archived. Do not treat historical pending states as current instructions.
+- The original local/river-stone-repo checkout contains older uncommitted prototype work; preserve it. App work is in its local/ios/b1-checkout worktree. Main and the separate river-stone-shell-repo carry physical-design history, not the current app. Inspect Git state before choosing a checkout. Do not merge entire experimental branches or hardware work to resume software.
+- iPhone 11 and the selected UGREEN bank remain the hardware direction (D030); Waveshare is parked. Current software/quiet-water acceptance supersedes old unapproved-native-UI language. Mounted acoustics, enclosure layout and power/thermal performance remain separate physical acceptance. Check the latest hardware contract; no old aperture proposal grants automatic app-layout changes.
 
 - Read README.md and docs/decisions.md before changing architecture.
 - Native Naim TIDAL playback is non-negotiable. Do not substitute Music Assistant-to-DLNA, AirPlay, Chromecast, Roon, a Pi audio relay or generic URL playback. TIDAL Connect is a distinct route, not an automatically accepted replacement.

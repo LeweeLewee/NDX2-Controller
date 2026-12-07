@@ -1,5 +1,7 @@
 # Certificate renewal and trust-change recovery - 22 September 2026
 
+> **7 December 2026 status:** This document describes the historical desktop trust workflow. The current paired iPhone uses automatic overlapping trust delivery; read [current-software.md](current-software.md) and [the Pi runbook](pi-bridge-trial.md) before any recovery. Do not reset a working phone pairing or repeat old manual-file procedures by default.
+
 This offline slice follows the host setup console at `9aa4c15`. It tests ordinary server-certificate renewal and adds an explicitly approved, same-origin trust-binding update. It does not install or renew production certificates, download trust, change the approved native UI or provision hardware.
 
 ## Behavior

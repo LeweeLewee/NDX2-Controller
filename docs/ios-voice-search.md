@@ -1,5 +1,7 @@
 # Native voice-search beta
 
+> **7 December 2026 status:** Current behaviour is one-tap voice with automatic silence submission, explicit Answer/Refine versus New search, and retained-result navigation, accepted in builds44–47. Read [current-software.md](current-software.md). Earlier diagnostic/pending-release entries below are historical.
+
 ## Current one-tap release — 6 December 2026
 
 The user confirmed build 43 voice search quality and requested fewer interactions.

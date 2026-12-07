@@ -119,7 +119,7 @@ latency. Failed/cancelled jobs do not replace the last completed diagnostic.
 
 ## Exact names, refinements and reuse
 
-The performance candidate first checks explicit artist names and album/track titles
+The deployed implementation first checks explicit artist names and album/track titles
 with credited artists against the catalogue. Bare names qualify only when the
 identity is unambiguous; lower-ranked artist collisions and ambiguous works go to
 intent interpretation. Live/acoustic/performance variants are not silently treated
@@ -137,6 +137,8 @@ memory. The key includes full context, normalized request, effective model and
 current policy text; policy edits invalidate reuse. No failed/unverified/empty plan
 is cached. This does not authorize reuse of player freshness, IDs or mutations.
 
-The hybrid candidate responds to observed smaller-model context loss by retaining
-the full model for every supplied brief. Its final deployed comparison remains an
-acceptance gate; faster candidate timings alone do not establish final quality.
+The deployed hybrid responds to observed smaller-model context loss by retaining
+the full model for every supplied brief. The final 6 December comparison is recorded
+in [the live evaluation](music-discovery-live-restoration-2026-12-06.md); phone voice
+quality is provisionally accepted. Faster timings alone do not establish musical
+fit. See [current status](current-software.md) for the released native integration.

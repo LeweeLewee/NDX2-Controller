@@ -1,5 +1,7 @@
 # Evidence ledger
 
+> **7 December 2026 status:** For the current accepted build and evidence scope, start with [current-software.md](current-software.md). This is a chronological record: do not treat an old pending observation as a current blocker.
+
 ## D033 voice-first Find and icon review — 25 September 2026
 
 Final source `1fddc6ac877e36c8e072acf2acba311bebd17459`, tag `ios-preview-2026-09-25-5`, [run 36186308393](https://github.com/LeweeLewee/NDX2-Controller/actions/runs/36186308393): **25 native tests passed, zero failed/skipped**, and unsigned device archive passed. Nine local project/distribution checks and generated-project consistency passed. No bridge/firmware changes or live NDX/speech tests occurred.

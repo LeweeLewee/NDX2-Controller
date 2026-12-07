@@ -1,18 +1,26 @@
-# NDX2-Controller
+# NDX2-Controller — Still Water
 
-**25 September 2026: iPhone 11 + selected UGREEN Nexode 20000mAh PD 20W QC Power Bank (D030).** Physical design resumes with [concealed internal phone mounting](docs/hardware/river-stone/iphone-mount/README.md) for agreement. [Waveshare CAD/slicing is parked fallback](docs/hardware/river-stone/fallback-waveshare.md). The earlier visual implementation remains unapproved; no iOS implementation is authorized by this mounting brief. Read the [current continuation](docs/continuation-prompt.md).
+**Current software, 7 December 2026:** native iPhone 11 app **TestFlight 0.1.0
+(47.1.0)** is released and user-tested, with the bridge hosted on the Home Assistant
+Pi. Native Naim TIDAL playback remains mandatory. Start a new software chat with
+[the current handover](docs/current-software.md) and [open work](docs/open-issues.md).
 
-A compact, battery-powered coffee-table touchscreen for native Naim music playback, starting with TIDAL.
+The software branch is **codex/still-water-live-beta**, released source
+`a474da720b01de6b17e6ebeaba896eef653faa58`. Main/physical-design work and old desktop
+or ESP32 prototypes are not this release. Preserve the old dirty prototype checkout.
 
-Project repository: [leweelewee/NDX2-Controller](https://github.com/leweelewee/NDX2-Controller).
+User reports finding-music animation/navigation, quiet water and saved-status
+correction PASS; voice selection quality is provisional. The current activity is
+ordinary use, with feedback expected after a couple of days. The play triangle's
+optical alignment is a low-priority open issue; no new build is required now.
 
-**Status: M2 hardware-independent software implemented and tested on the development host; hardware validation remains open.** See the [M2 runbook](docs/m2-software.md), [v1 contract](docs/controller-contract-v1.md) and [native firmware foundation](firmware/README.md). Native TIDAL collection browsing, album/playlist playback, queue edits, transport control and 24-bit playback have been demonstrated on an NDX 2 using a computer. Public TIDAL catalogue search and pagination also pass live tests. Search-result handoff to native Naim playback has passed through the UI; wired System Automation volume down/up are now audibly confirmed and available in the UI. The ESP32 fixture firmware and shared desktop LVGL UI now compile; the physical controller remains unbuilt and unvalidated.
+[Closeout audit and copyable new-chat starter](docs/software-closeout-2026-12-07.md).
+[Release validation](docs/still-water/voice-search-refinement.md).
+[Historical continuation](docs/continuation-history-2026-12-07.md).
 
-The project's TIDAL developer app is created. Its metadata-only adapter retrieves ranked artists, tracks, albums and playlists. The prototype also supports voice input and live AI music discovery; microphone transcription is user-confirmed. TIDAL account collection controls and persistent Back navigation are implemented; see the collection documentation for live evidence and remaining feature coverage.
-
-The frozen reference is tagged `software-feasibility-v1`. Start the next phase from the [milestone closeout and detailed-design handover](docs/milestone-handover.md).
-
-**Published checkpoint and continuation, 22 September 2026:** [M2 closeout](docs/m2-closeout.md) and [continuation prompt](docs/continuation-prompt.md). The [desktop UI is approved](docs/ui-review/approval.md); the [shared LVGL port and fixture evidence](docs/m2-ui-parity.md) now cover the approved core screens and interactions. Approval does not imply native UI parity or physical acceptance.
+The frozen `software-feasibility-v1` desktop/ESP32 checkpoint and older M2 documents
+are retained history. They do not supersede the released iPhone/Pi runbooks or enable
+collection writes in the current read-only Pi integration.
 
 ## The product
 
@@ -26,7 +34,7 @@ The frozen reference is tagged `software-feasibility-v1`. Start the next phase f
 
 ## Documentation
 
-Start current work with the [detailed-design plan](docs/detailed-design-plan.md), [display selection history](docs/hardware/display-comparison.md), [deployment design](docs/deployment-design.md) and [physical interaction trials](docs/interaction-design.md).
+For historical physical-design planning, see the [detailed-design plan](docs/detailed-design-plan.md), [display selection history](docs/hardware/display-comparison.md), [deployment design](docs/deployment-design.md) and [physical interaction trials](docs/interaction-design.md).
 
 | Document | Purpose |
 | --- | --- |
@@ -49,7 +57,7 @@ Start current work with the [detailed-design plan](docs/detailed-design-plan.md)
 
 ## Tools
 
-Python 3.9+; no third-party dependencies. From the repository root:
+Python diagnostics and offline tests run on the host; Pi dependencies are pinned in the deployment package. Native iOS compilation/signing uses the GitHub macOS workflow; see the current handover. From the repository root:
 
 ```sh
 python -m unittest discover -s tests -v
