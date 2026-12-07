@@ -483,15 +483,16 @@ struct StillWaterView: View {
     }
     private var albumDetail: some View {
         let item = model.context.selected
+        let artistWidth: CGFloat = model.showsSearchNowShortcut ? 408 : 488
         let facts = ([item.kind == "albums" ? "Album" : item.kind == "tracks" ? "Track" : "Playlist"] + [item.year.map(String.init), item.trackCount.map { "\($0) tracks" }, item.duration.map { "\($0/60000) min" }].compactMap { $0 }).joined(separator:" · ")
         return ZStack(alignment:.topLeading) {
             header(""); sleeve(x:48,y:56,size:248)
             if let ref = item.artistReference {
                 Button { model.details(MusicItem(.object(["reference":.string(ref)]))) } label: {
                     Text(item.artist.uppercased()).font(Design.font(15,caps:true)).tracking(2.7).opacity(0.55).lineLimit(1)
-                        .frame(width:488,height:64,alignment:.leading).contentShape(Rectangle())
-                }.buttonStyle(.plain).accessibilityIdentifier("artist-link").audit("artist-link",font:15,tap:true,truncates:true).position(x:580,y:64)
-            } else { label(item.artist,id:"detail-artist",x:336,y:56,w:488,h:24,size:15,alpha:0.55,caps:true) }
+                        .frame(width:artistWidth,height:64,alignment:.leading).contentShape(Rectangle())
+                }.buttonStyle(.plain).accessibilityIdentifier("artist-link").audit("artist-link",font:15,tap:true,truncates:true).position(x:336+artistWidth/2,y:64)
+            } else { label(item.artist,id:"detail-artist",x:336,y:56,w:artistWidth,h:24,size:15,alpha:0.55,caps:true) }
             label(item.title,id:"detail-title",x:336,y:88,w:664,h:72,size:32,serif:true,lines:2)
             label(facts,id:"detail-facts",x:336,y:168,w:664,h:28,size:18,alpha:0.55)
             if model.context.playable {

@@ -1,7 +1,7 @@
 import Foundation
 
 @MainActor enum ReviewStates {
-    static let all = ["readonly-album-saved", "readonly-track-liked", "readonly-artist-following", "readonly-unknown", "readonly-playlist-saved", "presence-quiet", "presence-music", "presence-sand", "presence-slate", "asleep", "still-fallback", "still-artwork", "still-artwork-sand", "still-artwork-slate", "touched", "now-liked", "paused", "stopped", "longtitle", "noart", "offline", "pending", "unknown", "wake", "queue", "find", "discovery-ready", "discovery-pending", "discovery-error", "discovery-clarify", "keyboard", "detail", "library", "library-albums", "library-tracks", "library-artists", "library-playlists", "artist-following", "artist-tracks", "artist-about", "artist-missing", "artist-no-bio", "artist-no-portrait", "artist-no-albums", "artist-long-name", "track-liked", "album-saved", "playlist-saved", "ask-answer", "ask-idle", "ask-typing", "ask-refinement", "ask-permission", "ask-ready", "ask-unavailable", "ask-dictation-disabled", "ask-speech-service", "ask-recording", "ask-stopped", "ask-empty", "volume-pending", "settings", "display", "connection", "connection-timing", "device", "wifi", "pairing"]
+    static let all = ["search-album", "search-artist", "readonly-album-saved", "readonly-track-liked", "readonly-artist-following", "readonly-unknown", "readonly-playlist-saved", "presence-quiet", "presence-music", "presence-sand", "presence-slate", "asleep", "still-fallback", "still-artwork", "still-artwork-sand", "still-artwork-slate", "touched", "now-liked", "paused", "stopped", "longtitle", "noart", "offline", "pending", "unknown", "wake", "queue", "find", "discovery-ready", "discovery-pending", "discovery-error", "discovery-clarify", "keyboard", "detail", "library", "library-albums", "library-tracks", "library-artists", "library-playlists", "artist-following", "artist-tracks", "artist-about", "artist-missing", "artist-no-bio", "artist-no-portrait", "artist-no-albums", "artist-long-name", "track-liked", "album-saved", "playlist-saved", "ask-answer", "ask-idle", "ask-typing", "ask-refinement", "ask-permission", "ask-ready", "ask-unavailable", "ask-dictation-disabled", "ask-speech-service", "ask-recording", "ask-stopped", "ask-empty", "volume-pending", "settings", "display", "connection", "connection-timing", "device", "wifi", "pairing"]
     static func make(_ state: String) async -> ControllerModel {
         let transport = FixtureTransport()
         if ["paused","stopped","longtitle","noart"].contains(state) { transport.state = state }
@@ -11,6 +11,15 @@ import Foundation
         return model
     }
     static func apply(_ state: String, to model: ControllerModel) async {
+        if state == "search-album" || state == "search-artist" {
+            await apply(state == "search-album" ? "album-saved" : "artist-following",to:model)
+            let detail = model.context
+            model.context = BrowseContext(screen:.find)
+            model.context.searchSessionID = UUID()
+            model.navigate(.detail); model.context = detail
+            await model.loadArtwork()
+            return
+        }
         if state.hasPrefix("readonly-") {
             let base = String(state.dropFirst(9))
             await apply(base == "unknown" ? "album-saved" : base,to:model)
