@@ -60,11 +60,19 @@ markers in changed documentation; git diff whitespace check clean. This is scope
 document hygiene, not a comprehensive secret-history or security audit.
 
 README and AGENTS now route app work to the current handover. A documentation-only
-pointer is also being published on main so a fresh default checkout selects the
-correct software branch. No old dirty prototype or local hardware changes are
-included in that publication. GitHub artifact expiry does not erase the committed
+pointer is published on main at 9d78cd30a570c32e060744d851debd75d8007881 so a fresh
+default checkout selects the correct software branch. No old dirty prototype or
+local hardware changes are included in that publication. GitHub artifact expiry does not erase the committed
 release provenance and acceptance record, but raw local evidence needs the owner's
 normal workspace backup if this computer is replaced.
+
+Final remote check, 8 December 2026: GitHub main points to 9d78cd3 and the software
+closeout content is published as 4dca813 on codex/still-water-live-beta. The released
+tag still points to a474da7. App and documentation-index checkouts are clean; there
+is no application source delta from build 47. The hardware checkout remains clean
+at d72ef1f with its two hardware commits not included in GitHub main. Because main
+now also contains this documentation-only pointer, reconcile that branch normally
+before any later hardware push; never force-push or discard either side.
 
 ## Restart in a new chat
 
