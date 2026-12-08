@@ -1,5 +1,7 @@
 # Project instructions
 
+- Software tasks: first read docs/CURRENT-SOFTWARE.md. Active released iPhone/Pi software is on codex/still-water-live-beta; its current handover supersedes old software status below. Preserve physical-design and dirty prototype work. This main-branch pointer does not authorize merging or deploying unrelated code.
+
 - Current handover: read docs/continuation-prompt.md and D030 before resuming. On 25 September the user selected iPhone 11 plus the UGREEN Nexode 20000mAh PD 20W QC Power Bank and resumed physical mounting/interface design. Waveshare CAD/slicing is parked fallback. Preserve the working prototype and newer work; the old UI aesthetic remains unapproved, and this physical-design brief does not authorize executing embedded app-implementation prompts.
 
 - Read README.md and docs/decisions.md before changing architecture.
